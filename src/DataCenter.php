@@ -360,7 +360,7 @@ final class DataCenter
                     if (!isset($dcInfo['ip_address'])) {
                         continue;
                     }
-                    // A dcOption, or one of the defaults of MTProto::$dcList.
+                    // A dcOption, or one of the initial DC list of the settings.
                     $address = $dcInfo['ip_address'];
                     \assert(\is_string($address));
                     if ($ipv6 === 'ipv6') {
@@ -379,7 +379,7 @@ final class DataCenter
                                 $subdomain .= '-1';
                             }
                             $path = $settings->getTestMode() ? 'apiw_test1' : 'apiw1';
-                            $uri = 'tcp://'.$subdomain.'.web.telegram.org:'.$port.'/'.$path;
+                            $uri = 'tcp://'.$subdomain.'.'.$settings->getSslDomain().':'.$port.'/'.$path;
                         } elseif ($stream === HttpStream::class) {
                             $uri = 'tcp://'.$address.':'.$port.'/api';
                         } else {
@@ -405,7 +405,7 @@ final class DataCenter
                                         $subdomain .= '-1';
                                     }
                                     $path = $settings->getTestMode() ? 'apiws_test' : 'apiws';
-                                    $uri = 'tcp://'.$subdomain.'.web.telegram.org:'.$port.'/'.$path;
+                                    $uri = 'tcp://'.$subdomain.'.'.$settings->getSslDomain().':'.$port.'/'.$path;
                                 } else {
                                     $path = $settings->getTestMode() ? 'apiws_test' : 'apiws';
                                     $uri = 'tcp://'.$address.':'.$port.'/'.$path;
