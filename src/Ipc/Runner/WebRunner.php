@@ -17,7 +17,12 @@
 namespace danog\MadelineProto\Ipc\Runner;
 
 use Amp\ByteStream\ReadableResourceStream;
+use Amp\Future;
 use Amp\Parallel\Context\ContextException;
+use Amp\Socket\ClientTlsContext;
+use Amp\Socket\ConnectContext;
+use Amp\Socket\Socket;
+use Amp\TimeoutCancellation;
 use AssertionError;
 use danog\MadelineProto\Exception;
 use danog\MadelineProto\Logger;
@@ -29,6 +34,10 @@ use Throwable;
 use const DEBUG_BACKTRACE_IGNORE_ARGS;
 use const DIRECTORY_SEPARATOR;
 use const PHP_URL_PATH;
+
+use function Amp\async;
+use function Amp\Socket\connect;
+use function Amp\Socket\connectTls;
 
 /**
  * @internal
@@ -64,6 +73,25 @@ final class WebRunner extends RunnerAbstract
         }
         Tools::validateServerName($_SERVER['SERVER_NAME']);
 
+        $params = [
+            'argv' => ['madeline-ipc', $session, $startupId],
+            'token' => self::createStartupToken($session, $startupId),
+            'MadelineSelfRestart' => 1,
+        ];
+        if (\function_exists('memprof_enabled') && memprof_enabled()) {
+            $params['MEMPROF_PROFILE'] = '1';
+        }
+
+        self::selfStart(self::getRunPath().'?'.http_build_query($params));
+
+        return true;
+    }
+
+    /**
+     * Get the URI path of the entry script ({@see entry.php}), to start workers with {@see selfStart()}.
+     */
+    public static function getRunPath(): string
+    {
         if (!self::$runPath) {
             $absoluteRootDir = self::getAbsoluteRootDir();
             $runPath = self::getScriptPath($absoluteRootDir);
@@ -78,18 +106,7 @@ final class WebRunner extends RunnerAbstract
             self::$runPath = str_replace('//', '/', self::$runPath);
         }
 
-        $params = [
-            'argv' => ['madeline-ipc', $session, $startupId],
-            'token' => self::createStartupToken($session, $startupId),
-            'MadelineSelfRestart' => 1,
-        ];
-        if (\function_exists('memprof_enabled') && memprof_enabled()) {
-            $params['MEMPROF_PROFILE'] = '1';
-        }
-
-        self::selfStart(self::$runPath.'?'.http_build_query($params));
-
-        return true;
+        return self::$runPath;
     }
 
     /**
@@ -161,36 +178,82 @@ final class WebRunner extends RunnerAbstract
         return self::$absoluteRootDir = substr($rootDir, 0, \strlen($rootDir)-\strlen($uriDir)).DIRECTORY_SEPARATOR;
     }
 
+    /**
+     * The endpoints where the webserver may be listening: the scheme and port of the current request first.
+     *
+     * @return list<array{'tcp'|'tls', int}>
+     */
+    private static function getSelfStartEndpoints(): array
+    {
+        $endpoints = [];
+        foreach (($_SERVER['HTTPS'] ?? 'off') === 'on' ? ['tls', 'tcp'] : ['tcp', 'tls'] as $proto) {
+            foreach (array_unique([(int) $_SERVER['SERVER_PORT'], ($proto === 'tls' ? 443 : 80)]) as $port) {
+                $endpoints []= [$proto, $port];
+            }
+        }
+        return $endpoints;
+    }
+
+    /**
+     * Like {@see selfStart()}, without blocking the event loop.
+     *
+     * selfStart() connects with blocking sockets: a TLS handshake with the plain HTTP port is only answered once a
+     * worker of the webserver is free, which may never happen while the workers of the webserver are the contexts
+     * waiting for this process. The requests are sent in the background, on every endpoint, as by selfStart().
+     *
+     * @return list<Future<?Socket>> The connections of the requests: close them once the request was served.
+     */
+    public static function selfStartAsync(string $uri, float $timeout = 10): array
+    {
+        $payload = "GET $uri HTTP/1.1\r\nHost: {$_SERVER['SERVER_NAME']}\r\n\r\n";
+        $host = $_SERVER['SERVER_NAME'];
+
+        $requests = [];
+        foreach (self::getSelfStartEndpoints() as [$proto, $port]) {
+            $requests []= async(static function () use ($proto, $host, $port, $payload, $timeout): ?Socket {
+                $context = (new ConnectContext)->withConnectTimeout($timeout);
+                try {
+                    $socket = $proto === 'tls'
+                        ? connectTls(
+                            "tcp://$host:$port",
+                            $context->withTlsContext(new ClientTlsContext($host)),
+                            new TimeoutCancellation($timeout),
+                        )
+                        : connect("tcp://$host:$port", $context);
+                    $socket->write($payload);
+                    Logger::log("Sent payload to $proto://$host:$port: $payload");
+                    return $socket;
+                } catch (Throwable $e) {
+                    Logger::log("Error while sending to $proto://$host:$port: $e");
+                    return null;
+                }
+            });
+        }
+        return $requests;
+    }
+
     public static function selfStart(string $uri): void
     {
         $serverName = Tools::validateServerName($_SERVER['SERVER_NAME'] ?? '');
         if (preg_match('/[\r\n\0]/', $uri)) {
             throw new AssertionError('Invalid self-start URI!');
         }
-        // Whether SERVER_NAME already has a port (not an IPv6 address)
-        $hasPort = preg_match('/^(\[[^\]]+\]|[^:]+):\d+$/', $serverName) === 1;
+        // Without Connection: close, the server keeps the connection open after the response, until its idle timeout
+        $payload = "GET $uri HTTP/1.1\r\nHost: $serverName\r\nConnection: close\r\n\r\n";
 
-        foreach (($_SERVER['HTTPS'] ?? 'off') === 'on' ? ['tls', 'tcp'] : ['tcp', 'tls'] as $proto) {
-            foreach (array_unique([(int) $_SERVER['SERVER_PORT'], ($proto === 'tls' ? 443 : 80)]) as $port) {
-                // With the port, unless it's the default one: Caddy (and Apache, by default) take SERVER_PORT from the
-                // Host header, and the worker connects to itself there to restart.
-                $host = $hasPort || $port === ($proto === 'tls' ? 443 : 80) ? $serverName : "$serverName:$port";
-                // Without Connection: close, the server keeps the connection open after the response, until its idle timeout
-                $payload = "GET $uri HTTP/1.1\r\nHost: $host\r\nConnection: close\r\n\r\n";
-                try {
-                    $address = $proto.'://'.$serverName;
-                    $res = fsockopen($address, (int) $port);
-                    Logger::log("Successfully connected to {$address}:{$port}!");
-                    Logger::log("Sending payload: $payload");
-                    // We don't care for results or timeouts here, PHP doesn't count IOwait time as execution time anyway
-                    // Technically should use amphp/socket, but I guess it's OK to not introduce another dependency just for a socket that will be used once.
-                    fwrite($res, $payload);
-                    // Closing the connection could abort the request of the worker: it's closed once the response
-                    // ends (the worker exited, or another server answered).
-                    EventLoop::queue(self::drain(...), new ReadableResourceStream($res));
-                } catch (Throwable $e) {
-                    Logger::log("Error while sending to {$address}:{$port}: $e");
-                }
+        foreach (self::getSelfStartEndpoints() as [$proto, $port]) {
+            try {
+                $address = $proto.'://'.$serverName;
+                $res = fsockopen($address, (int) $port);
+                Logger::log("Successfully connected to {$address}:{$port}!");
+                Logger::log("Sending payload: $payload");
+                // We don't care for results or timeouts here, PHP doesn't count IOwait time as execution time anyway
+                fwrite($res, $payload);
+                // Closing the connection could abort the request of the worker: it's closed once the response
+                // ends (the worker exited, or another server answered).
+                EventLoop::queue(self::drain(...), new ReadableResourceStream($res));
+            } catch (Throwable $e) {
+                Logger::log("Error while sending to {$address}:{$port}: $e");
             }
         }
         if (!isset($res)) {
