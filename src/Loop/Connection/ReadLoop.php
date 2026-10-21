@@ -225,7 +225,12 @@ final class ReadLoop extends Loop
                 throw new NothingInTheSocketException();
             }
             $message_id = $decoded->messageId;
-            $this->connection->msgIdHandler->checkIncomingMessageId($message_id);
+            if (!$this->connection->msgIdHandler->checkIncomingPacketId($message_id)) {
+                // Acknowledged all the same, as TDLib does: the server stops sending it again
+                $this->connection->ack_queue []= $message_id;
+                $this->connection->flush(true);
+                return null;
+            }
             $seq_no = $decoded->seqNo;
             $message_data = $decoded->body;
         } else {

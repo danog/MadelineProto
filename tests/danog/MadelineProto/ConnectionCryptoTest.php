@@ -78,7 +78,7 @@ final class ConnectionCryptoTest extends TestCase
         // Handling a message starts with checking its ID.
         $connection->msgIdHandler = $this->getMockBuilder(MsgIdHandler::class)->disableOriginalConstructor()->getMock();
         $connection->msgIdHandler->expects(!$damaged && !$previousSession ? self::once() : self::never())
-            ->method('checkIncomingMessageId')->with(12345)->willThrowException(new \RuntimeException('handled'));
+            ->method('checkIncomingPacketId')->with(12345)->willThrowException(new \RuntimeException('handled'));
         $authKey = random_bytes(256);
         $authId = substr(sha1($authKey, true), -8);
         $auth = $this->getMockBuilder(NewAuthKey::class)->disableOriginalConstructor()
