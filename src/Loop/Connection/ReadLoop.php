@@ -195,7 +195,7 @@ final class ReadLoop extends Loop
                 return null;
             }
             $message_id = Tools::unpackSignedLong($buffer->bufferRead(8));
-            $this->connection->msgIdHandler->checkIncomingMessageId($message_id, false);
+            $this->connection->msgIdHandler->checkIncomingMessageId($message_id);
             $message_length = unpack('V', $buffer->bufferRead(4))[1];
             $message_data = $buffer->bufferRead($message_length);
             $left = $payload_length - $message_length - 4 - 8 - 8;
@@ -225,7 +225,7 @@ final class ReadLoop extends Loop
                 throw new NothingInTheSocketException();
             }
             $message_id = $decoded->messageId;
-            $this->connection->msgIdHandler->checkIncomingMessageId($message_id, false);
+            $this->connection->msgIdHandler->checkIncomingMessageId($message_id);
             $seq_no = $decoded->seqNo;
             $message_data = $decoded->body;
         } else {
