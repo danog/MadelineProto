@@ -50,8 +50,6 @@ use danog\MadelineProto\NothingInTheSocketException;
 use danog\MadelineProto\RemoteUrl;
 use danog\MadelineProto\ResumableDownloadStream;
 use danog\MadelineProto\ResumableStream;
-use danog\MadelineProto\Settings;
-use InvalidArgumentException;
 use danog\MadelineProto\Stream\Common\BufferedRawStream;
 use danog\MadelineProto\Stream\Common\SimpleBufferedRawStream;
 use danog\MadelineProto\Stream\ConnectionContext;
@@ -59,10 +57,10 @@ use danog\MadelineProto\Stream\StreamInterface;
 use danog\MadelineProto\TL\Conversion\Extension;
 use danog\MadelineProto\Tools;
 use danog\MadelineProto\UploadResumeException;
+use InvalidArgumentException;
 use Revolt\EventLoop;
 use Throwable;
 use Webmozart\Assert\Assert;
-
 
 use function Amp\async;
 use function Amp\ByteStream\buffer;

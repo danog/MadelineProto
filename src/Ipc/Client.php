@@ -43,7 +43,6 @@ use danog\MadelineProto\Wrappers\Start;
 use Revolt\EventLoop;
 use Throwable;
 
-
 use function Amp\async;
 
 /**
