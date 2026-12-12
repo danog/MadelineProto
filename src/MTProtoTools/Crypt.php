@@ -114,6 +114,7 @@ final class Crypt
      * AES-CBC without padding (the data length is a multiple of 16).
      *
      * @psalm-taint-specialize
+     * @psalm-taint-escape secret_key
      */
     public static function cbcEncrypt(string $data, #[\SensitiveParameter] string $key, string $iv): string
     {
@@ -129,6 +130,7 @@ final class Crypt
      * AES-CBC without padding (the data length is a multiple of 16).
      *
      * @psalm-taint-specialize
+     * @psalm-taint-escape secret_key
      */
     public static function cbcDecrypt(string $data, #[\SensitiveParameter] string $key, string $iv): string
     {
@@ -290,6 +292,7 @@ final class Crypt
      * @param string $iv      IV
      * @internal
      * @psalm-taint-specialize
+     * @psalm-taint-escape secret_key
      */
     public static function ctrEncrypt(string $message, #[\SensitiveParameter] string $key, string $iv): string
     {
@@ -314,6 +317,7 @@ final class Crypt
      * @param string $iv        IV
      * @internal
      * @psalm-taint-specialize
+     * @psalm-taint-escape secret_key
      */
     public static function igeEncrypt(string $plaintext, #[\SensitiveParameter] string $key, string $iv): string
     {
@@ -330,6 +334,7 @@ final class Crypt
      * @param string $iv         IV
      * @internal
      * @psalm-taint-specialize
+     * @psalm-taint-escape secret_key
      */
     public static function igeDecrypt(string $ciphertext, #[\SensitiveParameter] string $key, string $iv): string
     {
@@ -347,6 +352,18 @@ final class Crypt
     public static function keyFingerprint(#[\SensitiveParameter] string $authKey): string
     {
         return substr(self::sha1($authKey), -8);
+    }
+
+    /**
+     * The message key of MTProto 2.0, of secret chats and of calls: the middle 128 bits of the SHA-256 of a part of the
+     * auth key and of the plaintext. It is sent in clear with the ciphertext, which it authenticates.
+     *
+     * @psalm-taint-escape secret_key
+     * @internal
+     */
+    public static function msgKey(#[\SensitiveParameter] string $authKeyPart, string $plaintext): string
+    {
+        return substr(self::sha256($authKeyPart.$plaintext), 8, 16);
     }
 
     /**

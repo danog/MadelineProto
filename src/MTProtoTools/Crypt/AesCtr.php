@@ -63,6 +63,7 @@ final class AesCtr
 
     /**
      * Encrypt (or decrypt) the next bytes.
+     * @psalm-taint-escape secret_key
      */
     public function encrypt(string $data): string
     {

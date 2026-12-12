@@ -26,7 +26,7 @@ final class PhpMessageDecoder implements MessageDecoder
         }
         [$key, $iv] = Crypt::kdf($messageKey, $authKey, false);
         $plain = IGE::getSyncInstance($key, $iv)->decrypt($ciphertext);
-        if (!hash_equals($messageKey, substr(Crypt::sha256(substr($authKey, 96, 32).$plain), 8, 16))) {
+        if (!hash_equals($messageKey, Crypt::msgKey(substr($authKey, 96, 32), $plain))) {
             throw new SecurityException('msg_key mismatch');
         }
         $length = (int) unpack('V', substr($plain, 28, 4))[1];

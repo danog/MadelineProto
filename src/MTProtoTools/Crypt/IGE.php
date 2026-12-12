@@ -82,8 +82,14 @@ abstract class IGE
 
     /** @psalm-impure */
     abstract protected function __construct(#[\SensitiveParameter] string $key, string $iv);
-    /** @psalm-impure */
+    /**
+     * @psalm-impure
+     * @psalm-taint-escape secret_key
+     */
     abstract public function encrypt(string $plaintext): string;
-    /** @psalm-impure */
+    /**
+     * @psalm-impure
+     * @psalm-taint-escape secret_key
+     */
     abstract public function decrypt(string $ciphertext): string;
 }

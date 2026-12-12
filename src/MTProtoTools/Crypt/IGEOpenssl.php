@@ -43,6 +43,7 @@ final class IGEOpenssl extends IGE
     }
     /**
      * @psalm-external-mutation-free
+     * @psalm-taint-escape secret_key
      */
     #[\Override]
     public function encrypt(string $plaintext): string
@@ -75,6 +76,7 @@ final class IGEOpenssl extends IGE
     }
     /**
      * @psalm-external-mutation-free
+     * @psalm-taint-escape secret_key
      */
     #[\Override]
     public function decrypt(string $ciphertext): string

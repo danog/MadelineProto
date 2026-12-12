@@ -23,6 +23,7 @@ namespace danog\MadelineProto\Loop\Connection;
 use Amp\ByteStream\StreamException;
 use Amp\CancelledException;
 use Amp\DeferredFuture;
+use AssertionError;
 use danog\Loop\Loop;
 use danog\MadelineProto\Connection;
 use danog\MadelineProto\Logger;
@@ -450,9 +451,7 @@ final class WriteLoop extends Loop implements Subscriber, EphemeralSubscriber
                 $padding += 16;
             }
             $padding = Tools::random($padding);
-            $message_key_large = Crypt::sha256($auth->getTempAuthKeyForHash().$plaintext.$padding);
-            $message_key = substr($message_key_large, 8, 16);
-            //$ack = unpack('V', substr($message_key_large, 0, 4))[1] | (1 << 31);
+            $message_key = Crypt::msgKey($auth->getTempAuthKeyForHash() ?? throw new AssertionError("No temporary auth key!"), $plaintext.$padding);
             [$aes_key, $aes_iv] = Crypt::kdf($message_key, $authKey);
             $message = $auth->getTempID().$message_key.Crypt::igeEncrypt($plaintext.$padding, $aes_key, $aes_iv);
             // Leave the messages queued for the current connection, session and key.

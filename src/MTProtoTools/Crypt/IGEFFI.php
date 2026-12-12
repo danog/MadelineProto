@@ -99,12 +99,14 @@ final class IGEFFI extends IGE
     }
 
     #[\Override]
+    /** @psalm-taint-escape secret_key */
     public function encrypt(string $plaintext): string
     {
         return $this->process($plaintext, true);
     }
 
     #[\Override]
+    /** @psalm-taint-escape secret_key */
     public function decrypt(string $ciphertext): string
     {
         return $this->process($ciphertext, false);

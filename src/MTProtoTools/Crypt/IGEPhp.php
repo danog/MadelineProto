@@ -58,6 +58,7 @@ final class IGEPhp extends IGE
     }
 
     #[\Override]
+    /** @psalm-taint-escape secret_key */
     public function encrypt(string $plaintext): string
     {
         if (\strlen($plaintext) % 16) {
@@ -75,6 +76,7 @@ final class IGEPhp extends IGE
     }
 
     #[\Override]
+    /** @psalm-taint-escape secret_key */
     public function decrypt(string $ciphertext): string
     {
         if (\strlen($ciphertext) % 16) {
