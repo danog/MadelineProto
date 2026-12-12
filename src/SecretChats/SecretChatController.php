@@ -303,7 +303,7 @@ final class SecretChatController implements Stringable
                 return;
             }
             \assert($this->rekeyKey !== null);
-            if ($this->rekeyKey['fingerprint'] !== $params['key_fingerprint']) {
+            if (!hash_equals($this->rekeyKey['fingerprint'], (string) $params['key_fingerprint'])) {
                 $this->API->methodCallAsyncRead('messages.sendEncryptedService', ['peer' => $this->id, 'message' => ['_' => 'decryptedMessageService', 'action' => ['_' => 'decryptedMessageActionAbortKey', 'exchange_id' => $params['exchange_id']]]]);
                 throw new SecurityException('Invalid key fingerprint!');
             }
@@ -509,9 +509,9 @@ final class SecretChatController implements Stringable
         $message['message']['bytes'] = (string) $message['message']['bytes'];
         $auth_key_id = substr($message['message']['bytes'], 0, 8);
         $old = false;
-        if ($auth_key_id !== $this->key['fingerprint']) {
+        if (!hash_equals($this->key['fingerprint'], $auth_key_id)) {
             if (isset($this->oldKey['fingerprint'])) {
-                if ($auth_key_id !== $this->oldKey['fingerprint']) {
+                if (!hash_equals($this->oldKey['fingerprint'], $auth_key_id)) {
                     $this->discard();
                     throw new SecurityException('Key fingerprint mismatch');
                 }

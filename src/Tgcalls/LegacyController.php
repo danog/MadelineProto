@@ -79,7 +79,7 @@ final class LegacyController
     ) {
         $this->messageHandler = new MessageHandler(
             $this,
-            substr(Crypt::sha256($authKey), -16)
+            Crypt::voipCallId($authKey)
         );
         $this->initialize($connections);
     }

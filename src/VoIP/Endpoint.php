@@ -224,7 +224,7 @@ final class Endpoint
                     $flags = unpack('V', stream_get_contents($payload, 4))[1];
                     $result['_'] = $flags >> 24;
                     if ($flags & 4) {
-                        if (stream_get_contents($payload, 16) !== $this->handler->callID) {
+                        if (!hash_equals($this->handler->callID, (string) stream_get_contents($payload, 16))) {
                             Logger::log('Call ID mismatch', Logger::ERROR);
                             continue 2;
                         }

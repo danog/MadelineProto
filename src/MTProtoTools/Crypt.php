@@ -350,6 +350,17 @@ final class Crypt
     }
 
     /**
+     * The ID of a libtgvoip call, sent in clear in its packets: the last 128 bits of the SHA-256 of its auth key.
+     *
+     * @psalm-taint-escape secret_key
+     * @internal
+     */
+    public static function voipCallId(#[\SensitiveParameter] string $authKey): string
+    {
+        return substr(self::sha256($authKey), -16);
+    }
+
+    /**
      * Compute g^secret mod p, the public value of a Diffie-Hellman exchange, sent to the other party.
      *
      * Recovering the secret exponent from it is the discrete logarithm problem.
