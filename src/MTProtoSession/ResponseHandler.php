@@ -273,6 +273,9 @@ trait ResponseHandler
                 ) {
                     // Turned into a message with the arguments of the request, as sent (see TL::serializeMethod).
                     $body = $request->getBodyOrEmpty();
+                    // Not a message field, and it ends up in the result: once a resent request subscribes a closure
+                    // to it, the result can no longer be sent back to an IPC client.
+                    unset($body['cancellation']);
                     if (isset($body['peer'])) {
                         $body['peer'] = $this->API->getIdInternal($body['peer']);
                     }

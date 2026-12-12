@@ -227,6 +227,8 @@ trait PeerHandler
                 case 'communityForbidden':
                     return $id['id'];
                 case 'inputPeerChat':
+                    // inputPeerChat keeps the positive MTProto chat_id (see getInfo with INFO_TYPE_PEER)
+                    return -abs($id['chat_id']);
                 case 'peerChat':
                     return $id['chat_id'];
                 case 'channelForbidden':
