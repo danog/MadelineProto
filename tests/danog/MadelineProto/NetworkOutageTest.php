@@ -69,7 +69,7 @@ abstract class FakeOutageStream implements MTProtoBufferInterface, BufferedStrea
 final class NetworkOutageTest extends TestCase
 {
     private bool $down = true;
-    /** @var list<float> When each connection attempt was made. */
+    /** @var list<int> When each connection attempt was made (hrtime, in nanoseconds). */
     private array $attempts = [];
     private DataCenterConnection $shared;
     /** Suspends the next connection attempt until completed. */
@@ -97,7 +97,7 @@ final class NetworkOutageTest extends TestCase
         $ctx->method('getIpv6')->willReturn(false);
         $ctx->method('__toString')->willReturn('fake');
         $ctx->method('getStream')->willReturnCallback(function (): FakeOutageStream {
-            $this->attempts[] = hrtime(true) / 1e9;
+            $this->attempts[] = hrtime(true);
             if ($this->hold) {
                 $hold = $this->hold;
                 $this->hold = null;
@@ -184,10 +184,10 @@ final class NetworkOutageTest extends TestCase
         $this->assertCount(3, $this->attempts);
         // Timers fire late by less than a second even on a loaded machine, and early by less than a millisecond:
         // libuv schedules them in whole milliseconds from the time it cached at the start of the loop iteration.
-        $this->assertGreaterThanOrEqual(0.999, $this->attempts[1] - $this->attempts[0]);
-        $this->assertLessThan(2.0, $this->attempts[1] - $this->attempts[0]);
-        $this->assertGreaterThanOrEqual(1.999, $this->attempts[2] - $this->attempts[1]);
-        $this->assertLessThan(3.0, $this->attempts[2] - $this->attempts[1]);
+        $this->assertGreaterThanOrEqual(999_000_000, $this->attempts[1] - $this->attempts[0]);
+        $this->assertLessThan(2_000_000_000, $this->attempts[1] - $this->attempts[0]);
+        $this->assertGreaterThanOrEqual(1_999_000_000, $this->attempts[2] - $this->attempts[1]);
+        $this->assertLessThan(3_000_000_000, $this->attempts[2] - $this->attempts[1]);
         $this->assertNotNull($connection->stream);
         $this->assertNull(self::connecting($connection));
         foreach ($messages as $message) {

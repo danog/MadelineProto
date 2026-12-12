@@ -2932,7 +2932,7 @@ abstract class InternalDoc
      * @param mixed $params Params
      * @param array $key    Key
      */
-    final public function tdcliToTd(&$params, ?array $key = null): array
+    final public function tdcliToTd(&$params, ?array $key = null): mixed
     {
         return $this->wrapper->getAPI()->tdcliToTd($params, $key);
     }

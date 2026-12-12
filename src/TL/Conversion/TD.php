@@ -34,13 +34,13 @@ trait TD
      * @param mixed $params Params
      * @param array $key    Key
      */
-    public function tdcliToTd(&$params, ?array $key = null): array
+    public function tdcliToTd(&$params, ?array $key = null): mixed
     {
         if (!\is_array($params)) {
             return $params;
         }
         if (!isset($params['ID'])) {
-            foreach (array_keys($params) as $k) {
+            foreach ($params as $k => $_) {
                 $this->tdcliToTd($params[$k]);
             }
             return $params;
@@ -50,6 +50,8 @@ trait TD
             if (preg_match('/_$/', $key)) {
                 $params[preg_replace('/_$/', '', $key)] = $value;
                 unset($params[$key]);
+            } else {
+                $params[$key] = $value;
             }
         }
         $params['_'] = lcfirst($params['ID']);
