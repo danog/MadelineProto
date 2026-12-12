@@ -413,6 +413,20 @@ final class Connection
         Assert::true($this->handler->resume() || $this->handler->isRunning(), "Could not resume handler!");
     }
     /**
+     * The methods with a `chat_id:long` parameter, the MTProto ID of a basic group: passed as another kind of peer (its
+     * bot API ID, a username...), it is converted to the MTProto ID before serializing.
+     */
+    private const CHAT_ID_METHODS = [
+        'messages.addChatUser',
+        'messages.deleteChat',
+        'messages.deleteChatUser',
+        'messages.editChatAdmin',
+        'messages.editChatPhoto',
+        'messages.editChatTitle',
+        'messages.getFullChat',
+        'messages.migrateChat',
+    ];
+    /**
      * Apply method abstractions.
      *
      * @param string $method    Method name
@@ -562,7 +576,7 @@ final class Connection
                 }
             }
             return;
-        } elseif (\in_array($method, ['messages.addChatUser', 'messages.deleteChatUser', 'messages.editChatAdmin', 'messages.editChatPhoto', 'messages.editChatTitle', 'messages.getFullChat', 'messages.exportChatInvite', 'messages.editChatAdmin', 'messages.migrateChat'], true) && isset($arguments['chat_id']) && (!is_numeric($arguments['chat_id']) || $arguments['chat_id'] < 0)) {
+        } elseif (\in_array($method, self::CHAT_ID_METHODS, true) && isset($arguments['chat_id']) && (!is_numeric($arguments['chat_id']) || $arguments['chat_id'] < 0)) {
             $res = $this->API->getInfo($arguments['chat_id']);
             if ($res['type'] !== 'chat') {
                 throw new Exception('chat_id is not a chat id (only normal groups allowed, not supergroups)!');
