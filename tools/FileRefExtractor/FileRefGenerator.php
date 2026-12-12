@@ -173,6 +173,7 @@ final class FileRefGenerator
 
         //$locations['messages.getSponsoredMessages'][] = new CopyMethodCallOp('messages.getSponsoredMessages', 'fileSourceSponsoredMessage');
         $locations['messages.getSponsoredMessages'][] = new Noop('Do not store file references from sponsored messages');
+        $locations['feed.getSponsoredMessages'][] = new Noop('Do not store file references from sponsored messages');
 
         $locations['channelAdminLogEvent'][] = new CallOp(
             'channels.getAdminLog',
