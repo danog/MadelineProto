@@ -237,7 +237,7 @@ final class SecretChatController implements Stringable
             $params['g_a'] = new BigInteger((string) $params['g_a'], 256);
             Crypt::checkG($params['g_a'], $dh_config['p']);
             $key = ['auth_key' => str_pad($params['g_a']->powMod($b, $dh_config['p'])->toBytes(), 256, \chr(0), STR_PAD_LEFT)];
-            $key['fingerprint'] = substr(Crypt::sha1($key['auth_key']), -8);
+            $key['fingerprint'] = Crypt::keyFingerprint($key['auth_key']);
             $key['visualization_orig'] = $this->key['visualization_orig'];
             $key['visualization_46'] = substr(Crypt::sha256($key['auth_key']), 20);
 
@@ -272,10 +272,10 @@ final class SecretChatController implements Stringable
             Crypt::checkG($params['g_b'], $dh_config['p']);
             \assert($this->rekeyParam !== null);
             $key = ['auth_key' => str_pad($params['g_b']->powMod($this->rekeyParam, $dh_config['p'])->toBytes(), 256, \chr(0), STR_PAD_LEFT)];
-            $key['fingerprint'] = substr(Crypt::sha1($key['auth_key']), -8);
+            $key['fingerprint'] = Crypt::keyFingerprint($key['auth_key']);
             $key['visualization_orig'] = $this->key['visualization_orig'];
             $key['visualization_46'] = substr(Crypt::sha256($key['auth_key']), 20);
-            if ($key['fingerprint'] !== $params['key_fingerprint']) {
+            if (!hash_equals($key['fingerprint'], (string) $params['key_fingerprint'])) {
                 $this->API->methodCallAsyncRead('messages.sendEncryptedService', ['peer' => $this->id, 'message' => ['_' => 'decryptedMessageService', 'action' => ['_' => 'decryptedMessageActionAbortKey', 'exchange_id' => $params['exchange_id']]]]);
                 throw new SecurityException('Invalid key fingerprint!');
             }
@@ -594,7 +594,7 @@ final class SecretChatController implements Stringable
         if ($message_data_length > \strlen($decrypted_data)) {
             throw new SecurityException('message_data_length is too big');
         }
-        if ($message_key != substr(Crypt::sha1(substr($decrypted_data, 0, 4 + $message_data_length)), -16)) {
+        if (!hash_equals(substr(Crypt::sha1(substr($decrypted_data, 0, 4 + $message_data_length)), -16), $message_key)) {
             throw new SecurityException('Msg_key mismatch');
         }
         if (\strlen($decrypted_data) - 4 - $message_data_length > 15) {
@@ -613,7 +613,7 @@ final class SecretChatController implements Stringable
         $key = $key['auth_key'];
         [$aes_key, $aes_iv] = Crypt::kdf($message_key, $key, !$this->public->creator);
         $decrypted_data = Crypt::igeDecrypt($encrypted_data, $aes_key, $aes_iv);
-        if ($message_key != substr(Crypt::sha256(substr($key, 88 + ($this->public->creator ? 8 : 0), 32).$decrypted_data), 8, 16)) {
+        if (!hash_equals(substr(Crypt::sha256(substr($key, 88 + ($this->public->creator ? 8 : 0), 32).$decrypted_data), 8, 16), $message_key)) {
             throw new SecurityException('Msg_key mismatch');
         }
         $message_data_length = unpack('V', substr($decrypted_data, 0, 4))[1];

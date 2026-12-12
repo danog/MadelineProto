@@ -1560,7 +1560,7 @@ trait FilesAbstraction
 
         $reuseId = null;
         if ($file instanceof $type
-            && ($fileName ?? $file->fileName) === $file->fileName
+            && $fileName === $file->fileName
             && !$file->protected
             && !$forceResend
         ) {
@@ -1569,7 +1569,7 @@ trait FilesAbstraction
         }
         if ($file instanceof BotApiFileId
             && $file->getTypeClass() === $type
-            && ($fileName ?? $file->fileName) === $file->fileName
+            && $fileName === $file->fileName
             && !$file->protected
             && !$forceResend
         ) {
@@ -1755,7 +1755,7 @@ trait FilesAbstraction
             };
 
             if ($file instanceof $type
-                && ($fileName ?? $file->fileName) === $file->fileName
+                && $fileName === $file->fileName
                 && $file->encrypted
                 && !$forceResend
             ) {
@@ -1769,7 +1769,7 @@ trait FilesAbstraction
                 $message['media']['iv'] = $file['iv'];
                 $message['media']['size'] = $file['size'];
             } else {
-                $file = $this->uploadEncrypted($file, $fileName ?? '', $callback, $cancellation);
+                $file = $this->uploadEncrypted($file, $fileName, $callback, $cancellation);
                 $message['media']['key'] = $file['key'];
                 $message['media']['iv'] = $file['iv'];
                 $message['media']['size'] = $file['size'];
@@ -1869,7 +1869,7 @@ trait FilesAbstraction
             };
             $media['id'] = $reuseId;
         } elseif (!\is_array($media['file'])) {
-            $media['file'] = $this->upload($media['file'], $fileName ?? '', $callback, cancellation: $cancellation);
+            $media['file'] = $this->upload($media['file'], $fileName, $callback, cancellation: $cancellation);
         }
 
         $params = [
@@ -2096,8 +2096,7 @@ trait FilesAbstraction
 
         $size = 0;
         $file = $this->openUploadSource($file, $cancellation, $size, $resumeKey);
-        $ffmpeg = 'ffmpeg -i pipe: -ss '.$thumbSeek.' -frames:v 1 -f image2pipe -';
-        $process = Process::start($ffmpeg, cancellation: $cancellation);
+        $process = Process::start(['ffmpeg', '-i', 'pipe:', '-ss', $thumbSeek, '-frames:v', '1', '-f', 'image2pipe', '-'], cancellation: $cancellation);
         $stdin = $process->getStdin();
         $f = [
             async(buffer(...), $process->getStdout(), $cancellation),

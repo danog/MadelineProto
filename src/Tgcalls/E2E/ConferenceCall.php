@@ -239,7 +239,10 @@ final class ConferenceCall implements GroupConnectionOwner, E2EKeyProvider, Call
     {
         if ($call['_'] === 'inputGroupCallSlug' || $call['_'] === 'inputGroupCallInviteMessage') {
             $this->joinInput = $call;
-            $call = $this->API->methodCallAsyncRead('phone.getGroupCall', ['call' => $call, 'limit' => 1])['call'];
+            $input = $call['_'] === 'inputGroupCallSlug'
+                ? ['_' => 'inputGroupCallSlug', 'slug' => (string) $call['slug']]
+                : ['_' => 'inputGroupCallInviteMessage', 'msg_id' => (int) $call['msg_id']];
+            $call = $this->API->methodCallAsyncRead('phone.getGroupCall', ['call' => $input, 'limit' => 1])['call'];
         }
         $this->inputCall = [
             '_' => 'inputGroupCall',
@@ -978,7 +981,7 @@ final class ConferenceCall implements GroupConnectionOwner, E2EKeyProvider, Call
         if ($height < 0) {
             return;
         }
-        if ($this->verification !== null && $this->verification['height'] === $height && $this->verification['hash'] === $hash) {
+        if ($this->verification !== null && $this->verification['height'] === $height && hash_equals($this->verification['hash'], $hash)) {
             return;
         }
         $participants = [];
@@ -1070,7 +1073,7 @@ final class ConferenceCall implements GroupConnectionOwner, E2EKeyProvider, Call
             return;
         }
         $userId = (int) $broadcast['user_id'];
-        if ((string) $broadcast['chain_hash'] !== $this->verification['hash']) {
+        if (!hash_equals($this->verification['hash'], (string) $broadcast['chain_hash'])) {
             $this->log("Ignoring a verification broadcast of $userId for another chain head of $this", Logger::WARNING);
             return;
         }

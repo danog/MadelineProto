@@ -271,8 +271,6 @@ final class AppInfo extends SettingsAbstract
      * Set language code.
      *
      * @param string $langCode Language code.
-     *
-     * @psalm-external-mutation-free
      */
     public function setLangCode(string $langCode): self
     {

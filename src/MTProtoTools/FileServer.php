@@ -135,7 +135,7 @@ trait FileServer
             }
 
             $messageMedia = $this->getDownloadInfo($media);
-            $size ??= $messageMedia['size'];
+            $size ??= $messageMedia['size'] ?? throw new Exception('The size of the file is unknown: pass it in the third parameter.');
             $mime ??= $messageMedia['mime'];
             if (\is_string($media)) {
                 $f = $media;
@@ -154,6 +154,7 @@ trait FileServer
     }
 
     private ?LocalMutex $scriptMutex = null;
+    /** @var array<string, string> */
     private static array $checkedAutoload = [];
     private function getDefaultDownloadScript(): string
     {
@@ -163,9 +164,9 @@ trait FileServer
         }
         $s = $this->getSessionName();
         if (\defined('MADELINE_PHP')) {
-            $autoloadPath = \MADELINE_PHP;
+            $autoloadPath = (string) \MADELINE_PHP;
         } elseif (\defined('MADELINE_PHAR')) {
-            $autoloadPath = \MADELINE_PHAR;
+            $autoloadPath = (string) \MADELINE_PHAR;
         } else {
             $paths = [
                 \dirname(__DIR__, 4).'/autoload.php',

@@ -501,10 +501,8 @@ final class OpusEncoder
                 $pulses[$i] -= $extrabits;
                 $dof = $n * $channels + ($channels === 2 && $n > 2 && !$this->dualStereo && $i < $this->intensityStereo ? 1 : 0);
                 $temp = $dof * (CeltTables::LOG_FREQ_RANGE[$i] + (self::SIZE << 3));
+                // libopus adds an offset for bands of 2 bins: with 20 ms frames, every band has at least 8.
                 $offset = ($temp >> 1) - $dof * self::FINE_OFFSET;
-                if ($n === 2) {
-                    $offset += $dof << 1;
-                }
                 if ($pulses[$i] + $offset < 2 * ($dof << 3)) {
                     $offset += $temp >> 2;
                 } elseif ($pulses[$i] + $offset < 3 * ($dof << 3)) {

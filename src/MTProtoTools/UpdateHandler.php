@@ -1091,7 +1091,9 @@ trait UpdateHandler
                 'cancellation' => $cancellation,
             ]
         );
-        return $this->wrapMessage($this->extractMessage($result));
+        $message = $this->wrapMessage($this->extractMessage($result));
+        \assert($message instanceof Message);
+        return $message;
     }
     /**
      * Streams a partial [rich message](https://core.telegram.org/bots/api#sendrichmessagedraft) to a private chat while it is being generated (e.g. by an AI), see sendRichMessage for the supported formats.
@@ -1173,7 +1175,7 @@ trait UpdateHandler
                 $last = end($media);
                 if (!isset($media['media']) && !isset($media['file_id']) && \is_array($last) && isset($last['file_id'])) {
                     // Bot API photo (list of PhotoSize), as in the output of MTProtoToBotAPI: its largest size
-                    $media = end($media)['file_id'];
+                    $media = $last['file_id'];
                 } elseif (isset($media['file_id']) && !isset($media['media'])) {
                     // Bot API Video, Animation, Audio, Voice or Document, as in the output of MTProtoToBotAPI
                     $media = $media['file_id'];

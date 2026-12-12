@@ -536,8 +536,6 @@ abstract class Message extends AbstractMessage
      * @param array|null $replyMarkup  Reply markup for inline keyboards
      * @param int|null   $scheduleDate Scheduled message date for scheduled messages
      * @param bool       $noWebpage    Disable webpage preview
-     *
-     * @psalm-mutation-free
      */
     public function replyOrEdit(
         string    $message,

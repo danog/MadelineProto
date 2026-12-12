@@ -165,9 +165,12 @@ final class PeerDatabase implements TLCallback
         $this->fullDb->clear();
     }
 
+    /**
+     * @return array{id: int, ...}|null
+     */
     public function getFull(int $id): ?array
     {
-        $result = $this->fullDb[$id];
+        $result = $this->fullDb->get($id);
         if ($result !== null) {
             $result['id'] = $id;
         }
@@ -177,6 +180,9 @@ final class PeerDatabase implements TLCallback
     {
         unset($this->fullDb[$id]);
     }
+    /**
+     * @return array{id: int, ...}|null
+     */
     public function get(int $id): ?array
     {
         while (isset($this->pendingDb[$id])) {
@@ -186,7 +192,7 @@ final class PeerDatabase implements TLCallback
                 $this->processUser($id);
             }
         }
-        $result = $this->db[$id];
+        $result = $this->db->get($id);
         if ($result !== null) {
             $result['id'] = $id;
         }

@@ -1538,8 +1538,8 @@ final class Controller implements VideoCodecObserver, SignalingServiceObserver, 
         $lines = [];
         foreach ($this->peerConnection->getTransceivers() as $transceiver) {
             $lines[] = ($transceiver->getMid() ?? '?').':'.$transceiver->getKind()->name
-                .' wanted '.($transceiver->getDirection()?->name ?? '?')
-                .' negotiated '.($transceiver->getCurrentDirection()?->name ?? '?');
+                .' wanted '.($transceiver->getDirection()->name ?? '?')
+                .' negotiated '.($transceiver->getCurrentDirection()->name ?? '?');
         }
         $this->call->log("Transceivers of {$this->call} $when: ".implode('; ', $lines), Logger::VERBOSE);
     }

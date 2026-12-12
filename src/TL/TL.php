@@ -1235,7 +1235,7 @@ final class TL implements TLInterface
         } elseif ($x['_'] === 'peerChat') {
             $x = $x['chat_id'];
         } elseif ($x['_'] === 'peerChannel') {
-            $x = $x['channel_id'];
+            $x = $x['channel_id'] ?? throw new AssertionError('peerChannel without channel_id');
         } elseif ($x['_'] === 'user') {
             unset($x['flags'], $x['flags2'], $x['access_hash']);
         } elseif ($x['_'] === 'channel'

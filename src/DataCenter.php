@@ -480,8 +480,10 @@ final class DataCenter
         if (isset($options[$dc])) {
             return $options[$dc];
         }
-        if ($dc < 0 && isset($options[-$dc]) && !($options[-$dc]['cdn'] ?? false)) {
-            return $options[-$dc];
+        // A media DC (negative ID) without media options of its own uses those of the main DC, unless they're of a CDN.
+        $main = -$dc;
+        if ($dc < 0 && isset($options[$main]) && \is_array($options[$main]) && !($options[$main]['cdn'] ?? false)) {
+            return $options[$main];
         }
         return null;
     }

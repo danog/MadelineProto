@@ -715,13 +715,13 @@ final class AacDecoder
     private function applyTns(array &$spec, array $tns, array $info): void
     {
         $short = $info['sequence'] === self::EIGHT_SHORT;
-        $maxBands = min($short ? AacTables::TNS_MAX_BANDS_128[$this->rateIndex] : AacTables::TNS_MAX_BANDS_1024[$this->rateIndex], $info['maxSfb']);
+        $maxBands = max(0, min($short ? AacTables::TNS_MAX_BANDS_128[$this->rateIndex] : AacTables::TNS_MAX_BANDS_1024[$this->rateIndex], $info['maxSfb']));
         if ($maxBands === 0) {
             return;
         }
         $swb = $info['swb'];
         foreach ($tns as $w => $filters) {
-            $bottom = $info['numSwb'];
+            $bottom = max(0, $info['numSwb']);
             foreach ($filters as [$length, $order, $direction, $coefs]) {
                 $top = $bottom;
                 $bottom = max(0, $top - $length);

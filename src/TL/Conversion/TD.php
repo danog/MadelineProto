@@ -40,7 +40,9 @@ trait TD
             return $params;
         }
         if (!isset($params['ID'])) {
-            array_walk($params, [$this, 'tdcliToTd']);
+            foreach (array_keys($params) as $k) {
+                $this->tdcliToTd($params[$k]);
+            }
             return $params;
         }
         foreach ($params as $key => $value) {

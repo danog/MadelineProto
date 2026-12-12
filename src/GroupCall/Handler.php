@@ -407,7 +407,7 @@ trait Handler
     {
         $result = $this->methodCallAsyncRead('phone.getGroupCall', ['call' => $inputCall, 'limit' => 1]);
         $call = $result['call'];
-        if ($call['_'] === 'groupCallDiscarded' || !($call['conference'] ?? false)) {
+        if ($call['_'] === 'groupCallDiscarded' || !$call['conference']) {
             return null;
         }
         if (isset($this->conferenceCalls[$call['id']])) {

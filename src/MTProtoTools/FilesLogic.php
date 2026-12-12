@@ -109,7 +109,7 @@ trait FilesLogic
 
         try {
             $messageMedia = $this->getDownloadInfo($messageMedia);
-            $messageMedia['size'] = $size ?? $messageMedia['size'];
+            $messageMedia['size'] = $size ?? $messageMedia['size'] ?? throw new Exception('The size of the file is unknown: pass it in the third parameter.');
             $messageMedia['mime'] = $mime ?? $messageMedia['mime'];
             if ($name) {
                 $name = explode('.', $name, 2);

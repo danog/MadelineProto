@@ -194,7 +194,7 @@ final class Story extends AbstractStory
             return $client->wrapMessage($client->extractMessage($result));
         }
 
-        $last = null;
+        $first = $last = null;
         foreach ($result as $updates) {
             /** @var Message */
             $new = $client->wrapMessage($client->extractMessage($updates));
@@ -204,6 +204,9 @@ final class Story extends AbstractStory
                 $first = $new;
             }
             $last = $new;
+        }
+        if ($first === null) {
+            throw new AssertionError('No message was sent!');
         }
         return $first;
     }
@@ -248,7 +251,9 @@ final class Story extends AbstractStory
                 'clear_draft' => $clearDraft,
             ]
         );
-        return $this->getClient()->wrapMessage($this->getClient()->extractMessage($result));
+        $message = $this->getClient()->wrapMessage($this->getClient()->extractMessage($result));
+        \assert($message instanceof Message);
+        return $message;
     }
 
     /**

@@ -881,6 +881,9 @@ trait PeerHandler
         }
         return $res;
     }
+    /**
+     * @param array{participants: array<array-key, mixed>, ...} $res
+     */
     private function recurseAlphabetSearchParticipants(int $channel, string $filter, string $q, int $total_count, array &$res, int $depth): array
     {
         if (!($this->fetchParticipants($channel, $filter, $q, $total_count, $res))) {
@@ -911,6 +914,9 @@ trait PeerHandler
 
         return [];
     }
+    /**
+     * @param array{participants: array<array-key, mixed>, ...} $res
+     */
     private function fetchParticipants(int $channel, string $filter, string $q, int $total_count, array &$res): bool
     {
         $offset = 0;

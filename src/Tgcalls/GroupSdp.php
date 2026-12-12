@@ -356,14 +356,8 @@ final class GroupSdp
         // was already declared in the join payload.
         $setup = (string) ($transport['fingerprints'][0]['setup'] ?? 'active');
 
-        /** @var list<string> $result */
-        $result = [];
-        foreach (self::splitOffer($offer) as $index => $section) {
-            if ($index === 'session') {
-                $result = array_merge($result, $section);
-                continue;
-            }
-            [$kind, $mid, $direction] = $section;
+        ['session' => $result, 'media' => $media] = self::splitOffer($offer);
+        foreach ($media as [$kind, $mid, $direction]) {
             if ($kind === 'application') {
                 // The SCTP data channel that carries colibri video-quality control. It is bundled on
                 // the same transport as the media, so it reuses the SFU's ICE/DTLS parameters.
@@ -423,38 +417,41 @@ final class GroupSdp
     /**
      * Split an offer into its session-level lines and one descriptor per m-line.
      *
-     * @return array{session: list<string>}&array<int, array{string, string, SDPDirections}>
+     * @return array{session: list<string>, media: list<list{string, string, SDPDirections}>}
      *
      * @psalm-pure
      */
     private static function splitOffer(string $offer): array
     {
-        $sections = ['session' => []];
-        $index = -1;
+        $session = [];
+        $media = [];
+        $current = null;
         foreach (explode("\n", str_replace("\r\n", "\n", $offer)) as $line) {
             $line = rtrim($line, "\r");
             if ($line === '') {
                 continue;
             }
             if (str_starts_with($line, 'm=')) {
-                $index++;
+                if ($current !== null) {
+                    $media[] = $current;
+                }
                 // m=<kind> <port> <proto> <payload types...>
-                $sections[$index] = [explode(' ', substr($line, 2))[0], (string) $index, SDPDirections::sendrecv];
+                $current = [explode(' ', substr($line, 2))[0], (string) \count($media), SDPDirections::sendrecv];
                 continue;
             }
-            if ($index === -1) {
+            if ($current === null) {
                 if (str_starts_with($line, 'a=ice-lite')) {
                     continue;
                 }
-                $sections['session'][] = $line;
+                $session[] = $line;
                 if (str_starts_with($line, 'a=msid-semantic')) {
                     // The SFU is ICE-lite: it never sends connectivity checks itself.
-                    $sections['session'][] = 'a=ice-lite';
+                    $session[] = 'a=ice-lite';
                 }
                 continue;
             }
             if (str_starts_with($line, 'a=mid:')) {
-                $sections[$index][1] = substr($line, 6);
+                $current[1] = substr($line, 6);
             } else {
                 $direction = match ($line) {
                     'a=sendonly' => SDPDirections::sendonly,
@@ -464,13 +461,16 @@ final class GroupSdp
                     default => null,
                 };
                 if ($direction !== null) {
-                    $sections[$index][2] = $direction;
+                    $current[2] = $direction;
                 }
             }
             // Everything else (codecs, extensions, candidates, ssrcs, ICE and DTLS parameters) is
             // regenerated from the join response and from the fixed tgcalls parameters.
         }
-        return $sections;
+        if ($current !== null) {
+            $media[] = $current;
+        }
+        return ['session' => $session, 'media' => $media];
     }
 
     /**

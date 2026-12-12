@@ -168,7 +168,7 @@ final class Endpoint
 
             $pos = 0;
             if ($this->handler->peerVersion < 9 || $this->reflector) {
-                if ($payload->bufferRead(16) !== $this->peerTag) {
+                if (!hash_equals($this->peerTag, $payload->bufferRead(16) ?? '')) {
                     Logger::log('Received packet has wrong peer tag', Logger::ERROR);
                     continue;
                 }
@@ -200,7 +200,7 @@ final class Endpoint
             $encrypted_data = $payload->bufferRead($l-($pos+16));
             $packet = Crypt::igeDecrypt($encrypted_data, $aes_key, $aes_iv);
 
-            if ($message_key != substr(Crypt::sha256(substr($this->authKey, 88 + ($this->creator ? 8 : 0), 32).$packet), 8, 16)) {
+            if (!hash_equals(substr(Crypt::sha256(substr($this->authKey, 88 + ($this->creator ? 8 : 0), 32).$packet), 8, 16), $message_key)) {
                 Logger::log('msg_key mismatch!', Logger::ERROR);
                 continue;
             }
