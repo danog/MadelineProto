@@ -137,10 +137,47 @@ abstract class InternalDoc
     public $feed;
 
     /**
+     * Create the namespace instances (constructors only: psalm does not count the ??= of
+     * exportNamespaces() as initializing them).
+     * @psalm-external-mutation-free
+     */
+    final protected function initNamespaces(): void
+    {
+        $this->auth = new \danog\MadelineProto\Namespace\AbstractAPI('auth');
+        $this->account = new \danog\MadelineProto\Namespace\AbstractAPI('account');
+        $this->users = new \danog\MadelineProto\Namespace\AbstractAPI('users');
+        $this->contacts = new \danog\MadelineProto\Namespace\AbstractAPI('contacts');
+        $this->messages = new \danog\MadelineProto\Namespace\AbstractAPI('messages');
+        $this->updates = new \danog\MadelineProto\Namespace\AbstractAPI('updates');
+        $this->photos = new \danog\MadelineProto\Namespace\AbstractAPI('photos');
+        $this->upload = new \danog\MadelineProto\Namespace\AbstractAPI('upload');
+        $this->help = new \danog\MadelineProto\Namespace\AbstractAPI('help');
+        $this->channels = new \danog\MadelineProto\Namespace\AbstractAPI('channels');
+        $this->bots = new \danog\MadelineProto\Namespace\AbstractAPI('bots');
+        $this->payments = new \danog\MadelineProto\Namespace\AbstractAPI('payments');
+        $this->stickers = new \danog\MadelineProto\Namespace\AbstractAPI('stickers');
+        $this->phone = new \danog\MadelineProto\Namespace\AbstractAPI('phone');
+        $this->langpack = new \danog\MadelineProto\Namespace\AbstractAPI('langpack');
+        $this->folders = new \danog\MadelineProto\Namespace\AbstractAPI('folders');
+        $this->stats = new \danog\MadelineProto\Namespace\AbstractAPI('stats');
+        $this->chatlists = new \danog\MadelineProto\Namespace\AbstractAPI('chatlists');
+        $this->stories = new \danog\MadelineProto\Namespace\AbstractAPI('stories');
+        $this->premium = new \danog\MadelineProto\Namespace\AbstractAPI('premium');
+        $this->smsjobs = new \danog\MadelineProto\Namespace\AbstractAPI('smsjobs');
+        $this->fragment = new \danog\MadelineProto\Namespace\AbstractAPI('fragment');
+        $this->aicompose = new \danog\MadelineProto\Namespace\AbstractAPI('aicompose');
+        $this->communities = new \danog\MadelineProto\Namespace\AbstractAPI('communities');
+        $this->ephemeral = new \danog\MadelineProto\Namespace\AbstractAPI('ephemeral');
+        $this->toncenter = new \danog\MadelineProto\Namespace\AbstractAPI('toncenter');
+        $this->wallet = new \danog\MadelineProto\Namespace\AbstractAPI('wallet');
+        $this->feed = new \danog\MadelineProto\Namespace\AbstractAPI('feed');
+    }
+
+    /**
      * Export APIFactory instance with the specified namespace.
      * @psalm-suppress InaccessibleProperty
      */
-    protected function exportNamespaces(): void
+    final protected function exportNamespaces(): void
     {
         $this->auth ??= new \danog\MadelineProto\Namespace\AbstractAPI('auth');
         $this->auth->setWrapper($this->wrapper);
@@ -2933,9 +2970,12 @@ abstract class InternalDoc
      *
      * @param mixed $params Parameters
      *
+     * @return scalar|array|null
+     * @psalm-return ($params is array ? array : scalar|null)
+     *
      * @psalm-mutation-free
      */
-    final public function tdToTdcli(mixed $params): array
+    final public function tdToTdcli(mixed $params): array|string|int|float|bool|null
     {
         return $this->wrapper->getAPI()->tdToTdcli($params);
     }
@@ -2944,8 +2984,11 @@ abstract class InternalDoc
      *
      * @param mixed $params Params
      * @param array $key    Key
+     *
+     * @return scalar|array|null
+     * @psalm-return ($params is array ? array : scalar|null)
      */
-    final public function tdcliToTd(&$params, ?array $key = null): mixed
+    final public function tdcliToTd(mixed &$params, ?array $key = null): array|string|int|float|bool|null
     {
         return $this->wrapper->getAPI()->tdcliToTd($params, $key);
     }

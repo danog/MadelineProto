@@ -392,7 +392,7 @@ trait PeerHandler
         if (\is_array($id)) {
             switch ($id['_']) {
                 case 'updateEncryption':
-                    $id = $this->getSecretChat($id['chat']['id'])->otherID;
+                    $id = $this->getSecretChat((int) $id['chat']['id'])->otherID;
                     break;
                 case 'updateNewEncryptedMessage':
                     $id = $id['message'];
@@ -402,7 +402,7 @@ trait PeerHandler
                 case 'updateEncryptedMessagesRead':
                 case 'encryptedMessage':
                 case 'encryptedMessageService':
-                    $id = $this->getSecretChat($id['chat_id'])->otherID;
+                    $id = $this->getSecretChat((int) $id['chat_id'])->otherID;
                     break;
             }
         }

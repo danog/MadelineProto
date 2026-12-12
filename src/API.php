@@ -190,6 +190,7 @@ final class API extends AbstractAPI
         }
         $this->session = new SessionPaths($session);
         $this->wrapper = new APIWrapper($this->session);
+        $this->initNamespaces();
         $this->exportNamespaces();
 
         Logger::constructorFromSettings($settings instanceof Settings

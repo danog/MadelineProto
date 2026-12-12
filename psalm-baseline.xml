@@ -33,35 +33,6 @@
     <PossiblyUndefinedMethod>
       <code><![CDATA[stopIpcServer]]></code>
     </PossiblyUndefinedMethod>
-    <PropertyNotSetInConstructor>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-      <code><![CDATA[API]]></code>
-    </PropertyNotSetInConstructor>
   </file>
   <file src="src/APIWrapper.php">
     <DeprecatedSyntax>
@@ -1136,13 +1107,6 @@
       <code><![CDATA[rethrowInner]]></code>
       <code><![CDATA[rethrowInner]]></code>
     </PossiblyNullReference>
-    <PropertyNotSetInConstructor>
-      <code><![CDATA[EventHandler]]></code>
-      <code><![CDATA[EventHandler]]></code>
-      <code><![CDATA[EventHandler]]></code>
-      <code><![CDATA[EventHandler]]></code>
-      <code><![CDATA[EventHandler]]></code>
-    </PropertyNotSetInConstructor>
     <PropertyTypeCoercion>
       <code><![CDATA[self::$pluginCache]]></code>
     </PropertyTypeCoercion>
@@ -2751,15 +2715,6 @@
     <PossiblyNullPropertyAssignmentValue>
       <code><![CDATA[$API->getIdInternal($rawPinned)]]></code>
     </PossiblyNullPropertyAssignmentValue>
-  </file>
-  <file src="src/EventHandler/Plugin/RestartPlugin.php">
-    <PropertyNotSetInConstructor>
-      <code><![CDATA[RestartPlugin]]></code>
-      <code><![CDATA[RestartPlugin]]></code>
-      <code><![CDATA[RestartPlugin]]></code>
-      <code><![CDATA[RestartPlugin]]></code>
-      <code><![CDATA[RestartPlugin]]></code>
-    </PropertyNotSetInConstructor>
   </file>
   <file src="src/EventHandler/Poll/MultiplePoll.php">
     <PropertyNotSetInConstructor>
