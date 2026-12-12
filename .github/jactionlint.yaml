@@ -53,3 +53,11 @@ ignores:
     file: .github/workflows/ci.yml
     job: build
     reason: The image built by the docker jobs of the same run, whose digest can't be known in advance.
+  - rule: unpinned-images
+    file: .github/workflows/ci.yml
+    job: psalm
+    reason: The image built by the docker jobs of the same run, whose digest can't be known in advance.
+  - rule: unpinned-images
+    file: .github/workflows/ci.yml
+    job: fpm
+    reason: The image built by the docker jobs of the same run, whose digest can't be known in advance.

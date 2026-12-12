@@ -18,14 +18,20 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    # With pipefail, unlike the default shell ("bash -e"): a command failing in a pipeline fails the step.
+    shell: bash
+
 jobs:
   test_light:
     name: test_light in the image (${{ matrix.arch }}, ${{ matrix.event-loop }})
+    timeout-minutes: 60
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-latest]
+        runner: [ubuntu-24.04]
         arch: [amd64]
         event-loop: [native, uv, select, ev, event]
         include:
@@ -34,11 +40,14 @@ jobs:
             arch: arm64
             event-loop: native
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the image
         env:
           # For the GitHub API, from which PIE downloads the extensions: 60 unauthenticated requests per hour per IP.
           GITHUB_TOKEN: ${{ github.token }}
-        run: tests/docker_image.sh local "${{ matrix.arch }}"
+          ARCH: ${{ matrix.arch }}
+        run: tests/docker_image.sh local "$ARCH"
       - name: Run the light tests in it
-        run: tests/docker_image.sh local-test "${{ matrix.event-loop }}"
+        env:
+          EVENT_LOOP: ${{ matrix.event-loop }}
+        run: tests/docker_image.sh local-test "$EVENT_LOOP"
