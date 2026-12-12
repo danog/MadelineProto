@@ -1,12 +1,12 @@
 ---
 name: call-profiling
-description: Profile and verify outgoing call media (CPU, event-loop lag, frame pacing/stutter), with every group call of an account joined, using a copy of a local session; plus the local playback pacing harness.
+description: Profile and verify outgoing call media (CPU, event-loop lag, frame pacing/stutter), with every group call of an account joined, using a dedicated session; plus the local playback pacing harness.
 ---
 
 # Profiling calls
 
-Use a copy of a local user session, never the session of a running bot (check that no local worker holds the
-session while the copy runs: never two copies of a session).
+Never copy a session: use a dedicated user session the user logs in for profiling, never the session of a running
+bot, and check that no other process holds it.
 
 ## Setup
 
@@ -27,8 +27,8 @@ session while the copy runs: never two copies of a session).
 
 ## Afterwards
 
-Leave every group call joined by the copy (`getAllGroupCalls()` → `->leave()` from an IPC client), then delete the
-work directory and the session copy. Joining every group repeatedly in one evening hits FLOOD_WAIT on
+Leave every group call joined by the session (`getAllGroupCalls()` → `->leave()` from an IPC client), then delete
+the work directory. Joining every group repeatedly in one evening hits FLOOD_WAIT on
 phone.joinGroupCall.
 
 ## Local pacing harness

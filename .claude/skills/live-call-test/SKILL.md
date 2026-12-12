@@ -41,7 +41,7 @@ DTLS handshake mean swapped SRTP keys (they follow the DTLS role).
   *its* logger settings into the session, diverting the worker's logs: give such clients the same
   `FILE_LOGGER` path as `CALL_TEST_LOG`. To leave a group call or conference, use a small IPC client calling
   `->leave()`.
-- Loading a copy of a session re-attaches its persisted group calls.
+- Loading a session re-attaches its persisted group calls.
 
 ## E2E conference interop (src/Tgcalls/E2E)
 

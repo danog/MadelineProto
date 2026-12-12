@@ -36,9 +36,13 @@ php-rtc releases, the MadelineProto release flow, CI user sessions.
 
 ## Sessions
 
-- **Never run two copies of the same session at once** (copies share one auth key): responses go to the
+- **It is absolutely forbidden to copy a MadelineProto session** (`cp`, `rsync`, an archive, or anything else that
+  duplicates a session directory or its files). Use a session only through its own worker (an IPC client of the
+  original path), or create a dedicated session for the task: a fresh login (`botLogin()` with a test bot's token,
+  or a user login the user does themselves).
+- **Never run two processes on the same session at once** (they share one auth key): responses go to the
   wrong process ("Still missing ... sending state request", "Seqno mismatch"), which looks like flakiness.
-  Kill test workers between runs, check for strays, and only use *copies* of sessions in a temporary directory.
+  Stop test workers between runs and check for strays.
 - The IPC workers of local sessions may be running: scope `pkill` to one session path (macOS resolves `/tmp` to
   `/private/tmp` in the worker's command line), never a bare `MadelineProto worker`.
 - **Never SIGKILL a worker** (`kill -9`, `pkill -9`), not even as a fallback in CI scripts: workers save the
@@ -46,8 +50,7 @@ php-rtc releases, the MadelineProto release flow, CI user sessions.
   a bug to debug (debug-ipc-hang skill), not something to kill harder.
 - A plain `new API('x.madeline')` script is an IPC *client*: the worker's exceptions don't reach the
   client's output, so they look like hangs (see the debug-ipc-hang skill).
-- A session a running bot uses can't be used for tests, not even as a copy: it would be a second copy of the
-  bot's session. To test a bot's commands live, message it from another account, after checking `getSelf()` of
+- A session a running bot uses can't be used for tests. To test a bot's commands live, message it from another account, after checking `getSelf()` of
   the session: messages "to" the bot from its own session land in its Saved Messages.
 - When live tests send messages, send them to the test account's own Saved Messages or to the user's own account,
   never to someone else's chat. Group/conference call invite links go to the user as Telegram messages.
@@ -145,7 +148,7 @@ php-rtc releases, the MadelineProto release flow, CI user sessions.
   the bots they interact with (`TEST_BOT_TOKEN` for the fuzzer). The production `BOT_TOKEN` is only used
   without user accounts. `99966XYYYY` test numbers don't work: CI accounts are
   real phone numbers logged in on the test servers (ci-user-session skill). Jobs using them share the
-  concurrency group `telegram-user-sessions` (never two copies of a session).
+  concurrency group `telegram-user-sessions` (never two processes on one session).
 - The daily build (`autobuild.yml`) and the docker image update (automerged) open PRs with the "MadelineProto autobuild"
   GitHub App, which rulesets ("Default branch: admins only") keep off `v8` and `master`. The docs and
   schemas repositories only publish from `master`.

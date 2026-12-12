@@ -39,8 +39,8 @@ with stdin closed it fails within a second instead.
 
 A fiber that never suspends keeps MadelineProto's signal handlers (`EventLoop::onSignal`) from running:
 `timeout`/`pkill` do nothing, and `sample <pid>` on macOS only shows native frames. Don't SIGKILL the
-session's worker (it saves the session on SIGTERM); reproduce in a throwaway script on a session *copy*
-instead, and get the PHP stack with async signals there, run under `timeout -s KILL`:
+session's worker (it saves the session on SIGTERM); reproduce in a throwaway script on a dedicated session
+(a fresh login, never a copy of a session) instead, and get the PHP stack with async signals there, run under `timeout -s KILL`:
 
 ```php
 pcntl_async_signals(true);

@@ -30,6 +30,6 @@ The user logs in on the test servers themselves, in a fresh session (`Settings\C
 exports the authorization with `API::exportAuthorization()`. Setup-only scripts like this one stay out of the
 repository. Before storing it, check in a separate process that a fresh session logs in with it, as CI does
 (`php tests/ci_sessions.php --test user <session> <VARIABLE>`), store it with
-`gh secret set <SECRET> --repo danog/MadelineProto` (through stdin, never on the command line), and delete every
-local copy: CI must be the only one using the session. Never ask for the phone number, code, password or auth key
+`gh secret set <SECRET> --repo danog/MadelineProto` (through stdin, never on the command line), and delete the
+local session: CI must be the only one using it. Never ask for the phone number, code, password or auth key
 in the conversation.

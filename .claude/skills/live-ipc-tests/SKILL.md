@@ -1,6 +1,6 @@
 ---
 name: live-ipc-tests
-description: Run MadelineProto's live test suites (resumable streams/uploads, restart cycles, event handler startup, secret chat and call resume, dead connections) locally with copies of the local sessions.
+description: Run MadelineProto's live test suites (resumable streams/uploads, restart cycles, event handler startup, secret chat and call resume, dead connections) locally with dedicated test sessions.
 ---
 
 # Live test suites, locally
@@ -13,15 +13,14 @@ only; ~40 s), and the two-account `SecretChatResumeTest` / `CallResumeTest` (`US
 
 ## Setup
 
-Use *copies* of local user sessions, never the originals, in a temporary work directory:
-- Copy a user session into the work directory and point `TEST_SESSION` at it (it's a user, but `botLogin()` is a no-op on a logged-in
-  session; RESUME_CYCLE_SESSION / USER_SESSION can be copies too). PEER_USER_SESSION: a copy of a session of a
-  second user account. If a copy stores an event handler (e.g. the `SecretHandler` of examples/secret_bot.php),
+Never copy a session. Use dedicated test sessions, logged in fresh in a temporary work directory:
+- `TEST_SESSION` (and RESUME_CYCLE_SESSION) can log in with `botLogin()` and a test bot's token. USER_SESSION and
+  PEER_USER_SESSION are user sessions of two accounts, which the user logs in themselves, in the work directory, for
+  these tests only. If a session stores an event handler (e.g. the `SecretHandler` of examples/secret_bot.php),
   load it once in-process with a stub of that class (`class SecretHandler extends SimpleEventHandler {}`, in a file
   starting with `declare(strict_types=1);`) and call `unsetEventHandler()`, otherwise it fails static analysis and
   reports the error to the session's admins.
-- API id/hash: read them from the copy (after `Magic::start()`, `SessionPaths::unserialize()`, find the
-  Settings object, `getAppInfo()`), or ask the running worker over IPC
+- API id/hash: ask the user, or the running worker of a test session over IPC
   (`$API->getSettings()->getAppInfo()`). Don't write them anywhere persistent.
 - Run: `cd <work dir> && env API_ID=.. API_HASH=.. BOT_TOKEN=unused DEST=<own id> php <repo>/vendor/bin/phpunit -c <repo>/phpunit.xml <repo>/tests/danog/MadelineProto/<Test>.php`.
 - The tests really send messages to DEST: set it to the test account's own ID (Saved Messages), never to
@@ -30,8 +29,7 @@ Use *copies* of local user sessions, never the originals, in a temporary work di
 
 ## Rules
 
-- Never run two copies of the same session at once (the testing/cycle/requester copies of one session share one
-  auth key): responses go to the wrong process, which looks like flakiness. Stop every test worker between
+- Never run two processes on the same session at once (they share one auth key): responses go to the wrong process, which looks like flakiness. Stop every test worker between
   suites (SIGTERM scoped to the session path, then wait for the exit; never SIGKILL) and check for strays.
 - `pkill` with `/tmp/...` misses workers on macOS (their command line says `/private/tmp/...`) and the old
   worker keeps serving old code; wait ~5 s after stopping before the next run.
