@@ -32,6 +32,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Run jactionlint
-        uses: jdx/jactionlint@baa8d685e2b27ff5821558c9eeabb2051c1da61b # v2.4.0
+        uses: jdx/jactionlint@78d575f30adb2ba976bff105df28d1c152f2b14e # v2.7.1
         with:
           strict-exit: true
