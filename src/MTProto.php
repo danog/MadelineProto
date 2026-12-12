@@ -43,9 +43,10 @@ use Amp\Sync\LocalMutex;
 use danog\AsyncOrm\Annotations\OrmMappedArray;
 use danog\AsyncOrm\DbArray;
 use danog\AsyncOrm\DbArrayBuilder;
-use danog\AsyncOrm\Driver\MemoryArray;
 use danog\AsyncOrm\KeyType;
 use danog\AsyncOrm\Settings as OrmSettings;
+use danog\AsyncOrm\Settings\DriverSettings;
+use danog\AsyncOrm\Settings\MysqlSettings;
 use danog\AsyncOrm\ValueType;
 use danog\BetterPrometheus\BetterCounter;
 use danog\BetterPrometheus\BetterGauge;
@@ -113,6 +114,7 @@ use Webmozart\Assert\Assert;
 
 use function Amp\async;
 use function Amp\ByteStream\pipe;
+use function Amp\delay;
 use function Amp\File\deleteFile;
 use function Amp\File\getSize;
 use function Amp\File\openFile;
@@ -435,10 +437,14 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
     ];
 
     /**
-     * Nullcache array for storing main session file to DB.
+     * Where the session row is, if the session is saved to a database: the one the session file points to.
+     *
+     * Not an OrmMappedArray: initDb() would move it like the data arrays when the database settings or the table
+     * prefix change, and moving a row to another database reads it, which would unserialize a second copy of this
+     * instance (with its connections and calls, running without being woken up). Only serializeSession() writes
+     * the session row, and sessionSaved() deletes the one the session file pointed to before.
      */
-    #[OrmMappedArray(KeyType::STRING, ValueType::SCALAR, cacheTtl: 0, optimizeIfWastedMb: 1, tablePostfix: 'session')]
-    public DbArray $sessionDb;
+    private ?DbArrayBuilder $sessionLocation = null;
 
     /**
      * Returns an instance of a client by session name.
@@ -492,12 +498,15 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
     public function deleteSession(): void
     {
         $this->getDbAutoProperties();
-        /** @psalm-suppress TypeDoesNotContainType */
-        if (!isset($this->sessionDb) || $this->sessionDb instanceof MemoryArray) {
+        $location = $this->getSessionLocation();
+        if ($location === null) {
             return;
         }
 
-        $db = [async($this->sessionDb->clear(...))];
+        $db = [async($location->build()->clear(...))];
+        if ($this->sessionLocation !== null && $this->sessionLocation != $location) {
+            $db []= async($this->sessionLocation->build()->clear(...));
+        }
         if ($this->referenceDatabase) {
             $db []= async($this->referenceDatabase->clear(...));
         }
@@ -521,14 +530,11 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
     {
         // Force migration
         $this->getDbAutoProperties();
-        /** @psalm-suppress TypeDoesNotContainType */
-        if (!isset($this->sessionDb) || $this->sessionDb instanceof MemoryArray) {
+        $location = $this->getSessionLocation();
+        if ($location === null) {
             return $data;
         }
-        // Serialized here, to an opaque string: when the database settings change, initDb() moves this row
-        // like the others, and a row holding the session itself would be unserialized to be copied, creating
-        // a second copy of this instance (with its connections and calls, running without being woken up).
-        $this->sessionDb['data'] = SessionPaths::serializeToString($data);
+        $location->build()['data'] = $data;
 
         $db = [];
         $db []= async($this->referenceDatabase->saveDbProperties(...));
@@ -539,20 +545,85 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
             $db []= async($this->event_handler_instance->internalSaveDbProperties(...));
         }
         await($db);
-        return $this->getSessionDbLocation();
+        return $location;
     }
 
     /**
-     * Where the session is saved in the database: the session file points to it.
+     * Called once the session file points to where serializeSession() saved the session: deletes the session row
+     * it pointed to before, if the session was saved elsewhere (another database, another table prefix at login,
+     * or only to the session file).
+     *
+     * Not before: until then, it's the only session row the session file can be loaded from.
+     *
+     * @internal
      */
-    private function getSessionDbLocation(): DbArrayBuilder
+    public function sessionSaved(): void
     {
-        return new DbArrayBuilder(
-            $this->getDbPrefix().'_MTProto_session',
-            $this->getDbSettings(),
-            KeyType::STRING,
-            ValueType::SCALAR
-        );
+        $previous = $this->sessionLocation;
+        $this->sessionLocation = $location = $this->getSessionLocation();
+        if ($previous === null || $previous == $location) {
+            return;
+        }
+        try {
+            $previous = $previous->build();
+            if ($location !== null) {
+                // Other settings may name the same storage (another path to the same file, another address of the
+                // same server): then the previous row is the one just saved.
+                $location = $location->build();
+                $location['moved'] = $marker = bin2hex(random_bytes(16));
+                // Visible to other connections once committed: SQLite commits the writes of a tick at its end.
+                delay(0);
+                $same = $previous->get('moved') === $marker;
+                unset($location['moved']);
+                if ($same) {
+                    return;
+                }
+            }
+            $previous->clear();
+        } catch (Throwable $e) {
+            // The session is saved: only a stale copy is left behind (e.g. the previous database is gone).
+            $this->logger->logger("Could not delete the session from where it was saved before: $e", Logger::ERROR);
+        }
+    }
+
+    /**
+     * Set where the session row was loaded from.
+     *
+     * @internal
+     */
+    public function setSessionLocation(?DbArrayBuilder $location): void
+    {
+        $this->sessionLocation = $location;
+    }
+
+    /**
+     * Where serializeSession() saves the session row, if the session is saved to a database.
+     */
+    private function getSessionLocation(): ?DbArrayBuilder
+    {
+        $settings = $this->getDbSettings();
+        if (!$settings instanceof DriverSettings) {
+            return null;
+        }
+        return self::sessionRow($this->getDbPrefix().'_MTProto_session', $settings);
+    }
+
+    /**
+     * The session row in a table: uncached, as it's only read once, when the session is loaded.
+     *
+     * @internal
+     */
+    public static function sessionRow(string $table, OrmSettings $settings): DbArrayBuilder
+    {
+        if ($settings instanceof DriverSettings) {
+            $settings = new $settings(...array_merge(
+                (array) $settings,
+                ['cacheTtl' => 0],
+                // Rewritten at every save.
+                $settings instanceof MysqlSettings ? ['optimizeIfWastedMb' => 1] : [],
+            ));
+        }
+        return new DbArrayBuilder($table, $settings, KeyType::STRING, ValueType::SCALAR);
     }
 
     /**
@@ -1331,8 +1402,6 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
     /** @internal */
     public function initDb(): void
     {
-        $sessionDb = $this->sessionDb ?? null;
-
         $db = [];
         $db []= async($this->referenceDatabase->init(...));
         $db []= async($this->minDatabase->init(...));
@@ -1342,19 +1411,6 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
             $db []= async($chat->init(...));
         }
         await($db);
-
-        // The session was moved (to another database, or to another table at login): point the session file
-        // to it now, not at the next serialize(), or the session can't be loaded if this process stops before.
-        // Not to a memory array: only serialize() can save the whole session to the session file.
-        if ($sessionDb !== null
-            && $sessionDb !== $this->sessionDb
-            && !$sessionDb instanceof MemoryArray
-            && !$this->sessionDb instanceof MemoryArray
-            && isset($this->wrapper)
-        ) {
-            $session = $this->wrapper->getSession();
-            $session->serialize($this->getSessionDbLocation(), $session->getSessionPath());
-        }
     }
     /**
      * Upgrade MadelineProto instance.

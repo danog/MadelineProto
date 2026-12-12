@@ -130,6 +130,8 @@ final class APIWrapper
             $this->session->getSessionPath(),
         );
 
+        $API->sessionSaved();
+
         $this->session->storeLightState($API);
 
         if (!Magic::$suspendPeriodicLogging) {
