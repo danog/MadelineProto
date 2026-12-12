@@ -604,6 +604,10 @@ final class GroupConnection implements VideoCodecObserver, PeerConnectionTrackLi
     {
         $this->dataChannelOpen = true;
         $this->call->log("Colibri data channel of {$this->call} is open", Logger::VERBOSE);
+        // The SFU reports only changes of who is watching, and a (re)opened channel may not repeat a
+        // constraint it sent on the previous one: as at the start of a call, transmit until it reports.
+        $this->cancelSenderConstraintTimer();
+        $this->applySenderConstraint(self::HEIGHT_FULL);
         $this->sendReceiverConstraints();
     }
 

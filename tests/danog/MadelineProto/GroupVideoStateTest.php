@@ -160,6 +160,27 @@ final class GroupVideoStateTest extends TestCase
         $connection->close();
     }
 
+    public function testAReopenedDataChannelTransmitsUntilTheSfuReports(): void
+    {
+        $owner = self::owner();
+        $connection = new GroupConnection($owner, new DjLoop($owner));
+
+        $connection->onDataChannelMessage(self::constraint(0));
+        delay(2.5);
+        $this->assertTrue($connection->isVideoUnwanted());
+
+        // The SFU may not repeat on the new channel a constraint it sent on the previous one.
+        $connection->onDataChannelOpen();
+        $this->assertFalse($connection->isVideoUnwanted());
+
+        // A lowering pending when the channel reopens is dropped too.
+        $connection->onDataChannelMessage(self::constraint(0));
+        $connection->onDataChannelOpen();
+        delay(2.5);
+        $this->assertFalse($connection->isVideoUnwanted());
+        $connection->close();
+    }
+
     public function testALoweringUndoneInTimeIsDropped(): void
     {
         $owner = self::owner();
