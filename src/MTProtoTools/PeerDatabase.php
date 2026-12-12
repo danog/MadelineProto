@@ -551,7 +551,7 @@ final class PeerDatabase implements TLCallback
     public function addUserBlocking(int $user): void
     {
         if (isset($this->pendingDb[$user])) {
-            $this->processChat($user);
+            $this->processUser($user);
         } else {
             $this->pendingDb[$user] = [
                 '_' => 'user',

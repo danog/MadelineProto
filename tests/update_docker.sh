@@ -119,9 +119,10 @@ php_version() {
 
 # docker_php <prefix>: the latest version of PHP starting with prefix (8.6. for a patch release, 8. for a new minor
 # version) whose docker-library image of the variant is published: php.net announces a release before its image
-# exists.
+# exists. The tags are searched by variant (the name filter matches substrings): the 100 tags of the prefix updated
+# last can all be of other variants (alpine, zts, ...), as with 8. once all minor versions are rebuilt.
 docker_php() {
-    curl -fsS "https://hub.docker.com/v2/repositories/library/php/tags?name=$1&page_size=100&ordering=last_updated" \
+    curl -fsS "https://hub.docker.com/v2/repositories/library/php/tags?name=-$variant&page_size=100&ordering=last_updated" \
         | jq -r '.results[].name' | sed -nE "s/^([0-9]+\.[0-9]+\.[0-9]+)-$variant\$/\1/p" \
         | grep "^${1//./\\.}" | sort -V | tail -1
 }
