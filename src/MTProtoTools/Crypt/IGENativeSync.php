@@ -40,8 +40,8 @@ final class IGENativeSync extends IGE
         $this->iv_part_2 = substr($iv, 16);
     }
 
-    #[\Override]
     /** @psalm-taint-escape secret_key */
+    #[\Override]
     public function encrypt(string $plaintext): string
     {
         $ciphertext = AesIge::encrypt($this->key, $this->iv_part_1.$this->iv_part_2, $plaintext);
@@ -52,8 +52,8 @@ final class IGENativeSync extends IGE
         return $ciphertext;
     }
 
-    #[\Override]
     /** @psalm-taint-escape secret_key */
+    #[\Override]
     public function decrypt(string $ciphertext): string
     {
         $plaintext = AesIge::decrypt($this->key, $this->iv_part_1.$this->iv_part_2, $ciphertext);

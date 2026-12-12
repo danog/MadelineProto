@@ -39,15 +39,15 @@ final class IGENative extends IGE
         return $this->iv;
     }
 
-    #[\Override]
     /** @psalm-taint-escape secret_key */
+    #[\Override]
     public function encrypt(string $plaintext): string
     {
         return $this->process($plaintext, true);
     }
 
-    #[\Override]
     /** @psalm-taint-escape secret_key */
+    #[\Override]
     public function decrypt(string $ciphertext): string
     {
         return $this->process($ciphertext, false);
