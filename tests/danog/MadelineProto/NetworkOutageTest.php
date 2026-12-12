@@ -182,10 +182,11 @@ final class NetworkOutageTest extends TestCase
         $this->down = false;
         await(array_map(static fn (MTProtoOutgoingMessage $message) => $message->getSendPromise(), $messages));
         $this->assertCount(3, $this->attempts);
-        // Timers never fire early; late by less than a second even on a loaded machine.
-        $this->assertGreaterThanOrEqual(1.0, $this->attempts[1] - $this->attempts[0]);
+        // Timers fire late by less than a second even on a loaded machine, and early by less than a millisecond:
+        // libuv schedules them in whole milliseconds from the time it cached at the start of the loop iteration.
+        $this->assertGreaterThanOrEqual(0.999, $this->attempts[1] - $this->attempts[0]);
         $this->assertLessThan(2.0, $this->attempts[1] - $this->attempts[0]);
-        $this->assertGreaterThanOrEqual(2.0, $this->attempts[2] - $this->attempts[1]);
+        $this->assertGreaterThanOrEqual(1.999, $this->attempts[2] - $this->attempts[1]);
         $this->assertLessThan(3.0, $this->attempts[2] - $this->attempts[1]);
         $this->assertNotNull($connection->stream);
         $this->assertNull(self::connecting($connection));
