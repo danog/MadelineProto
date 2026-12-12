@@ -20,7 +20,7 @@ only ever shows `ClientAbstract->__call` awaiting).
    Magic::$isIpcWorker = true; // forces forceFull (Settings\Ipc::getSlow has no setter)
    $s = new Settings;
    $s->getLogger()->setType(Logger::FILE_LOGGER)->setExtra('/tmp/x.log')->setLevel(Logger::ULTRA_VERBOSE)->setMaxSize(100 * 1024 * 1024);
-   $API = new API('fuzz_user.madeline', $s);
+   $API = new API('<session>', $s);
    ```
 3. Grep the log for `Error during deserializing message`, `Invalid constructor given`, "Reporting:
    Surfaced", "Unhandled future".
@@ -28,7 +28,7 @@ only ever shows `ClientAbstract->__call` awaiting).
 Past mechanism: a throw while deserializing a response (an unknown constructor, e.g. tdesktop's abandoned
 layer 231 `userFull#7fe738c4`, or a TL after-deserialization callback like PeerDatabase addChat ->
 getIdInternal) killed the DC read loop; the request was resent after reconnecting, failed again forever,
-and the caller never returned. Since 201ebf9ac `ReadLoop::deserialize` fails the request with the TL
+and the caller never returned. Now `ReadLoop::deserialize` fails the request with the TL
 exception instead (`UndeserializableResultTest`), so such bugs surface as exceptions: a new hang of this
 shape means that path regressed.
 

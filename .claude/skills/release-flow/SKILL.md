@@ -22,11 +22,11 @@ description: How MadelineProto releases work on GitHub Actions — PR release la
    it and creates the pre-release (using a hand-written draft of the same version for title/notes). No bump commit.
 4. The tag push builds and tests the phar (`tests/makephar.sh` checks `RELEASE` against the tag); once all of them
    passed, the release job (`tests/release_phar.sh`) uploads it, makes the release final, and dispatches
-   release.yml, which sends the phar to @madelineprotophar.
+   release.yml, which sends the phar to the phar channel on Telegram.
 5. `release.yml`: on `published`, `tests/release_notes.sh` appends the generated notes (and, below a
    `<!-- layer-diff -->` marker, `tools/layerdiff.php --no-send` between the layers of the previous and new
    release); once final, `tests/announce_release.php` sends the changelog without the layer diff to
-   @danogentili through the Bot API (PHAR_BOT_TOKEN, the bot of the phars), marking the release `<!-- announced -->` (an empty changelog, internal changes only, is only marked). release_phar.sh makes
+   Telegram through the Bot API (PHAR_BOT_TOKEN, the bot of the phars), marking the release `<!-- announced -->` (an empty changelog, internal changes only, is only marked). release_phar.sh makes
    the release final with the job token, whose events don't run workflows, so the release job dispatches
    release.yml itself. Both steps run only once per release (markers in the body).
 
@@ -34,10 +34,10 @@ description: How MadelineProto releases work on GitHub Actions — PR release la
 
 - `DRY_RUN=1` on `tests/release_notes.sh <tag>`, `tests/prerelease.sh` and
   `tests/announce_release.php <tag>` prints instead of writing anything (`GITHUB_TOKEN=$(gh auth token)`).
-  The prerelease script needs a checkout whose remote is `origin`: use a blobless clone in /tmp
+  The prerelease script needs a checkout whose remote is `origin`: use a temporary blobless clone
   (`git clone --filter=blob:none`) with the new scripts copied in and a symlink to the local vendor.
 - `releases/tags/<tag>` doesn't return drafts (404).
-- **Never run `tools/layerdiff.php` without `--no-send`**: it messages @danogentili with fuzz_bot.madeline.
+- **Never run `tools/layerdiff.php` without `--no-send`**: it sends the diff as a Telegram message.
 
 ## Telegram formatting (announcements)
 

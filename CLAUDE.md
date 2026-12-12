@@ -1,12 +1,11 @@
 # MadelineProto
 
 Async PHP MTProto client for Telegram (amphp v3 / Revolt), with voice, video, group and E2E conference
-calls built on the danog/php-rtc stack (checkouts in `~/repos/php-rtc/php-rtc-*`). The main branch is `v8`
-(remote `o` in the local clone). Reference sources: `~/repos/td` (TDLib/tde2e), `~/repos/tdesktop`,
-`~/repos/coreCrawlerV2/Telegram-android`, `~/repos/psalm` (for CI/release conventions).
+calls built on the danog/php-rtc stack. The main branch is `v8`. Reference implementations: TDLib (and its
+tde2e library), Telegram Desktop and Telegram Android.
 
-Procedures live in skills (`.claude/skills/`): live call tests, IPC debugging and live IPC tests, magnaluna
-deploys and profiling on the pi, php-rtc releases, the MadelineProto release flow, CI user sessions.
+Procedures live in skills (`.claude/skills/`): live call tests, IPC debugging and live IPC tests, call profiling,
+php-rtc releases, the MadelineProto release flow, CI user sessions.
 
 ## How to work
 
@@ -29,34 +28,29 @@ deploys and profiling on the pi, php-rtc releases, the MadelineProto release flo
   A push runs the ci.yml *of the pushed commit*: a branch cut from a v8 older than the push trigger's restriction to
   v8 and tags ran the secret jobs (test, build) on a branch push, competing for the CI sessions.
 - **Pushing**: the `gh` token lacks the `workflow` scope, so HTTPS pushes of commits touching `.github/workflows/`
-  are refused. Push those over SSH (in background jobs `SSH_AUTH_SOCK` is unset: use the live forwarded agent socket
-  in `~/.ssh/agent/`, the one `ssh-add -l` accepts), or write just the workflow file with the GitHub connector on top
-  of a branch pushed over HTTPS. Otherwise:
+  are refused. Push those over SSH, or write just the workflow file with the GitHub connector on top of a branch
+  pushed over HTTPS. Otherwise:
   `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push https://github.com/danog/MadelineProto.git HEAD:<branch>`.
-- **Read a script fully before running it.** `tools/layerdiff.php` sends its diff to @danogentili through
-  `fuzz_bot.madeline` unless given `--no-send`: never run it without the flag while testing.
+- **Read a script fully before running it.** `tools/layerdiff.php` sends its diff as a Telegram message unless
+  given `--no-send`: never run it without the flag while testing.
 
 ## Sessions
 
 - **Never run two copies of the same session at once** (copies share one auth key): responses go to the
   wrong process ("Still missing ... sending state request", "Seqno mismatch"), which looks like flakiness.
-  Kill test workers between runs, check for strays, and only use *copies* of sessions in `/tmp`.
-- Local sessions in the repo root: `fuzz_user.madeline` (user account), `fuzz_bot.madeline` (@danogmailbot,
-  business mode), `fuzz_unauth.madeline`; `valerianic.madeline` is a second user account (@ValerianicV, ID
-  8465644118). Their IPC workers may be running: scope `pkill` to one session path (macOS resolves `/tmp` to
+  Kill test workers between runs, check for strays, and only use *copies* of sessions in a temporary directory.
+- The IPC workers of local sessions may be running: scope `pkill` to one session path (macOS resolves `/tmp` to
   `/private/tmp` in the worker's command line), never a bare `MadelineProto worker`.
 - **Never SIGKILL a worker** (`kill -9`, `pkill -9`), not even as a fallback in CI scripts: workers save the
   session when they handle SIGTERM. Send SIGTERM, wait for the exit, and treat a worker that doesn't stop as
   a bug to debug (debug-ipc-hang skill), not something to kill harder.
 - A plain `new API('x.madeline')` script is an IPC *client*: the worker's exceptions don't reach the
   client's output, so they look like hangs (see the debug-ipc-hang skill).
-- **`fuzz_user.madeline` is @magicalcrazypony** (ID 783732906, production DCs), the account the live magnaluna bot
-  runs on (magnaluna-deploy skill): even a copy of it is a second copy of the bot's session, never use it while the
-  bot runs. To test magnaluna's commands live, message it from another account (a copy of `valerianic.madeline`),
-  after checking `getSelf()` of the session: messages "to" the bot from its own session land in its Saved Messages.
-- When live tests send messages, send them to the test account's own Saved Messages or to @danogentili
-  (the user's account, Telegram ID 101374607), never to someone else's chat. Group/conference call invite
-  links go to @danogentili as Telegram messages.
+- A session a running bot uses can't be used for tests, not even as a copy: it would be a second copy of the
+  bot's session. To test a bot's commands live, message it from another account, after checking `getSelf()` of
+  the session: messages "to" the bot from its own session land in its Saved Messages.
+- When live tests send messages, send them to the test account's own Saved Messages or to the user's own account,
+  never to someone else's chat. Group/conference call invite links go to the user as Telegram messages.
 
 ## Code invariants
 
@@ -134,8 +128,8 @@ deploys and profiling on the pi, php-rtc releases, the MadelineProto release flo
   due whatever the lookahead, wake the tracks when frames are queued (no polling), and resynchronize instead
   of bursting when more than a second behind. Tracks push frames to their sink (`MediaStreamTrackSink`, the
   RTP sender, held weakly); only `RemoteStreamTrack` keeps a queue, for the consumers of received media.
-- magnaluna (@magicalcrazypony) must never download a file or URL in order to play it: stream Telegram
-  files with `$media->getStream()` and pass URLs as `RemoteUrl`.
+- magnaluna must never download a file or URL in order to play it: stream Telegram files with
+  `$media->getStream()` and pass URLs as `RemoteUrl`.
 
 ## CI and releases (GitHub Actions)
 
@@ -148,8 +142,8 @@ deploys and profiling on the pi, php-rtc releases, the MadelineProto release flo
   fix → next patch, internal → none unless it changes what ships (anything but CI/tests/tools/docs paths:
   `ships` in `tests/release_version.sh`), then next patch. An unreleased bump already on v8 counts.
 - **All CI user accounts are on Telegram's test servers** (the same as production, just newer), and so are
-  the bots they interact with (`TEST_BOT_TOKEN` for the fuzzer). The production `BOT_TOKEN`
-  (@danogmailbot) is only used without user accounts. `99966XYYYY` test numbers don't work: CI accounts are
+  the bots they interact with (`TEST_BOT_TOKEN` for the fuzzer). The production `BOT_TOKEN` is only used
+  without user accounts. `99966XYYYY` test numbers don't work: CI accounts are
   real phone numbers logged in on the test servers (ci-user-session skill). Jobs using them share the
   concurrency group `telegram-user-sessions` (never two copies of a session).
 - The daily build (`autobuild.yml`) and the docker image update (automerged) open PRs with the "MadelineProto autobuild"

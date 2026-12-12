@@ -1,11 +1,11 @@
 ---
 name: php-rtc-release
-description: Test, release and roll out changes to the danog/php-rtc packages (~/repos/php-rtc/php-rtc-*) into MadelineProto.
+description: Test, release and roll out changes to the danog/php-rtc packages (danog/php-rtc-*) into MadelineProto.
 ---
 
 # Releasing php-rtc packages
 
-Each package (`~/repos/php-rtc/php-rtc-<name>`, remote `origin`, branch `master`) has its own GitHub
+Each package (`danog/php-rtc-<name>`, branch `master`) has its own GitHub
 Actions CI, with no tracked composer.lock: CI installs the latest *tags* from packagist.
 
 ## Before pushing
