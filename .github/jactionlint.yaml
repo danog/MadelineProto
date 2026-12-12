@@ -33,6 +33,17 @@ ignores:
     reason: >-
       Only releases what the CI of a push to the main branch passed on. It runs no code of a pull request: pushes to the
       main branch are reviewed.
+  - rule: dangerous-triggers
+    file: .github/workflows/claude.yml
+    reason: >-
+      It only runs for the comments of the owner, the members and the collaborators (author_association), and checks out
+      the default branch, not the code of a pull request.
+  - rule: secrets-outside-env
+    file: .github/workflows/claude.yml
+    reason: The token of Claude Code is a secret of the repository, not of an environment.
+  - rule: secrets-outside-env
+    file: .github/workflows/claude-code-review.yml
+    reason: The token of Claude Code is a secret of the repository, not of an environment.
   - rule: unpinned-images
     file: .github/workflows/ci.yml
     job: cs
