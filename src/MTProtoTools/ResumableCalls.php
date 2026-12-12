@@ -54,7 +54,9 @@ trait ResumableCalls
      *
      * The arguments are serialized when the call is made, before its streams are read.
      *
-     * @var array<string, array{kind: 'method'|'sendMedia', method: string, args: string, time: int}>
+     * Sessions saved by MadelineProto 8.23 and older hold arrays, converted by resumeCalls().
+     *
+     * @var array<string, ResumableCall|array{kind: 'method'|'sendMedia', method: string, args: string, time: int}>
      */
     private array $resumableCalls = [];
 
@@ -85,6 +87,8 @@ trait ResumableCalls
      * @param Closure(array<array-key, mixed>): T     $call Makes the call with the specified arguments.
      *
      * @return T
+     *
+     * @psalm-taint-specialize
      */
     private function makeResumableCall(string $kind, string $method, array $args, Closure $call): mixed
     {
@@ -102,8 +106,9 @@ trait ResumableCalls
         $this->runningResumableCalls[$id] = $future;
         // Calls are only resumed if they were running recently.
         $refresh = EventLoop::unreference(EventLoop::repeat(60, function () use ($id): void {
-            if (isset($this->resumableCalls[$id])) {
-                $this->resumableCalls[$id]['time'] = time();
+            $call = $this->resumableCalls[$id] ?? null;
+            if ($call instanceof ResumableCall) {
+                $call->time = time();
             }
         }));
         try {
@@ -121,6 +126,8 @@ trait ResumableCalls
      * @param array<array-key, mixed> $args
      *
      * @return ?string ID of the call
+     *
+     * @psalm-taint-specialize
      */
     private function registerResumableCall(string $kind, string $method, array &$args): ?string
     {
@@ -154,7 +161,7 @@ trait ResumableCalls
             } catch (Throwable) {
                 return null;
             }
-            $this->resumableCalls[$id] = ['kind' => $kind, 'method' => $method, 'args' => $serialized, 'time' => time()];
+            $this->resumableCalls[$id] = new ResumableCall($kind, $method, $serialized, time());
         }
         return $id;
     }
@@ -189,34 +196,39 @@ trait ResumableCalls
      */
     private function resumeCalls(): void
     {
+        $calls = [];
+        foreach ($this->resumableCalls as $id => $call) {
+            $calls[$id] = \is_array($call) ? ResumableCall::fromArray($call) : $call;
+        }
+        $this->resumableCalls = $calls;
         if (!$this->settings->getFiles()->getResumeInterruptedCalls()) {
-            foreach ($this->resumableCalls as $call) {
-                $this->logger->logger("Not resuming interrupted {$call['method']} call, resuming interrupted calls is disabled", Logger::WARNING);
+            foreach ($calls as $call) {
+                $this->logger->logger("Not resuming interrupted {$call->method} call, resuming interrupted calls is disabled", Logger::WARNING);
             }
             $this->resumableCalls = [];
             return;
         }
         $expired = time() - self::UPLOAD_RESUME_TTL;
-        foreach ($this->resumableCalls as $id => $call) {
+        foreach ($calls as $id => $call) {
             if (isset($this->runningResumableCalls[$id])) {
                 // Already made again by an IPC client.
                 continue;
             }
-            if ($call['time'] < $expired) {
-                $this->logger->logger("Not resuming interrupted {$call['method']} call, it is too old", Logger::WARNING);
+            if ($call->time < $expired) {
+                $this->logger->logger("Not resuming interrupted {$call->method} call, it is too old", Logger::WARNING);
                 unset($this->resumableCalls[$id]);
                 continue;
             }
-            $this->logger->logger("Resuming interrupted {$call['method']} call", Logger::NOTICE);
+            $this->logger->logger("Resuming interrupted {$call->method} call", Logger::NOTICE);
             EventLoop::queue(function () use ($id, $call): void {
                 try {
-                    $args = unserialize($call['args']);
+                    $args = unserialize($call->args);
                     \assert(\is_array($args));
-                    if ($call['kind'] === 'sendMedia') {
+                    if ($call->kind === 'sendMedia') {
                         /** @psalm-suppress MixedArgument */
                         $result = $this->sendMedia(...$args + ['callback' => null, 'cancellation' => null]);
                     } else {
-                        $result = $this->methodCallAsyncRead($call['method'], $args);
+                        $result = $this->methodCallAsyncRead($call->method, $args);
                     }
                     $message = '';
                     if ($result instanceof Message) {
@@ -229,19 +241,19 @@ trait ResumableCalls
                             // Not a call sending a message.
                         }
                     }
-                    $this->logger->logger("Resumed interrupted {$call['method']} call$message", Logger::NOTICE);
+                    $this->logger->logger("Resumed interrupted {$call->method} call$message", Logger::NOTICE);
                 } catch (RPCErrorException $e) {
                     if ($e->rpc === 'RANDOM_ID_DUPLICATE') {
                         // A completed call would have returned its result: the server is still processing it.
-                        $this->logger->logger("Interrupted {$call['method']} call is still being processed by the server", Logger::NOTICE);
+                        $this->logger->logger("Interrupted {$call->method} call is still being processed by the server", Logger::NOTICE);
                     } else {
-                        $this->logger->logger("Could not resume interrupted {$call['method']} call: $e", Logger::ERROR);
+                        $this->logger->logger("Could not resume interrupted {$call->method} call: $e", Logger::ERROR);
                     }
                 } catch (UploadResumeException $e) {
                     // Nobody is waiting for the result of a resumed call.
-                    $this->report("Could not resume interrupted {$call['method']} call, the file was not sent: $e");
+                    $this->report("Could not resume interrupted {$call->method} call, the file was not sent: $e");
                 } catch (Throwable $e) {
-                    $this->logger->logger("Could not resume interrupted {$call['method']} call: $e", Logger::ERROR);
+                    $this->logger->logger("Could not resume interrupted {$call->method} call: $e", Logger::ERROR);
                 } finally {
                     unset($this->resumableCalls[$id]);
                 }

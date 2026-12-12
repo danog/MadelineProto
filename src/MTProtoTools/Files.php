@@ -1149,6 +1149,8 @@ trait Files
      * @template T of array
      * @param T $info
      * @return T
+     *
+     * @psalm-taint-escape file
      */
     private static function sanitizeDownloadName(array $info): array
     {

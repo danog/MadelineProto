@@ -25,6 +25,7 @@ use ReflectionClass;
 /**
  * tdcliToTd() returns the scalars it reaches as they are (it was declared to return an array, so any object with a
  * scalar field threw a TypeError), and converts the objects nested under any key, not only under the keys it renames.
+ * tdToTdcli() had the same TypeError.
  */
 final class TdcliToTdTest extends TestCase
 {
@@ -49,5 +50,16 @@ final class TdcliToTdTest extends TestCase
 
         $scalar = 'plain';
         $this->assertSame('plain', $api->tdcliToTd($scalar));
+    }
+
+    public function testTdToTdcliKeepsScalars(): void
+    {
+        $api = (new ReflectionClass(MTProto::class))->newInstanceWithoutConstructor();
+
+        $this->assertSame(
+            ['ID' => 'Message', 'text_' => 'hi', 'list_' => [1, ['ID' => 'X', 'a_' => 2]], 'done_' => 'x'],
+            $api->tdToTdcli(['_' => 'message', 'text' => 'hi', 'list' => [1, ['_' => 'x', 'a' => 2]], 'done_' => 'x']),
+        );
+        $this->assertSame(3, $api->tdToTdcli(3));
     }
 }
