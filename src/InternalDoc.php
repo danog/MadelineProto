@@ -133,6 +133,8 @@ abstract class InternalDoc
     public $toncenter;
     /** @var \danog\MadelineProto\Namespace\Wallet $wallet */
     public $wallet;
+    /** @var \danog\MadelineProto\Namespace\Feed $feed */
+    public $feed;
 
     /**
      * Export APIFactory instance with the specified namespace.
@@ -194,6 +196,8 @@ abstract class InternalDoc
         $this->toncenter->setWrapper($this->wrapper);
         $this->wallet ??= new \danog\MadelineProto\Namespace\AbstractAPI('wallet');
         $this->wallet->setWrapper($this->wrapper);
+        $this->feed ??= new \danog\MadelineProto\Namespace\AbstractAPI('feed');
+        $this->feed->setWrapper($this->wrapper);
     }
     /**
          * Convert MTProto parameters to bot API parameters.
@@ -809,6 +813,7 @@ abstract class InternalDoc
      * @param array<string|int> $longs IDs
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function genVectorHash(array $longs): string
     {
@@ -961,6 +966,8 @@ abstract class InternalDoc
     }
     /**
      * Get diffie-hellman configuration.
+     *
+     * @return array{p: BigInteger, g: BigInteger, version: int, ...}
      */
     final public function getDhConfig(?\Amp\Cancellation $cancellation = null): array
     {
@@ -982,7 +989,7 @@ abstract class InternalDoc
      * `$info['ext']` - The file extension
      * `$info['name']` - The file name, without the extension
      * `$info['mime']` - The file mime type
-     * `$info['size']` - The file size
+     * `$info['size']` - The file size, if known
      *
      * @param mixed $messageMedia File ID
      *
@@ -990,12 +997,14 @@ abstract class InternalDoc
      *      ext: string,
      *      name: string,
      *      mime: string,
-     *      size: int,
+     *      size?: int,
      *      InputFileLocation: array,
      *      key_fingerprint?: string,
      *      key?: string,
      *      iv?: string,
-     *      thumb_size?: string
+     *      thumb_size?: string,
+     *      data?: string,
+     *      MessageMedia?: array
      * }
      */
     final public function getDownloadInfo(mixed $messageMedia): array
@@ -2049,6 +2058,7 @@ abstract class InternalDoc
      * @param float $value Value to convert
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function packDouble(float $value): string
     {
@@ -2060,6 +2070,7 @@ abstract class InternalDoc
      * @param integer $value Value to convert
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function packSignedInt(int $value): string
     {
@@ -2071,6 +2082,7 @@ abstract class InternalDoc
      * @param int $value Value to convert
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function packSignedLong(int $value): string
     {
@@ -2082,6 +2094,7 @@ abstract class InternalDoc
      * @param int $value Value
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function packUnsignedInt(int $value): string
     {
@@ -2971,6 +2984,7 @@ abstract class InternalDoc
      * @param string $value Value to unpack
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function unpackDouble(string $value): float
     {
@@ -2992,6 +3006,7 @@ abstract class InternalDoc
      * @param string $value base256 int
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function unpackSignedInt(string $value): int
     {
@@ -3003,6 +3018,7 @@ abstract class InternalDoc
      * @param string $value base256 long
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function unpackSignedLong(string $value): int
     {
@@ -3014,6 +3030,7 @@ abstract class InternalDoc
      * @param string|int|array $value base256 long
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     final public static function unpackSignedLongString(array|string|int $value): string
     {

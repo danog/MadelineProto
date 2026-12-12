@@ -173,7 +173,10 @@ final class FileRefGenerator
 
         //$locations['messages.getSponsoredMessages'][] = new CopyMethodCallOp('messages.getSponsoredMessages', 'fileSourceSponsoredMessage');
         $locations['messages.getSponsoredMessages'][] = new Noop('Do not store file references from sponsored messages');
-        $locations['feed.getSponsoredMessages'][] = new Noop('Do not store file references from sponsored messages');
+        // Since layer 237.
+        if ($TL->tl->getMethods()->findByMethod('feed.getSponsoredMessages') !== false) {
+            $locations['feed.getSponsoredMessages'][] = new Noop('Do not store file references from sponsored messages');
+        }
 
         $locations['channelAdminLogEvent'][] = new CallOp(
             'channels.getAdminLog',
