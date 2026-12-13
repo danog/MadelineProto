@@ -534,7 +534,9 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
         if ($location === null) {
             return $data;
         }
-        $location->build()['data'] = $data;
+        /** @var DbArray<string, mixed> */
+        $row = $location->build();
+        $row['data'] = $data;
 
         $db = [];
         $db []= async($this->referenceDatabase->saveDbProperties(...));
@@ -565,10 +567,12 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
             return;
         }
         try {
+            /** @var DbArray<string, mixed> */
             $previous = $previous->build();
             if ($location !== null) {
                 // Other settings may name the same storage (another path to the same file, another address of the
                 // same server): then the previous row is the one just saved.
+                /** @var DbArray<string, mixed> */
                 $location = $location->build();
                 $location['moved'] = $marker = bin2hex(random_bytes(16));
                 // Visible to other connections once committed: SQLite commits the writes of a tick at its end.
@@ -616,6 +620,7 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
     public static function sessionRow(string $table, OrmSettings $settings): DbArrayBuilder
     {
         if ($settings instanceof DriverSettings) {
+            /** @psalm-suppress UnsafeInstantiation The constructor of each driver takes its (public) properties */
             $settings = new $settings(...array_merge(
                 (array) $settings,
                 ['cacheTtl' => 0],

@@ -29,6 +29,7 @@ use Amp\Future;
 use Amp\Ipc\Sync\ChannelledSocket;
 use Amp\TimeoutException;
 use AssertionError;
+use danog\AsyncOrm\DbArray;
 use danog\AsyncOrm\DbArrayBuilder;
 use danog\AsyncOrm\Driver\DriverArray;
 use danog\MadelineProto\Ipc\AlreadyServedException;
@@ -348,7 +349,7 @@ abstract class Serialization
                 $unserialized = (array) $unserialized;
                 $settings = $unserialized["\0*\0dbSettings"];
                 if ($settings instanceof DriverDatabaseAbstract) {
-                    $location = MTProto::sessionRow($unserialized["\0*\0table"], $settings->getOrmSettings());
+                    $location = MTProto::sessionRow((string) $unserialized["\0*\0table"], $settings->getOrmSettings());
                 }
             } else {
                 \assert($unserialized instanceof DbArrayBuilder);
@@ -356,7 +357,9 @@ abstract class Serialization
             }
             \assert($location !== null);
             Logger::log('Extracting session from database...');
-            $unserialized = $location->build()->get('data');
+            /** @var DbArray<string, mixed> */
+            $row = $location->build();
+            $unserialized = $row->get('data');
             if (!$unserialized && $exists) {
                 throw new Exception('Could not extract session from database!');
             }
