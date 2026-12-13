@@ -64,7 +64,7 @@ abstract class AbstractThumbnail extends Media
     {
         $info = $API->getDownloadInfo($rawMedia);
         $info['InputFileLocation']['thumb_size'] = $this->type;
-        $info['size'] = $this->rawSize['size'] ?? max($this->rawSize['sizes']);
+        $info['size'] = (int) ($this->rawSize['size'] ?? max($this->rawSize['sizes']));
         $info['name'] = Tools::unpackSignedLongString(($rawMedia['photo'] ?? $rawMedia['document'])['id']).'_'.$this->type;
         [$info['ext'], $info['mime']] = $this->extractFormat($rawMedia);
         return $info;

@@ -1759,11 +1759,11 @@ trait FilesAbstraction
                 && $file->encrypted
                 && !$forceResend
             ) {
-                // Reuse
-                $file = $file->location;
-                $message['media']['key'] = $file['key'];
-                $message['media']['iv'] = $file['iv'];
-                $message['media']['size'] = $file['size'];
+                // Reuse the file on the server, with its key
+                $message['media']['key'] = $file->key;
+                $message['media']['iv'] = $file->iv;
+                $message['media']['size'] = $file->size;
+                $file = ['_' => 'inputEncryptedFile', 'id' => $file->location['id'], 'access_hash' => $file->location['access_hash']];
             } else {
                 if (!\is_array($file)) {
                     $file = $this->uploadEncrypted($file, $fileName, $callback, $cancellation);

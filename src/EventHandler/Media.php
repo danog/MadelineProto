@@ -259,7 +259,7 @@ abstract class Media extends IpcCapable implements JsonSerializable
      *      mime: string,
      *      size: int,
      *      InputFileLocation: array,
-     *      key_fingerprint?: string,
+     *      key_fingerprint?: int,
      *      key?: string,
      *      iv?: string,
      * }
@@ -275,7 +275,7 @@ abstract class Media extends IpcCapable implements JsonSerializable
             'size' => $this->size,
             'InputFileLocation' => $this->location,
         ];
-        if ($this->key !== null) {
+        if ($this->key !== null && $this->iv !== null && $this->keyFingerprint !== null) {
             $result['key_fingerprint'] = $this->keyFingerprint;
             $result['key'] = $this->key;
             $result['iv'] = $this->iv;

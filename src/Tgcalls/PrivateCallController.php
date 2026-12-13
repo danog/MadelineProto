@@ -260,7 +260,7 @@ final class PrivateCallController implements CallControllerInterface
             $key = str_pad($params['g_b']->powMod($this->dhSecret ?? throw new AssertionError('No secret exponent!'), $dh_config['p'])->toBytes(), 256, \chr(0), STR_PAD_LEFT);
             try {
                 $res = ($this->API->methodCallAsyncRead('phone.confirmCall', [
-                    'key_fingerprint' => Tools::unpackSignedLong(Crypt::keyFingerprint($key)),
+                    'key_fingerprint' => Crypt::keyFingerprint($key),
                     'peer' => ['id' => (int) $params['id'], 'access_hash' => (int) $params['access_hash'], '_' => 'inputPhoneCall'],
                     'g_a' => (string) $this->call['g_a'],
                     'protocol' => self::CALL_PROTOCOL,

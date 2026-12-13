@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="dev-master@9676b57de1d1081593adb47f987d98fda78a15cb">
+<files psalm-version="dev-master@53739139c9a19346be7fa998c29f9ea7a23b24e7">
   <file src="src/API.php">
     <ArgumentTypeCoercion>
       <code><![CDATA[$settings]]></code>
@@ -11,18 +11,11 @@
     <DirectConstructorCall>
       <code><![CDATA[$this->__construct($this->session->getSessionDirectoryPath())]]></code>
     </DirectConstructorCall>
-    <InvalidThrow>
-      <code><![CDATA[throw $e]]></code>
-      <code><![CDATA[throw $e]]></code>
-    </InvalidThrow>
     <MixedArgument>
       <code><![CDATA[\MADELINE_PHAR]]></code>
       <code><![CDATA[\MADELINE_PHAR_VERSION]]></code>
       <code><![CDATA[\MADELINE_PHP]]></code>
     </MixedArgument>
-    <PossiblyInvalidMethodCall>
-      <code><![CDATA[getMessage]]></code>
-    </PossiblyInvalidMethodCall>
     <PossiblyNullArgument>
       <code><![CDATA[Logger::$default]]></code>
     </PossiblyNullArgument>
@@ -63,13 +56,6 @@
     <DeprecatedSyntax>
       <code><![CDATA[public function __sleep(): array]]></code>
     </DeprecatedSyntax>
-    <InvalidThrow>
-      <code><![CDATA[throw $e]]></code>
-      <code><![CDATA[throw $e]]></code>
-    </InvalidThrow>
-    <PossiblyInvalidMethodCall>
-      <code><![CDATA[getMessage]]></code>
-    </PossiblyInvalidMethodCall>
     <PossiblyNullReference>
       <code><![CDATA[getMessage]]></code>
       <code><![CDATA[isInited]]></code>
@@ -129,9 +115,6 @@
     <RedundantConditionGivenDocblockType>
       <code><![CDATA[\is_callable($callable)]]></code>
     </RedundantConditionGivenDocblockType>
-    <ReferenceConstraintViolation>
-      <code><![CDATA[$lines]]></code>
-    </ReferenceConstraintViolation>
   </file>
   <file src="src/BotApiFileId.php">
     <DocblockTypeContradiction>
@@ -182,9 +165,6 @@
                     array_merge($message, ['peer' => $peer, 'floodWaitLimit' => 2*86400, 'cancellation' => $cancellation]),
                 )]]></code>
     </MixedArgument>
-    <MixedArgumentTypeCoercion>
-      <code><![CDATA[['peer' => $peer, 'id' => $id, 'unpin' => false, 'pm_oneside' => false, 'floodWaitLimit' => 2*86400, 'cancellation' => $cancellation]]]></code>
-    </MixedArgumentTypeCoercion>
     <MixedAssignment>
       <code><![CDATA[$message]]></code>
     </MixedAssignment>
@@ -217,10 +197,6 @@
     <ArgumentTypeCoercion>
       <code><![CDATA[$coefBits]]></code>
     </ArgumentTypeCoercion>
-    <InvalidArrayOffset>
-      <code><![CDATA[$swb[min($bottom, $maxBands)]]]></code>
-      <code><![CDATA[$swb[min($top, $maxBands)]]]></code>
-    </InvalidArrayOffset>
     <InvalidDocblock>
       <code><![CDATA[private static array $pow43 = [];]]></code>
     </InvalidDocblock>
@@ -235,12 +211,6 @@
       <code><![CDATA[1 - $t * $t]]></code>
       <code><![CDATA[M_PI / $n]]></code>
     </InvalidOperand>
-    <InvalidReturnStatement>
-      <code><![CDATA[$codes[$code]]]></code>
-    </InvalidReturnStatement>
-    <InvalidReturnType>
-      <code><![CDATA[int]]></code>
-    </InvalidReturnType>
     <LessSpecificReturnStatement>
       <code><![CDATA[[
             'sequence' => $sequence,
@@ -254,27 +224,11 @@
         ]]]></code>
       <code><![CDATA[['info' => $info, 'spec' => $spec, 'bandTypes' => $bandTypes, 'scales' => $scales, 'tns' => $tns]]]></code>
     </LessSpecificReturnStatement>
-    <MixedArrayOffset>
-      <code><![CDATA[$spec[$pos - $i * $inc]]]></code>
-      <code><![CDATA[$spec[$pos]]]></code>
-    </MixedArrayOffset>
     <MixedAssignment>
-      <code><![CDATA[$end]]></code>
-      <code><![CDATA[$pos]]></code>
-      <code><![CDATA[$pos]]></code>
-      <code><![CDATA[$pos]]></code>
-      <code><![CDATA[$pos]]></code>
-      <code><![CDATA[$size]]></code>
       <code><![CDATA[$spec[$base + $i]]]></code>
       <code><![CDATA[$spec[$pos]]]></code>
-      <code><![CDATA[$start]]></code>
     </MixedAssignment>
     <MixedOperand>
-      <code><![CDATA[$end]]></code>
-      <code><![CDATA[$end]]></code>
-      <code><![CDATA[$pos]]></code>
-      <code><![CDATA[$pos]]></code>
-      <code><![CDATA[$pos]]></code>
       <code><![CDATA[$pow43[$v]]]></code>
       <code><![CDATA[$spec[$base + $i]]]></code>
       <code><![CDATA[-$pow43[-$v]]]></code>
@@ -283,19 +237,11 @@
       <code><![CDATA[array{info: array{sequence: int, shape: int, maxSfb: int, groups: int, groupLen: list<int>, windows: int, swb: list<int>, numSwb: int}, spec: list<float>, bandTypes: list<int>, scales: list<float>, tns: ?list<list<array{int, int, int, list<float>}>>}]]></code>
       <code><![CDATA[array{sequence: int, shape: int, maxSfb: int, groups: int, groupLen: list<int>, windows: int, swb: list<int>, numSwb: int}]]></code>
     </MoreSpecificReturnType>
-    <PropertyTypeCoercion>
-      <code><![CDATA[self::$huffman]]></code>
-      <code><![CDATA[self::$huffman]]></code>
-    </PropertyTypeCoercion>
     <ReferenceConstraintViolation>
-      <code><![CDATA[$left]]></code>
       <code><![CDATA[$right]]></code>
     </ReferenceConstraintViolation>
   </file>
   <file src="src/Codecs/FfmpegAacTranscoder.php">
-    <InvalidPassByReference>
-      <code><![CDATA[FFI::addr($this->buffer)]]></code>
-    </InvalidPassByReference>
     <InvalidPropertyAssignmentValue>
       <code><![CDATA[async(function () use ($stdout): void {
             while (($chunk = $stdout->read()) !== null) {
@@ -330,9 +276,6 @@
     <RedundantCastGivenDocblockType>
       <code><![CDATA[(string) substr($this->pending, $frameBytes)]]></code>
     </RedundantCastGivenDocblockType>
-    <UndefinedPropertyFetch>
-      <code><![CDATA[$error->cdata]]></code>
-    </UndefinedPropertyFetch>
   </file>
   <file src="src/Codecs/Fft.php">
     <InvalidOperand>
@@ -406,82 +349,18 @@
       <code><![CDATA[[$y, (float) $yNorm]]]></code>
     </LessSpecificReturnStatement>
     <MixedArgument>
-      <code><![CDATA[$cm0 | $cm1]]></code>
-      <code><![CDATA[$diff]]></code>
-      <code><![CDATA[$dof << 3]]></code>
       <code><![CDATA[$e0]]></code>
       <code><![CDATA[$e0]]></code>
       <code><![CDATA[$e1]]></code>
       <code><![CDATA[$e1]]></code>
-      <code><![CDATA[$effectiveLowband << self::SIZE]]></code>
-      <code><![CDATA[$pulses[$i] + $offset + ($dof << 2)]]></code>
-      <code><![CDATA[$range[$i] * CeltTables::STATIC_ALLOC[$center][$i]]]></code>
-      <code><![CDATA[$range[$i] * CeltTables::STATIC_ALLOC[$high][$i]]]></code>
-      <code><![CDATA[$remaining]]></code>
-      <code><![CDATA[$remaining]]></code>
-      <code><![CDATA[$span]]></code>
-      <code><![CDATA[$span]]></code>
     </MixedArgument>
-    <MixedArrayAccess>
-      <code><![CDATA[CeltTables::STATIC_ALLOC[$high][$i]]]></code>
-    </MixedArrayAccess>
     <MixedAssignment>
-      <code><![CDATA[$allocation]]></code>
-      <code><![CDATA[$allocation]]></code>
-      <code><![CDATA[$bandbits]]></code>
-      <code><![CDATA[$bandbits]]></code>
-      <code><![CDATA[$bandbits]]></code>
-      <code><![CDATA[$bits]]></code>
-      <code><![CDATA[$cm0]]></code>
-      <code><![CDATA[$cm1]]></code>
-      <code><![CDATA[$diff]]></code>
-      <code><![CDATA[$dof]]></code>
       <code><![CDATA[$e0]]></code>
       <code><![CDATA[$e0]]></code>
       <code><![CDATA[$e1]]></code>
       <code><![CDATA[$e1]]></code>
       <code><![CDATA[$e1]]></code>
-      <code><![CDATA[$effectiveLowband]]></code>
-      <code><![CDATA[$extrabits]]></code>
-      <code><![CDATA[$extrabits]]></code>
-      <code><![CDATA[$extrabits]]></code>
-      <code><![CDATA[$fineBits[$i]]]></code>
-      <code><![CDATA[$fineBits[$i]]]></code>
-      <code><![CDATA[$fineBits[$i]]]></code>
-      <code><![CDATA[$fineExtra]]></code>
-      <code><![CDATA[$fineExtra]]></code>
-      <code><![CDATA[$isBit]]></code>
-      <code><![CDATA[$maxBits]]></code>
-      <code><![CDATA[$n]]></code>
-      <code><![CDATA[$offset]]></code>
-      <code><![CDATA[$offset]]></code>
-      <code><![CDATA[$offset]]></code>
-      <code><![CDATA[$offset]]></code>
-      <code><![CDATA[$prevExtra]]></code>
-      <code><![CDATA[$prev[$c]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$remaining]]></code>
-      <code><![CDATA[$remaining]]></code>
-      <code><![CDATA[$remaining]]></code>
-      <code><![CDATA[$remaining]]></code>
-      <code><![CDATA[$remaining]]></code>
       <code><![CDATA[$side]]></code>
-      <code><![CDATA[$span]]></code>
-      <code><![CDATA[$span]]></code>
-      <code><![CDATA[$temp]]></code>
-      <code><![CDATA[$this->remaining]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$total]]></code>
       <code><![CDATA[$v0]]></code>
       <code><![CDATA[$v1]]></code>
       <code><![CDATA[$x1]]></code>
@@ -500,90 +379,15 @@
       <code><![CDATA[$y[$i]]]></code>
     </MixedAssignment>
     <MixedOperand>
-      <code><![CDATA[$allocation]]></code>
-      <code><![CDATA[$bands[$coded]]]></code>
-      <code><![CDATA[$bands[$j + 1]]]></code>
-      <code><![CDATA[$bands[$j]]]></code>
-      <code><![CDATA[$bits]]></code>
-      <code><![CDATA[$bits1[$j]]]></code>
-      <code><![CDATA[$bits2[$j]]]></code>
-      <code><![CDATA[$boost[$i]]]></code>
       <code><![CDATA[$c * $x1]]></code>
       <code><![CDATA[$c * $x1]]></code>
       <code><![CDATA[$c * $x2]]></code>
       <code><![CDATA[$c * $x2]]></code>
-      <code><![CDATA[$center * $bits2[$j]]]></code>
-      <code><![CDATA[$cm0]]></code>
-      <code><![CDATA[$cm1]]></code>
-      <code><![CDATA[$cm1]]></code>
-      <code><![CDATA[$dof]]></code>
-      <code><![CDATA[$dof]]></code>
-      <code><![CDATA[$dof]]></code>
-      <code><![CDATA[$dof]]></code>
-      <code><![CDATA[$dof]]></code>
-      <code><![CDATA[$dof]]></code>
-      <code><![CDATA[$dof]]></code>
-      <code><![CDATA[$dof]]></code>
-      <code><![CDATA[$dof << 3]]></code>
-      <code><![CDATA[$dof << 3]]></code>
-      <code><![CDATA[$dof << 3]]></code>
-      <code><![CDATA[$effectiveLowband]]></code>
-      <code><![CDATA[$effectiveLowband]]></code>
-      <code><![CDATA[$extrabits]]></code>
-      <code><![CDATA[$extrabits]]></code>
-      <code><![CDATA[$extrabits]]></code>
-      <code><![CDATA[$fineBits[$i]]]></code>
-      <code><![CDATA[$fineBits[$i]]]></code>
-      <code><![CDATA[$fineExtra]]></code>
-      <code><![CDATA[$fineExtra]]></code>
       <code><![CDATA[$l * $x[$i]]]></code>
       <code><![CDATA[$mid * $mid + $side]]></code>
       <code><![CDATA[$mid * $mid + $side]]></code>
-      <code><![CDATA[$n]]></code>
-      <code><![CDATA[$offset]]></code>
-      <code><![CDATA[$offset]]></code>
-      <code><![CDATA[$offset]]></code>
-      <code><![CDATA[$prev[$c]]]></code>
-      <code><![CDATA[$prev[$c]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$j]]]></code>
-      <code><![CDATA[$range[$i]]]></code>
-      <code><![CDATA[$range[$i]]]></code>
-      <code><![CDATA[$range[$i]]]></code>
-      <code><![CDATA[$range[$j]]]></code>
-      <code><![CDATA[$remaining]]></code>
-      <code><![CDATA[$remaining]]></code>
-      <code><![CDATA[$remaining]]></code>
-      <code><![CDATA[$remaining]]></code>
       <code><![CDATA[$side]]></code>
       <code><![CDATA[$side]]></code>
-      <code><![CDATA[$span]]></code>
-      <code><![CDATA[$span]]></code>
-      <code><![CDATA[$temp]]></code>
-      <code><![CDATA[$temp]]></code>
-      <code><![CDATA[$temp]]></code>
-      <code><![CDATA[$this->energy[$c][$i] - $prev[$c]]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$total]]></code>
-      <code><![CDATA[$trimOffset[$i]]]></code>
       <code><![CDATA[$v0]]></code>
       <code><![CDATA[$v0]]></code>
       <code><![CDATA[$v0 + $v1]]></code>
@@ -614,15 +418,7 @@
       <code><![CDATA[$y[$i] * $y[$i]]]></code>
       <code><![CDATA[($x[$i] + $y[$i]) ** 2]]></code>
       <code><![CDATA[($x[$i] - $y[$i]) ** 2]]></code>
-      <code><![CDATA[CeltTables::FREQ_BANDS[$lowbandOffset]]]></code>
-      <code><![CDATA[CeltTables::LOG_FREQ_RANGE[$i]]]></code>
-      <code><![CDATA[CeltTables::STATIC_ALLOC[$high][$i]]]></code>
-      <code><![CDATA[min($bandbits, $caps[$i])]]></code>
-      <code><![CDATA[min($bandbits, $caps[$j])]]></code>
     </MixedOperand>
-    <MixedPropertyTypeCoercion>
-      <code><![CDATA[$pulses]]></code>
-    </MixedPropertyTypeCoercion>
     <MoreSpecificReturnType>
       <code><![CDATA[array{list<int>, float}]]></code>
     </MoreSpecificReturnType>
@@ -634,14 +430,9 @@
       <code><![CDATA[$bits2[$j]]]></code>
       <code><![CDATA[$boost[$i]]]></code>
       <code><![CDATA[$caps[$i]]]></code>
-      <code><![CDATA[$caps[$i]]]></code>
       <code><![CDATA[$caps[$j]]]></code>
       <code><![CDATA[$prev[$c]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
-      <code><![CDATA[$pulses[$i]]]></code>
       <code><![CDATA[$pulses[$j]]]></code>
-      <code><![CDATA[$range[$i]]]></code>
-      <code><![CDATA[$range[$i]]]></code>
       <code><![CDATA[$range[$i]]]></code>
       <code><![CDATA[$range[$j]]]></code>
       <code><![CDATA[$threshold[$i]]]></code>
@@ -651,9 +442,7 @@
       <code><![CDATA[CeltTables::CACHE_BITS[$cache]]]></code>
       <code><![CDATA[CeltTables::FREQ_BANDS[$foldEnd]]]></code>
       <code><![CDATA[CeltTables::FREQ_BANDS[$lowbandOffset]]]></code>
-      <code><![CDATA[CeltTables::FREQ_BANDS[--$foldStart]]]></code>
       <code><![CDATA[CeltTables::LOG2_FRAC[$j - $start]]]></code>
-      <code><![CDATA[CeltTables::LOG_FREQ_RANGE[$i]]]></code>
       <code><![CDATA[CeltTables::STATIC_ALLOC[$center][$i]]]></code>
       <code><![CDATA[CeltTables::STATIC_ALLOC[$high]]]></code>
     </PossiblyInvalidArrayOffset>
@@ -671,12 +460,8 @@
     </PossiblyUndefinedArrayOffset>
     <PropertyTypeCoercion>
       <code><![CDATA[$caps]]></code>
-      <code><![CDATA[$fineBits]]></code>
-      <code><![CDATA[$finePriority]]></code>
       <code><![CDATA[$this->emphasis]]></code>
       <code><![CDATA[$this->energy]]></code>
-      <code><![CDATA[$this->errorEnergy]]></code>
-      <code><![CDATA[$this->errorEnergy]]></code>
       <code><![CDATA[$this->errorEnergy]]></code>
       <code><![CDATA[$this->errorEnergy]]></code>
       <code><![CDATA[$this->lastEnergy]]></code>
@@ -750,7 +535,6 @@
       <code><![CDATA[$arguments['cancellation'] ?? null]]></code>
       <code><![CDATA[$arguments['cancellation'] ?? null]]></code>
       <code><![CDATA[$arguments['cancellation'] ?? null]]></code>
-      <code><![CDATA[$arguments['file']]]></code>
       <code><![CDATA[$arguments['file']['_']]]></code>
       <code><![CDATA[$arguments['invoice_media']['file']->getFile()]]></code>
       <code><![CDATA[$arguments['media']['file']->getFile()]]></code>
@@ -792,18 +576,9 @@
       <code><![CDATA[$body]]></code>
       <code><![CDATA[$body]]></code>
       <code><![CDATA[$body]]></code>
-      <code><![CDATA[$ctx]]></code>
       <code><![CDATA[$resumableCall]]></code>
       <code><![CDATA[$singleMedia]]></code>
-      <code><![CDATA[$stream]]></code>
-      <code><![CDATA[$this->chosenCtx]]></code>
-      <code><![CDATA[$this->stream]]></code>
     </MixedAssignment>
-    <MixedMethodCall>
-      <code><![CDATA[disconnect]]></code>
-      <code><![CDATA[getIpv6]]></code>
-      <code><![CDATA[getStream]]></code>
-    </MixedMethodCall>
     <MixedReturnStatement>
       <code><![CDATA[$this->API->getTL()->serializeMethod($message->constructor, $body, $sent)]]></code>
     </MixedReturnStatement>
@@ -836,26 +611,19 @@
       <code><![CDATA[$dc['dc_id']]]></code>
       <code><![CDATA[$length - 4]]></code>
       <code><![CDATA[$session["dc$dc".'_auth_key']]]></code>
-      <code><![CDATA[$session['dc_id']]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$dcs]]></code>
-      <code><![CDATA[[$session['dc_id'] => $session['auth_key']]]]></code>
     </MixedArgumentTypeCoercion>
     <MixedArrayAccess>
       <code><![CDATA[$dc['auth_key']]]></code>
       <code><![CDATA[$dc['dc_id']]]></code>
       <code><![CDATA[$dc['dc_id']]]></code>
       <code><![CDATA[$session["dc$dc".'_auth_key']]]></code>
-      <code><![CDATA[$session['auth_key']]]></code>
       <code><![CDATA[$session['dc']]]></code>
-      <code><![CDATA[$session['dc_id']]]></code>
-      <code><![CDATA[$session['dc_id']]]></code>
-      <code><![CDATA[$session['test_mode']]]></code>
     </MixedArrayAccess>
     <MixedArrayOffset>
       <code><![CDATA[$dcs[$dc['dc_id']]]]></code>
-      <code><![CDATA[[$session['dc_id'] => $session['auth_key']]]]></code>
     </MixedArrayOffset>
     <MixedAssignment>
       <code><![CDATA[$aes_iv]]></code>
@@ -863,7 +631,6 @@
       <code><![CDATA[$dc]]></code>
       <code><![CDATA[$dcs[$dc['dc_id']]]]></code>
       <code><![CDATA[$length]]></code>
-      <code><![CDATA[$session]]></code>
       <code><![CDATA[$session]]></code>
       <code><![CDATA[$user_id]]></code>
     </MixedAssignment>
@@ -901,28 +668,16 @@
     </MixedArgument>
     <MixedArrayAccess>
       <code><![CDATA[$extra['secret']]]></code>
-      <code><![CDATA[$options[-$dc]]]></code>
     </MixedArrayAccess>
     <MixedAssignment>
-      <code><![CDATA[$address]]></code>
       <code><![CDATA[$combo[\count($combo) - 2][1]]]></code>
       <code><![CDATA[$extra]]></code>
       <code><![CDATA[$only]]></code>
       <code><![CDATA[$options]]></code>
-      <code><![CDATA[$port]]></code>
-      <code><![CDATA[$port]]></code>
       <code><![CDATA[$subdomain]]></code>
       <code><![CDATA[$subdomain]]></code>
     </MixedAssignment>
     <MixedOperand>
-      <code><![CDATA[$address]]></code>
-      <code><![CDATA[$address]]></code>
-      <code><![CDATA[$address]]></code>
-      <code><![CDATA[$port]]></code>
-      <code><![CDATA[$port]]></code>
-      <code><![CDATA[$port]]></code>
-      <code><![CDATA[$port]]></code>
-      <code><![CDATA[$port]]></code>
       <code><![CDATA[$subdomain]]></code>
       <code><![CDATA[$subdomain]]></code>
       <code><![CDATA[$subdomain]]></code>
@@ -930,17 +685,10 @@
     </MixedOperand>
     <MixedReturnStatement>
       <code><![CDATA[$options[$dc]]]></code>
-      <code><![CDATA[$options[-$dc]]]></code>
     </MixedReturnStatement>
     <PossiblyNullArrayAccess>
-      <code><![CDATA[$combo[\count($combo) - 2][0]]]></code>
       <code><![CDATA[$default[2][0]]]></code>
       <code><![CDATA[$default[2][0]]]></code>
-      <code><![CDATA[$stream[0]]]></code>
-      <code><![CDATA[$stream[0]]]></code>
-      <code><![CDATA[$stream[1]]]></code>
-      <code><![CDATA[$stream[1]]]></code>
-      <code><![CDATA[end($combo)[0]]]></code>
     </PossiblyNullArrayAccess>
     <PossiblyUndefinedArrayOffset>
       <code><![CDATA[$default[2]]]></code>
@@ -1000,27 +748,8 @@
     </MissingTemplateParam>
   </file>
   <file src="src/DoHConnector.php">
-    <MixedArgument>
-      <code><![CDATA[$host]]></code>
-      <code><![CDATA[$host]]></code>
-      <code><![CDATA[$host]]></code>
-      <code><![CDATA[$host]]></code>
-      <code><![CDATA[$port]]></code>
-      <code><![CDATA[$port]]></code>
-      <code><![CDATA[$scheme]]></code>
-      <code><![CDATA[$scheme]]></code>
-    </MixedArgument>
-    <MixedArrayAccess>
-      <code><![CDATA[$host[0]]]></code>
-    </MixedArrayAccess>
-    <MixedAssignment>
-      <code><![CDATA[$host]]></code>
-      <code><![CDATA[$port]]></code>
-      <code><![CDATA[$scheme]]></code>
-    </MixedAssignment>
     <PossiblyInvalidArgument>
       <code><![CDATA[$builtUri]]></code>
-      <code><![CDATA[$uri]]></code>
     </PossiblyInvalidArgument>
     <PossiblyUndefinedVariable>
       <code><![CDATA[$errno]]></code>
@@ -1029,20 +758,8 @@
     </PossiblyUndefinedVariable>
   </file>
   <file src="src/DoHWrapper.php">
-    <MixedArgument>
-      <code><![CDATA[$stream]]></code>
-      <code><![CDATA[$stream]]></code>
-    </MixedArgument>
-    <MixedArrayAccess>
-      <code><![CDATA[$stream[0]]]></code>
-      <code><![CDATA[$stream[1]]]></code>
-    </MixedArrayAccess>
-    <MixedArrayAssignment>
-      <code><![CDATA[$stream[1]]]></code>
-    </MixedArrayAssignment>
     <MixedAssignment>
       <code><![CDATA[$extra]]></code>
-      <code><![CDATA[$stream]]></code>
     </MixedAssignment>
     <NoValue>
       <code><![CDATA[$orig]]></code>
@@ -1746,15 +1463,6 @@
       <code><![CDATA[$peerResolved]]></code>
     </PropertyNotSetInConstructor>
   </file>
-  <file src="src/EventHandler/Filter/FilterRegex.php">
-    <PropertyTypeCoercion>
-      <code><![CDATA[$matches]]></code>
-      <code><![CDATA[$matches]]></code>
-      <code><![CDATA[$matches]]></code>
-      <code><![CDATA[$matches]]></code>
-      <code><![CDATA[$matches]]></code>
-    </PropertyTypeCoercion>
-  </file>
   <file src="src/EventHandler/InlineQuery.php">
     <ImpureMethodCall>
       <code><![CDATA[$rawInlineQuery['geo']]]></code>
@@ -1816,19 +1524,8 @@
     </ImmutableDependency>
     <InvalidReturnStatement>
       <code><![CDATA[$API->getDownloadInfo($rawMedia)]]></code>
-      <code><![CDATA[$result]]></code>
     </InvalidReturnStatement>
     <InvalidReturnType>
-      <code><![CDATA[array{
-     *      ext: string,
-     *      name: string,
-     *      mime: string,
-     *      size: int,
-     *      InputFileLocation: array,
-     *      key_fingerprint?: string,
-     *      key?: string,
-     *      iv?: string,
-     * }]]></code>
       <code><![CDATA[array{name: string, ext: string, mime: string, size: int, InputFileLocation: array, key_fingerprint?: int, key?: string, iv?: string}]]></code>
     </InvalidReturnType>
     <MixedArgument>
@@ -1910,7 +1607,6 @@
       <code><![CDATA[($rawMedia['photo'] ?? $rawMedia['document'])['id']]]></code>
     </MixedArrayAccess>
     <MixedAssignment>
-      <code><![CDATA[$info['size']]]></code>
       <code><![CDATA[$media]]></code>
       <code><![CDATA[$this->height]]></code>
       <code><![CDATA[$this->type]]></code>
@@ -2094,15 +1790,6 @@
     </MixedAssignment>
   </file>
   <file src="src/EventHandler/Message.php">
-    <ImpureMethodCall>
-      <code><![CDATA[$this->$method(
-            message: $message,
-            parseMode: $parseMode,
-            replyMarkup: $replyMarkup,
-            scheduleDate: $scheduleDate,
-            noWebpage: $noWebpage,
-        )]]></code>
-    </ImpureMethodCall>
     <InvalidArgument>
       <code><![CDATA[[
                 'first_name' => $firstName,
@@ -2225,24 +1912,6 @@
     <MixedPropertyTypeCoercion>
       <code><![CDATA[$this->reactions]]></code>
     </MixedPropertyTypeCoercion>
-    <MixedReturnStatement>
-      <code><![CDATA[$this->$method(
-            message: $message,
-            parseMode: $parseMode,
-            replyMarkup: $replyMarkup,
-            scheduleDate: $scheduleDate,
-            media: $media,
-            rtl: $rtl,
-            noAutolink: $noAutolink,
-        )]]></code>
-      <code><![CDATA[$this->$method(
-            message: $message,
-            parseMode: $parseMode,
-            replyMarkup: $replyMarkup,
-            scheduleDate: $scheduleDate,
-            noWebpage: $noWebpage,
-        )]]></code>
-    </MixedReturnStatement>
     <MoreSpecificReturnType>
       <code><![CDATA[Message]]></code>
       <code><![CDATA[Message]]></code>
@@ -2955,7 +2624,6 @@
       <code><![CDATA[$client->wrapMessage($client->extractMessage($result))]]></code>
       <code><![CDATA[$client->wrapUpdate($update)]]></code>
       <code><![CDATA[$client->wrapUpdate($update)]]></code>
-      <code><![CDATA[$this->getClient()->wrapMessage($this->getClient()->extractMessage($result))]]></code>
     </LessSpecificReturnStatement>
     <MixedArgument>
       <code><![CDATA[$rawStory['entities'] ?? []]]></code>
@@ -3037,9 +2705,6 @@
       <code><![CDATA[$update]]></code>
       <code><![CDATA[$updates]]></code>
     </MixedAssignment>
-    <MixedReturnStatement>
-      <code><![CDATA[$first]]></code>
-    </MixedReturnStatement>
     <MoreSpecificReturnType>
       <code><![CDATA[Message]]></code>
       <code><![CDATA[StoryReaction]]></code>
@@ -3049,11 +2714,7 @@
       <code><![CDATA[$client->wrapMessage($client->extractMessage($result))]]></code>
       <code><![CDATA[$client->wrapUpdate($update)]]></code>
       <code><![CDATA[$client->wrapUpdate($update)]]></code>
-      <code><![CDATA[$this->getClient()->wrapMessage($this->getClient()->extractMessage($result))]]></code>
     </NullableReturnStatement>
-    <PossiblyUndefinedVariable>
-      <code><![CDATA[$first]]></code>
-    </PossiblyUndefinedVariable>
     <PropertyNotSetInConstructor>
       <code><![CDATA[$html]]></code>
       <code><![CDATA[$htmlTelegram]]></code>
@@ -3292,7 +2953,6 @@
       <code><![CDATA[MADELINE_PHAR_VERSION]]></code>
       <code><![CDATA[MADELINE_PHP]]></code>
       <code><![CDATA[MADELINE_RELEASE_URL]]></code>
-      <code><![CDATA[MADELINE_RELEASE_URL]]></code>
     </MixedArgument>
     <NoValue>
       <code><![CDATA[$id]]></code>
@@ -3466,7 +3126,6 @@
     </InvalidArgument>
     <MixedArgument>
       <code><![CDATA[$call['access_hash']]]></code>
-      <code><![CDATA[$id]]></code>
       <code><![CDATA[$input]]></code>
       <code><![CDATA[$inputCall]]></code>
       <code><![CDATA[$inputCall]]></code>
@@ -3493,7 +3152,6 @@
       <code><![CDATA[$call['access_hash']]]></code>
       <code><![CDATA[$call['conference']]]></code>
       <code><![CDATA[$call['id']]]></code>
-      <code><![CDATA[$call['title']]]></code>
       <code><![CDATA[$input['_']]]></code>
       <code><![CDATA[$input['access_hash']]]></code>
       <code><![CDATA[$input['access_hash']]]></code>
@@ -3530,22 +3188,11 @@
     <MixedArrayOffset>
       <code><![CDATA[$this->conferenceCalls[$id]]]></code>
       <code><![CDATA[$this->conferenceCalls[$id]]]></code>
-      <code><![CDATA[$this->conferenceCalls[$id]]]></code>
-      <code><![CDATA[$this->conferenceCalls[$id]]]></code>
-      <code><![CDATA[$this->groupCalls[$id]]]></code>
-      <code><![CDATA[$this->groupCalls[$id]]]></code>
-      <code><![CDATA[$this->groupCalls[$inputCall['id']]]]></code>
       <code><![CDATA[$this->groupCalls[$inputCall['id']]]]></code>
       <code><![CDATA[$this->groupCalls[$input['id']]]]></code>
-      <code><![CDATA[$this->seenGroupCalls[$id]]]></code>
-      <code><![CDATA[$this->seenGroupCalls[$id]]]></code>
-      <code><![CDATA[$this->seenGroupCalls[$id]]]></code>
-      <code><![CDATA[$this->seenGroupCalls[$id]]]></code>
     </MixedArrayOffset>
     <MixedAssignment>
       <code><![CDATA[$call]]></code>
-      <code><![CDATA[$id]]></code>
-      <code><![CDATA[$id]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$input]]></code>
@@ -3564,14 +3211,10 @@
     <PossiblyNullOperand>
       <code><![CDATA[$controller->public->streamDcId ?? $this->loginState->getState()->authorizedDc]]></code>
     </PossiblyNullOperand>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$result['bytes']]]></code>
-    </PossiblyUndefinedArrayOffset>
     <RedundantCast>
       <code><![CDATA[(int) $channel['channel']]]></code>
       <code><![CDATA[(int) $channel['last_timestamp_ms']]]></code>
       <code><![CDATA[(int) $channel['scale']]]></code>
-      <code><![CDATA[(string) $result['bytes']]]></code>
       <code><![CDATA[(string) $result['key']]]></code>
       <code><![CDATA[(string) $result['url']]]></code>
     </RedundantCast>
@@ -3654,8 +3297,6 @@
     <TypeDoesNotContainType>
       <code><![CDATA[!$this->running]]></code>
       <code><![CDATA[!$this->running]]></code>
-      <code><![CDATA[!$this->running]]></code>
-      <code><![CDATA[$this->running]]></code>
       <code><![CDATA[$this->running]]></code>
       <code><![CDATA[$this->running]]></code>
     </TypeDoesNotContainType>
@@ -3750,9 +3391,6 @@
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$payload]]></code>
     </MixedArrayAccess>
-    <MixedArrayOffset>
-      <code><![CDATA[$this->requests[$id]]]></code>
-    </MixedArrayOffset>
     <MixedAssignment>
       <code><![CDATA[$payload]]></code>
       <code><![CDATA[$result]]></code>
@@ -3818,13 +3456,6 @@
       <code><![CDATA[unset($vars['API']);]]></code>
       <code><![CDATA[unset($vars['API']);]]></code>
     </ImpureMethodCall>
-    <MixedAssignment>
-      <code><![CDATA[$this->API]]></code>
-    </MixedAssignment>
-    <MixedReturnStatement>
-      <code><![CDATA[$this->API ??= Client::giveInstanceBySession($this->session)]]></code>
-      <code><![CDATA[$this->API ??= Client::giveInstanceBySession($this->session)]]></code>
-    </MixedReturnStatement>
     <MutableDependency>
       <code><![CDATA[RestoresDeclaredProperties]]></code>
     </MutableDependency>
@@ -3886,10 +3517,6 @@
       <code><![CDATA[$tokenStartupId]]></code>
       <code><![CDATA[$tokenTime]]></code>
     </MixedAssignment>
-    <PossiblyInvalidMethodCall>
-      <code><![CDATA[getIpcState]]></code>
-      <code><![CDATA[storeIpcState]]></code>
-    </PossiblyInvalidMethodCall>
     <RedundantCondition>
       <code><![CDATA[!empty($_GET['argv'])]]></code>
     </RedundantCondition>
@@ -3927,30 +3554,20 @@
       <code><![CDATA[copy]]></code>
       <code><![CDATA[unwrap]]></code>
     </MissingReturnType>
-    <MixedArrayOffset>
-      <code><![CDATA[$this->callbacks[$payload[0]]]]></code>
-    </MixedArrayOffset>
     <MixedAssignment>
       <code><![CDATA[$file]]></code>
-      <code><![CDATA[$instance->remoteId]]></code>
       <code><![CDATA[$payload]]></code>
       <code><![CDATA[$result]]></code>
     </MixedAssignment>
     <MixedPropertyTypeCoercion>
       <code><![CDATA[$this->callbacks]]></code>
     </MixedPropertyTypeCoercion>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$payload[0]]]></code>
-      <code><![CDATA[$payload[0]]]></code>
-      <code><![CDATA[$payload[0]]]></code>
-    </PossiblyUndefinedArrayOffset>
     <PropertyNotSetInConstructor>
       <code><![CDATA[$data]]></code>
       <code><![CDATA[Wrapper]]></code>
       <code><![CDATA[Wrapper]]></code>
     </PropertyNotSetInConstructor>
     <PropertyTypeCoercion>
-      <code><![CDATA[$this->callbackIds]]></code>
       <code><![CDATA[$this->callbackIds]]></code>
     </PropertyTypeCoercion>
     <ReferenceConstraintViolation>
@@ -3963,7 +3580,6 @@
     <UnsupportedReferenceUsage>
       <code><![CDATA[$this->callbackIds[] = &$callback]]></code>
       <code><![CDATA[$this->callbackIds[] = &$callback]]></code>
-      <code><![CDATA[$this->callbackIds[] = &$cancellation]]></code>
     </UnsupportedReferenceUsage>
   </file>
   <file src="src/Ipc/Wrapper/Cancellation.php">
@@ -4051,23 +3667,12 @@
     </PropertyNotSetInConstructor>
   </file>
   <file src="src/Loop/Connection/CleanupLoop.php">
-    <PropertyNotSetInConstructor>
-      <code><![CDATA[CleanupLoop]]></code>
-    </PropertyNotSetInConstructor>
     <RedundantCondition>
       <code><![CDATA[$this->connection->msgIdHandler?->cleanup()]]></code>
     </RedundantCondition>
     <TypeDoesNotContainNull>
       <code><![CDATA[$this->connection->msgIdHandler]]></code>
     </TypeDoesNotContainNull>
-  </file>
-  <file src="src/Loop/Connection/PingLoop.php">
-    <InvalidScalarArgument>
-      <code><![CDATA[['ping_id' => random_bytes(8), 'disconnect_delay' => $this->timeoutDisconnect]]]></code>
-    </InvalidScalarArgument>
-    <PropertyNotSetInConstructor>
-      <code><![CDATA[PingLoop]]></code>
-    </PropertyNotSetInConstructor>
   </file>
   <file src="src/Loop/Connection/ReadLoop.php">
     <MixedArgument>
@@ -4077,7 +3682,6 @@
       <code><![CDATA[$this->API->getTL()->deserialize($data, ['type' => '', 'connection' => $this->connection, 'encrypted' => $encrypted])]]></code>
     </MixedArgument>
     <MixedAssignment>
-      <code><![CDATA[$ack]]></code>
       <code><![CDATA[$count]]></code>
       <code><![CDATA[$length]]></code>
       <code><![CDATA[$message_length]]></code>
@@ -4095,9 +3699,6 @@
     <PossiblyNullReference>
       <code><![CDATA[getReadBuffer]]></code>
     </PossiblyNullReference>
-    <PropertyNotSetInConstructor>
-      <code><![CDATA[ReadLoop]]></code>
-    </PropertyNotSetInConstructor>
   </file>
   <file src="src/Loop/Connection/WriteLoop.php">
     <ImplicitToStringCast>
@@ -4129,24 +3730,18 @@
     </PossiblyNullArgument>
     <PossiblyNullOperand>
       <code><![CDATA[$auth->getServerSalt()]]></code>
-      <code><![CDATA[$auth->getTempAuthKeyForHash()]]></code>
       <code><![CDATA[$auth->getTempID()]]></code>
       <code><![CDATA[$message->getSent()]]></code>
       <code><![CDATA[$session]]></code>
     </PossiblyNullOperand>
     <PossiblyNullReference>
-      <code><![CDATA[getSettings]]></code>
       <code><![CDATA[getWriteBuffer]]></code>
       <code><![CDATA[getWriteBuffer]]></code>
     </PossiblyNullReference>
     <PropertyNotSetInConstructor>
       <code><![CDATA[$isHttp]]></code>
       <code><![CDATA[$queue]]></code>
-      <code><![CDATA[WriteLoop]]></code>
     </PropertyNotSetInConstructor>
-    <UninitializedProperty>
-      <code><![CDATA[$this->API]]></code>
-    </UninitializedProperty>
   </file>
   <file src="src/Loop/Generic/PeriodicLoopInternal.php">
     <MissingClosureReturnType>
@@ -4193,9 +3788,6 @@
       <code><![CDATA[$this->API->logger("{$msg}. My pts: {$mypts}, remote pts: {$update['pts']}, computed pts: {$computed}, msg id: {$mid}, channel id: {$this->channelId}", Logger::ULTRA_VERBOSE)]]></code>
       <code><![CDATA[$this->state->pts()]]></code>
     </ImpureMethodCall>
-    <MissingClosureParamType>
-      <code><![CDATA[$msg]]></code>
-    </MissingClosureParamType>
     <MissingParamType>
       <code><![CDATA[$messages]]></code>
     </MissingParamType>
@@ -4210,7 +3802,6 @@
       <code><![CDATA[$update]]></code>
       <code><![CDATA[$update]]></code>
       <code><![CDATA[$update['message']['entities']]]></code>
-      <code><![CDATA[$update['pts']]]></code>
     </MixedArgument>
     <MixedArrayAccess>
       <code><![CDATA[$update['_']]]></code>
@@ -4237,10 +3828,7 @@
       <code><![CDATA[$channelId]]></code>
       <code><![CDATA[$channelId]]></code>
       <code><![CDATA[$channelId]]></code>
-      <code><![CDATA[$computed]]></code>
       <code><![CDATA[$message]]></code>
-      <code><![CDATA[$mid]]></code>
-      <code><![CDATA[$pts_count]]></code>
       <code><![CDATA[$this->state]]></code>
       <code><![CDATA[$update]]></code>
       <code><![CDATA[$update]]></code>
@@ -4249,7 +3837,6 @@
     <MixedOperand>
       <code><![CDATA[$channelId]]></code>
       <code><![CDATA[$message['_']]]></code>
-      <code><![CDATA[$pts_count]]></code>
       <code><![CDATA[$update['_']]]></code>
     </MixedOperand>
     <PossiblyInvalidArgument>
@@ -4389,21 +3976,6 @@
     <PossiblyNullReference>
       <code><![CDATA[stop]]></code>
     </PossiblyNullReference>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$difference['intermediate_state']]]></code>
-      <code><![CDATA[$difference['messages']]]></code>
-      <code><![CDATA[$difference['new_encrypted_messages']]]></code>
-      <code><![CDATA[$difference['new_encrypted_messages']]]></code>
-      <code><![CDATA[$difference['new_messages']]]></code>
-      <code><![CDATA[$difference['new_messages']]]></code>
-      <code><![CDATA[$difference['new_messages']]]></code>
-      <code><![CDATA[$difference['other_updates']]]></code>
-      <code><![CDATA[$difference['other_updates']]]></code>
-      <code><![CDATA[$difference['other_updates']]]></code>
-      <code><![CDATA[$difference['pts']]]></code>
-      <code><![CDATA[$difference['pts']]]></code>
-      <code><![CDATA[$difference['state']]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="src/Loop/VoIP/DjLoop.php">
     <ImpureMethodCall>
@@ -4448,15 +4020,9 @@
       <code><![CDATA[$this->videoOnly]]></code>
     </RedundantCondition>
     <TypeDoesNotContainType>
-      <code><![CDATA[$this->aacTranscoder !== null]]></code>
       <code><![CDATA[false]]></code>
       <code><![CDATA[false]]></code>
     </TypeDoesNotContainType>
-  </file>
-  <file src="src/Loop/VoIP/StreamSnapshot.php">
-    <MixedAssignment>
-      <code><![CDATA[$stream]]></code>
-    </MixedAssignment>
   </file>
   <file src="src/MTProto.php">
     <DeprecatedProperty>
@@ -4597,9 +4163,6 @@
     <InvalidReturnType>
       <code><![CDATA[array]]></code>
     </InvalidReturnType>
-    <LessSpecificReturnStatement>
-      <code><![CDATA[$info]]></code>
-    </LessSpecificReturnStatement>
     <MissingReturnType>
       <code><![CDATA[serializeSession]]></code>
     </MissingReturnType>
@@ -4627,7 +4190,6 @@
       <code><![CDATA[$dc['static']]]></code>
       <code><![CDATA[$method['method']]]></code>
       <code><![CDATA[$support['user']['id']]]></code>
-      <code><![CDATA[$this->authorization['type']['_']]]></code>
       <code><![CDATA[$this->authorization['user']['bot']]]></code>
       <code><![CDATA[$this->authorization['user']['bot']]]></code>
     </MixedArrayAccess>
@@ -4639,7 +4201,6 @@
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$id]]></code>
-      <code><![CDATA[$info['phoneNumber']]]></code>
       <code><![CDATA[$key]]></code>
       <code><![CDATA[$key]]></code>
       <code><![CDATA[$method]]></code>
@@ -4663,9 +4224,6 @@
       <code><![CDATA[$this->dcList[$test][$ipv6][$dc]['cdn'] ?? false]]></code>
       <code><![CDATA[$this->getSelf()['premium']]]></code>
     </MixedReturnStatement>
-    <MoreSpecificReturnType>
-      <code><![CDATA[array{phoneNumber?: string, sentCode?: array{type: string, length: ?int, nextType: ?string, timeout: ?int}}]]></code>
-    </MoreSpecificReturnType>
     <NullableReturnStatement>
       <code><![CDATA[$this->authorization['user']['bot']]]></code>
     </NullableReturnStatement>
@@ -4674,16 +4232,12 @@
     </PossiblyInvalidArgument>
     <PossiblyInvalidArrayAccess>
       <code><![CDATA[$this->getSelf()['bot']]]></code>
-      <code><![CDATA[$this->getSelf()['id']]]></code>
       <code><![CDATA[$this->getSelf()['premium']]]></code>
     </PossiblyInvalidArrayAccess>
     <PossiblyNullArgument>
       <code><![CDATA[debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0]['file']]]></code>
     </PossiblyNullArgument>
     <PossiblyNullArrayAccess>
-      <code><![CDATA[$this->authorization['phone_number']]]></code>
-      <code><![CDATA[$this->authorization['type']]]></code>
-      <code><![CDATA[$this->authorization['type']['_']]]></code>
       <code><![CDATA[$this->authorization['user']]]></code>
       <code><![CDATA[$this->authorization['user']]]></code>
       <code><![CDATA[$this->authorization['user']['bot']]]></code>
@@ -4758,12 +4312,7 @@
     <InvalidPropertyAssignmentValue>
       <code><![CDATA[$this->connection->ack_queue]]></code>
     </InvalidPropertyAssignmentValue>
-    <MixedArrayOffset>
-      <code><![CDATA[MTProtoMessage::NOT_CONTENT_RELATED[$content['_']]]]></code>
-      <code><![CDATA[self::RESPONSE_ID_MAP[$this->content['_']]]]></code>
-    </MixedArrayOffset>
     <MixedReturnStatement>
-      <code><![CDATA[$this->content['_']]]></code>
       <code><![CDATA[$this->content[self::RESPONSE_ID_MAP[$this->content['_']]]]]></code>
     </MixedReturnStatement>
   </file>
@@ -4881,10 +4430,8 @@
     </InvalidScalarArgument>
     <MixedArgument>
       <code><![CDATA[$data]]></code>
-      <code><![CDATA[$p]]></code>
       <code><![CDATA[$p_q_inner_data]]></code>
       <code><![CDATA[$p_q_inner_data]]></code>
-      <code><![CDATA[$q]]></code>
       <code><![CDATA[$server_DH_inner_data['g']]]></code>
       <code><![CDATA[$this->time_delta]]></code>
     </MixedArgument>
@@ -4898,29 +4445,16 @@
     </MixedArrayAccess>
     <MixedAssignment>
       <code><![CDATA[$data]]></code>
-      <code><![CDATA[$p]]></code>
-      <code><![CDATA[$p]]></code>
       <code><![CDATA[$p_q_inner_data]]></code>
-      <code><![CDATA[$q]]></code>
-      <code><![CDATA[$q]]></code>
       <code><![CDATA[$server_DH_inner_data]]></code>
       <code><![CDATA[$server_time]]></code>
       <code><![CDATA[$this->time_delta]]></code>
     </MixedAssignment>
     <MixedOperand>
-      <code><![CDATA[$p]]></code>
-      <code><![CDATA[$p]]></code>
-      <code><![CDATA[$p]]></code>
-      <code><![CDATA[$p*$q]]></code>
       <code><![CDATA[$p_q_inner_data]]></code>
-      <code><![CDATA[$q]]></code>
-      <code><![CDATA[$q]]></code>
       <code><![CDATA[$server_time]]></code>
     </MixedOperand>
     <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$Set_client_DH_params_answer['new_nonce_hash1']]]></code>
-      <code><![CDATA[$Set_client_DH_params_answer['new_nonce_hash2']]]></code>
-      <code><![CDATA[$Set_client_DH_params_answer['new_nonce_hash3']]]></code>
       <code><![CDATA[$server_dh_params['encrypted_answer']]]></code>
     </PossiblyUndefinedArrayOffset>
   </file>
@@ -5096,18 +4630,6 @@
       <code><![CDATA[$this->uninitedPendingOutgoing]]></code>
     </RedundantConditionGivenDocblockType>
   </file>
-  <file src="src/MTProtoTools/AuthKeyHandler.php">
-    <MixedArgumentTypeCoercion>
-      <code><![CDATA[['version' => $this->dh_config['version'], 'random_length' => 0, 'cancellation' => $cancellation]]]></code>
-    </MixedArgumentTypeCoercion>
-    <PossiblyNullArgument>
-      <code><![CDATA[$dh_config['g']]]></code>
-    </PossiblyNullArgument>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$dh_config['g']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-    </PossiblyUndefinedArrayOffset>
-  </file>
   <file src="src/MTProtoTools/CallHandler.php">
     <MissingClosureReturnType>
       <code><![CDATA[fn (array $args) => ($this->datacenter->waitGetConnection($datacenter ?? $this->datacenter->currentDatacenter))->methodCallAsyncRead($method, $args)]]></code>
@@ -5115,11 +4637,6 @@
     <MissingReturnType>
       <code><![CDATA[methodCallAsyncRead]]></code>
     </MissingReturnType>
-  </file>
-  <file src="src/MTProtoTools/CombinedUpdatesState.php">
-    <ImpurePropertyAssignment>
-      <code><![CDATA[$this->states]]></code>
-    </ImpurePropertyAssignment>
   </file>
   <file src="src/MTProtoTools/Crypt/IGEFFI.php">
     <ImmutableDependency>
@@ -5372,7 +4889,6 @@
       <code><![CDATA[$action['id']]]></code>
       <code><![CDATA[$action['peer']]]></code>
       <code><![CDATA[$action['quick_reply_shortcut_id']]]></code>
-      <code><![CDATA[$action['stored_constructor']]]></code>
       <code><![CDATA[$arg['value']]]></code>
       <code><![CDATA[$op['args']]]></code>
       <code><![CDATA[$op['from']]]></code>
@@ -5384,45 +4900,15 @@
       <code><![CDATA[$t['predicate']]]></code>
       <code><![CDATA[$t['predicate']]]></code>
       <code><![CDATA[$value]]></code>
-      <code><![CDATA[$value['bytes']]]></code>
       <code><![CDATA[json_decode(file_get_contents(self::PATH), true, flags: JSON_THROW_ON_ERROR)]]></code>
     </MixedArgument>
     <MixedArrayAccess>
-      <code><![CDATA[$action['action']]]></code>
-      <code><![CDATA[$action['stored_constructor']]]></code>
       <code><![CDATA[$arg['key']]]></code>
       <code><![CDATA[$arg['value']]]></code>
-      <code><![CDATA[$op['_']]]></code>
-      <code><![CDATA[$op['args']]]></code>
-      <code><![CDATA[$op['constructor']]]></code>
-      <code><![CDATA[$op['from']]]></code>
-      <code><![CDATA[$op['from']]]></code>
-      <code><![CDATA[$op['from']]]></code>
-      <code><![CDATA[$op['from']]]></code>
-      <code><![CDATA[$op['from']]]></code>
-      <code><![CDATA[$op['value']]]></code>
-      <code><![CDATA[$op['value']]]></code>
-      <code><![CDATA[$op['value']]]></code>
-      <code><![CDATA[$op['value']]]></code>
-      <code><![CDATA[$op['value']]]></code>
-      <code><![CDATA[$op['values']]]></code>
       <code><![CDATA[$param['is_vector']]]></code>
       <code><![CDATA[$param['name']]]></code>
       <code><![CDATA[$param['type']]]></code>
       <code><![CDATA[$param['type']]]></code>
-      <code><![CDATA[$skip['predicate']]]></code>
-      <code><![CDATA[$skip['predicate']['predicate']]]></code>
-      <code><![CDATA[$skip['why']]]></code>
-      <code><![CDATA[$t['_']]]></code>
-      <code><![CDATA[$t['_']]]></code>
-      <code><![CDATA[$t['name']]]></code>
-      <code><![CDATA[$t['name']]]></code>
-      <code><![CDATA[$t['params']]]></code>
-      <code><![CDATA[$t['params']]]></code>
-      <code><![CDATA[$t['predicate']]]></code>
-      <code><![CDATA[$t['predicate']]]></code>
-      <code><![CDATA[$t['predicate']]]></code>
-      <code><![CDATA[$t['stored_constructor']]]></code>
       <code><![CDATA[$value[$k]]]></code>
     </MixedArrayAccess>
     <MixedArrayAssignment>
@@ -5433,48 +4919,33 @@
       <code><![CDATA[$object[$name]]]></code>
       <code><![CDATA[$object[$name]]]></code>
       <code><![CDATA[$res[$arg['key']]]]></code>
-      <code><![CDATA[$skipped[$skip['predicate']['predicate']]]]></code>
       <code><![CDATA[$source[$op['from']]]]></code>
       <code><![CDATA[$source[$op['from']]]]></code>
       <code><![CDATA[$source[$op['from']]]]></code>
       <code><![CDATA[$source[$op['from']]]]></code>
       <code><![CDATA[$this->outgoingConstructors[$predicate]]]></code>
-      <code><![CDATA[$this->refreshActions[$source['_']]]]></code>
       <code><![CDATA[$this->swapLocations[$predicate]]]></code>
     </MixedArrayOffset>
     <MixedAssignment>
-      <code><![CDATA[$action]]></code>
       <code><![CDATA[$arg]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$id]]></code>
-      <code><![CDATA[$index[$key]]]></code>
       <code><![CDATA[$name]]></code>
       <code><![CDATA[$object[$name]]]></code>
       <code><![CDATA[$object[$name][$k]]]></code>
-      <code><![CDATA[$op]]></code>
       <code><![CDATA[$param]]></code>
       <code><![CDATA[$predicate]]></code>
       <code><![CDATA[$res[$arg['key']]]]></code>
       <code><![CDATA[$res[]]]></code>
-      <code><![CDATA[$skip]]></code>
-      <code><![CDATA[$skipped[$skip['predicate']['predicate']]]]></code>
-      <code><![CDATA[$t]]></code>
-      <code><![CDATA[$t]]></code>
-      <code><![CDATA[$this->layer]]></code>
-      <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
     </MixedAssignment>
     <MixedPropertyTypeCoercion>
-      <code><![CDATA[$actions]]></code>
-      <code><![CDATA[$incoming]]></code>
-      <code><![CDATA[$methodResults]]></code>
       <code><![CDATA[$outgoingConstructors]]></code>
       <code><![CDATA[$outgoingMethods]]></code>
-      <code><![CDATA[$skipped]]></code>
       <code><![CDATA[$swap]]></code>
     </MixedPropertyTypeCoercion>
     <MixedReturnStatement>
@@ -5492,61 +4963,20 @@
   <file src="src/MTProtoTools/FileRef/FileRefTraversal.php">
     <MixedArgument>
       <code><![CDATA[$current['_']]]></code>
-      <code><![CDATA[$extractor['_']]]></code>
-      <code><![CDATA[$extractor['from']['parts']]]></code>
-      <code><![CDATA[$extractor['from']['parts']]]></code>
-      <code><![CDATA[$param]]></code>
-      <code><![CDATA[$part]]></code>
       <code><![CDATA[$part['flag']['fallback']]]></code>
-      <code><![CDATA[$predicate['is_constructor']]]></code>
-      <code><![CDATA[$predicate['predicate']]]></code>
-      <code><![CDATA[$source]]></code>
-      <code><![CDATA[$source['needs_parent']['is_constructor']]]></code>
-      <code><![CDATA[$source['needs_parent']['predicate']]]></code>
-      <code><![CDATA[$traverser['push_sources']]]></code>
-      <code><![CDATA[$traverser['push_sources']]]></code>
       <code><![CDATA[$value['_']]]></code>
-      <code><![CDATA[$value['channel_id']]]></code>
-      <code><![CDATA[$value['id']]]></code>
     </MixedArgument>
     <MixedArrayAccess>
       <code><![CDATA[$attribute['_']]]></code>
       <code><![CDATA[$attribute['stickerset']]]></code>
-      <code><![CDATA[$current['_']]]></code>
-      <code><![CDATA[$extractor['_']]]></code>
-      <code><![CDATA[$extractor['from']]]></code>
-      <code><![CDATA[$extractor['from']]]></code>
-      <code><![CDATA[$extractor['from']]]></code>
-      <code><![CDATA[$extractor['from']['_']]]></code>
-      <code><![CDATA[$extractor['from']['parts']]]></code>
-      <code><![CDATA[$extractor['from']['parts']]]></code>
-      <code><![CDATA[$extractor['to']]]></code>
       <code><![CDATA[$param['is_vector']]]></code>
       <code><![CDATA[$param['name']]]></code>
-      <code><![CDATA[$part['constructor']]]></code>
-      <code><![CDATA[$part['constructor']]]></code>
-      <code><![CDATA[$part['flag']]]></code>
-      <code><![CDATA[$part['flag']]]></code>
-      <code><![CDATA[$part['flag']]]></code>
-      <code><![CDATA[$part['flag']['_']]]></code>
-      <code><![CDATA[$part['flag']['_']]]></code>
-      <code><![CDATA[$part['flag']['fallback']]]></code>
-      <code><![CDATA[$part['param']]]></code>
-      <code><![CDATA[$part['param_type']]]></code>
-      <code><![CDATA[$predicate['is_constructor']]]></code>
-      <code><![CDATA[$predicate['predicate']]]></code>
-      <code><![CDATA[$source['needs_parent']['is_constructor']]]></code>
-      <code><![CDATA[$source['needs_parent']['predicate']]]></code>
       <code><![CDATA[$value['_']]]></code>
       <code><![CDATA[$value['access_hash']]]></code>
       <code><![CDATA[$value['id']]]></code>
     </MixedArrayAccess>
     <MixedArrayOffset>
-      <code><![CDATA[$current->args[$param]]]></code>
-      <code><![CDATA[$current[$param]]]></code>
       <code><![CDATA[$object[$param['name']]]]></code>
-      <code><![CDATA[$res[$extractor['to']]]]></code>
-      <code><![CDATA[$res[$flag]]]></code>
       <code><![CDATA[$this->map->incoming[$value['_']]]]></code>
     </MixedArrayOffset>
     <MixedAssignment>
@@ -5554,15 +4984,9 @@
       <code><![CDATA[$current]]></code>
       <code><![CDATA[$element]]></code>
       <code><![CDATA[$element]]></code>
-      <code><![CDATA[$extractor]]></code>
-      <code><![CDATA[$flag]]></code>
       <code><![CDATA[$param]]></code>
-      <code><![CDATA[$param]]></code>
-      <code><![CDATA[$part]]></code>
-      <code><![CDATA[$predicate]]></code>
       <code><![CDATA[$res[$extractor['to']]]]></code>
       <code><![CDATA[$set]]></code>
-      <code><![CDATA[$source]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
@@ -5581,14 +5005,7 @@
       <code><![CDATA[self::$checkedScripts]]></code>
       <code><![CDATA[self::$checkedScripts]]></code>
     </ImpureStaticProperty>
-    <MixedArrayOffset>
-      <code><![CDATA[self::$checkedAutoload[$autoloadPath]]]></code>
-      <code><![CDATA[self::$checkedAutoload[$autoloadPath]]]></code>
-      <code><![CDATA[self::$checkedAutoload[$autoloadPath]]]></code>
-    </MixedArrayOffset>
     <MixedAssignment>
-      <code><![CDATA[$autoloadPath]]></code>
-      <code><![CDATA[$autoloadPath]]></code>
       <code><![CDATA[$f]]></code>
     </MixedAssignment>
     <PossiblyInvalidArgument>
@@ -5616,9 +5033,6 @@
     <ImplicitToStringCast>
       <code><![CDATA[$url]]></code>
     </ImplicitToStringCast>
-    <InvalidArrayOffset>
-      <code><![CDATA[$messageMedia['data']]]></code>
-    </InvalidArrayOffset>
     <InvalidNullableReturnType>
       <code><![CDATA[array]]></code>
     </InvalidNullableReturnType>
@@ -5635,7 +5049,6 @@
     </InvalidReturnType>
     <MissingParamType>
       <code><![CDATA[$data]]></code>
-      <code><![CDATA[$media]]></code>
     </MissingParamType>
     <MissingReturnType>
       <code><![CDATA[genAllFile]]></code>
@@ -5665,14 +5078,9 @@
       <code><![CDATA[$has_video]]></code>
       <code><![CDATA[$has_video]]></code>
       <code><![CDATA[$info]]></code>
-      <code><![CDATA[$media]]></code>
-      <code><![CDATA[$media]]></code>
-      <code><![CDATA[$media['_']]]></code>
-      <code><![CDATA[$media['document']]]></code>
       <code><![CDATA[$media['file_id']]]></code>
       <code><![CDATA[$media['geo']]]></code>
       <code><![CDATA[$media['geo']]]></code>
-      <code><![CDATA[$media['photo']]]></code>
       <code><![CDATA[$messageMedia]]></code>
       <code><![CDATA[$messageMedia]]></code>
       <code><![CDATA[$messageMedia]]></code>
@@ -5729,69 +5137,18 @@
       <code><![CDATA[$hash['hash']]]></code>
       <code><![CDATA[$hash['limit']]]></code>
       <code><![CDATA[$hash['offset']]]></code>
-      <code><![CDATA[$media['_']]]></code>
-      <code><![CDATA[$media['_']]]></code>
-      <code><![CDATA[$media['access_hash']]]></code>
-      <code><![CDATA[$media['access_hash']]]></code>
-      <code><![CDATA[$media['address']]]></code>
       <code><![CDATA[$media['decrypted_message']['media']]]></code>
       <code><![CDATA[$media['decrypted_message']['media']]]></code>
       <code><![CDATA[$media['decrypted_message']['media']['_']]]></code>
-      <code><![CDATA[$media['document']]]></code>
-      <code><![CDATA[$media['document']]]></code>
-      <code><![CDATA[$media['document']]]></code>
-      <code><![CDATA[$media['document']]]></code>
-      <code><![CDATA[$media['document']['access_hash']]]></code>
       <code><![CDATA[$media['document']['attributes']]]></code>
       <code><![CDATA[$media['document']['attributes']]]></code>
-      <code><![CDATA[$media['document']['id']]]></code>
       <code><![CDATA[$media['document']['mime_type']]]></code>
-      <code><![CDATA[$media['emoticon']]]></code>
-      <code><![CDATA[$media['first_name']]]></code>
-      <code><![CDATA[$media['force_large_media']]]></code>
-      <code><![CDATA[$media['force_small_media']]]></code>
-      <code><![CDATA[$media['geo']]]></code>
-      <code><![CDATA[$media['geo']]]></code>
-      <code><![CDATA[$media['geo']]]></code>
-      <code><![CDATA[$media['geo']]]></code>
       <code><![CDATA[$media['geo']['_']]]></code>
       <code><![CDATA[$media['geo']['_']]]></code>
-      <code><![CDATA[$media['id']]]></code>
-      <code><![CDATA[$media['id']]]></code>
-      <code><![CDATA[$media['last_name']]]></code>
-      <code><![CDATA[$media['phone_number']]]></code>
-      <code><![CDATA[$media['photo']]]></code>
-      <code><![CDATA[$media['photo']]]></code>
-      <code><![CDATA[$media['photo']]]></code>
-      <code><![CDATA[$media['photo']]]></code>
       <code><![CDATA[$media['photo']['_']]]></code>
-      <code><![CDATA[$media['photo']['access_hash']]]></code>
-      <code><![CDATA[$media['photo']['id']]]></code>
-      <code><![CDATA[$media['poll']]]></code>
-      <code><![CDATA[$media['poll']]]></code>
-      <code><![CDATA[$media['provider']]]></code>
-      <code><![CDATA[$media['results']]]></code>
-      <code><![CDATA[$media['results']]]></code>
-      <code><![CDATA[$media['results']]]></code>
-      <code><![CDATA[$media['results']]]></code>
-      <code><![CDATA[$media['results']]]></code>
-      <code><![CDATA[$media['results']]]></code>
-      <code><![CDATA[$media['results']]]></code>
-      <code><![CDATA[$media['results']['results']]]></code>
       <code><![CDATA[$media['results']['results']]]></code>
       <code><![CDATA[$media['results']['solution']]]></code>
-      <code><![CDATA[$media['results']['solution']]]></code>
       <code><![CDATA[$media['results']['solution_entities']]]></code>
-      <code><![CDATA[$media['results']['solution_entities']]]></code>
-      <code><![CDATA[$media['spoiler']]]></code>
-      <code><![CDATA[$media['title']]]></code>
-      <code><![CDATA[$media['ttl_seconds']]]></code>
-      <code><![CDATA[$media['ttl_seconds']]]></code>
-      <code><![CDATA[$media['vcard']]]></code>
-      <code><![CDATA[$media['venue_id']]]></code>
-      <code><![CDATA[$media['venue_type']]]></code>
-      <code><![CDATA[$media['webpage']]]></code>
-      <code><![CDATA[$media['webpage']['url']]]></code>
       <code><![CDATA[$messageMedia['access_hash']]]></code>
       <code><![CDATA[$messageMedia['access_hash']]]></code>
       <code><![CDATA[$messageMedia['dc_id']]]></code>
@@ -5846,7 +5203,6 @@
     </MixedArrayAccess>
     <MixedArrayAssignment>
       <code><![CDATA[$info['file_type']]]></code>
-      <code><![CDATA[$media['_']]]></code>
       <code><![CDATA[$media['decrypted_message']['media']]]></code>
       <code><![CDATA[$media['decrypted_message']['media']['file']]]></code>
       <code><![CDATA[$messageMedia['decrypted_message']]]></code>
@@ -5860,7 +5216,6 @@
       <code><![CDATA[$res['bytes']]]></code>
     </MixedArrayAssignment>
     <MixedArrayOffset>
-      <code><![CDATA[$info[$method]]]></code>
       <code><![CDATA[$this->cdn_hashes[$file][$hash['offset']]]]></code>
       <code><![CDATA[[$this->TL->getConstructors()->findByPredicate($media['_'])['type'] => $media]]]></code>
     </MixedArrayOffset>
@@ -5888,7 +5243,6 @@
       <code><![CDATA[$hash]]></code>
       <code><![CDATA[$info]]></code>
       <code><![CDATA[$info]]></code>
-      <code><![CDATA[$info['file_type']]]></code>
       <code><![CDATA[$media]]></code>
       <code><![CDATA[$media['decrypted_message']['media']['file']]]></code>
       <code><![CDATA[$messageMedia]]></code>
@@ -5904,11 +5258,9 @@
       <code><![CDATA[$res]]></code>
       <code><![CDATA[$res]]></code>
       <code><![CDATA[$res]]></code>
-      <code><![CDATA[$res['Document']]]></code>
       <code><![CDATA[$res['InputFileLocation']['dc_id']]]></code>
       <code><![CDATA[$res['InputFileLocation']['has_video']]]></code>
       <code><![CDATA[$res['InputFileLocation']['photo_id']]]></code>
-      <code><![CDATA[$res['InputMedia']]]></code>
       <code><![CDATA[$res['InputMedia']['correct_answers'][]]]></code>
       <code><![CDATA[$res['InputMedia']['correct_answers'][]]]></code>
       <code><![CDATA[$res['InputMedia']['solution']]]></code>
@@ -5918,7 +5270,6 @@
       <code><![CDATA[$res['InputMedia']['spoiler']]]></code>
       <code><![CDATA[$res['InputMedia']['ttl_seconds']]]></code>
       <code><![CDATA[$res['InputMedia']['ttl_seconds']]]></code>
-      <code><![CDATA[$res['Photo']]]></code>
       <code><![CDATA[$res['Poll']]]></code>
       <code><![CDATA[$res['Poll']]]></code>
       <code><![CDATA[$res['iv']]]></code>
@@ -5974,17 +5325,6 @@
       <code><![CDATA[$this->write[$offset]->getFuture()->await($this->cancellation)]]></code>
     </MixedReturnStatement>
     <MixedReturnTypeCoercion>
-      <code><![CDATA[array{
-     *      ext: string,
-     *      name: string,
-     *      mime: string,
-     *      size: int,
-     *      InputFileLocation: array,
-     *      key_fingerprint?: string,
-     *      key?: string,
-     *      iv?: string,
-     *      thumb_size?: string
-     * }]]></code>
       <code><![CDATA[array{offset: int, limit: int, length: ?int}]]></code>
     </MixedReturnTypeCoercion>
     <PossiblyInvalidArgument>
@@ -6049,9 +5389,6 @@
     </TypeDoesNotContainType>
   </file>
   <file src="src/MTProtoTools/FilesAbstraction.php">
-    <DocblockTypeContradiction>
-      <code><![CDATA[\is_array($file)]]></code>
-    </DocblockTypeContradiction>
     <InvalidArgument>
       <code><![CDATA[$params]]></code>
       <code><![CDATA[$params]]></code>
@@ -6091,8 +5428,6 @@
     <MixedArrayAccess>
       <code><![CDATA[$attributes[0]['duration']]]></code>
       <code><![CDATA[$attributes[0]['duration']]]></code>
-      <code><![CDATA[$attributes[0]['duration']]]></code>
-      <code><![CDATA[$attributes[0]['h']]]></code>
       <code><![CDATA[$attributes[0]['h']]]></code>
       <code><![CDATA[$attributes[0]['no_sound']]]></code>
       <code><![CDATA[$attributes[0]['performer']]]></code>
@@ -6115,10 +5450,7 @@
       <code><![CDATA[$attributes[0]['title']]]></code>
       <code><![CDATA[$attributes[0]['w']]]></code>
       <code><![CDATA[$message['media']['iv']]]></code>
-      <code><![CDATA[$message['media']['iv']]]></code>
       <code><![CDATA[$message['media']['key']]]></code>
-      <code><![CDATA[$message['media']['key']]]></code>
-      <code><![CDATA[$message['media']['size']]]></code>
       <code><![CDATA[$message['media']['size']]]></code>
       <code><![CDATA[$thumb]]></code>
       <code><![CDATA[$thumb]]></code>
@@ -6127,10 +5459,6 @@
       <code><![CDATA[Message|Media]]></code>
     </MoreSpecificReturnType>
     <PossiblyInvalidArgument>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$media['file']]]></code>
-      <code><![CDATA[$media['file']]]></code>
       <code><![CDATA[$thumb]]></code>
       <code><![CDATA[$thumb]]></code>
     </PossiblyInvalidArgument>
@@ -6149,17 +5477,6 @@
     <RedundantCondition>
       <code><![CDATA[$file instanceof ReadableStream]]></code>
     </RedundantCondition>
-    <RedundantConditionGivenDocblockType>
-      <code><![CDATA[\is_array($media['file'])]]></code>
-    </RedundantConditionGivenDocblockType>
-    <ReferenceConstraintViolation>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-    </ReferenceConstraintViolation>
   </file>
   <file src="src/MTProtoTools/FilesLogic.php">
     <MissingClosureReturnType>
@@ -6170,12 +5487,6 @@
       <code><![CDATA[$end]]></code>
       <code><![CDATA[$end]]></code>
       <code><![CDATA[$end]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$media['file']]]></code>
-      <code><![CDATA[$media['file']]]></code>
-      <code><![CDATA[$media['thumb']]]></code>
-      <code><![CDATA[$media['thumb']]]></code>
       <code><![CDATA[$media['url']]]></code>
       <code><![CDATA[$media['url']->getFile()]]></code>
       <code><![CDATA[$size]]></code>
@@ -6211,9 +5522,6 @@
       <code><![CDATA[$url]]></code>
     </MixedAssignment>
     <PossiblyInvalidArgument>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
       <code><![CDATA[$stream]]></code>
     </PossiblyInvalidArgument>
     <PossiblyNullArgument>
@@ -6306,32 +5614,6 @@
       <code><![CDATA[$server_salt]]></code>
       <code><![CDATA[$v->toBytes()]]></code>
     </MixedArgument>
-    <MixedArrayAccess>
-      <code><![CDATA[$object['current_algo']['_']]]></code>
-      <code><![CDATA[$object['current_algo']['g']]]></code>
-      <code><![CDATA[$object['current_algo']['p']]]></code>
-      <code><![CDATA[$object['current_algo']['salt1']]]></code>
-      <code><![CDATA[$object['current_algo']['salt1']]]></code>
-      <code><![CDATA[$object['current_algo']['salt2']]]></code>
-      <code><![CDATA[$object['current_algo']['salt2']]]></code>
-      <code><![CDATA[$object['new_algo']['_']]]></code>
-      <code><![CDATA[$object['new_algo']['g']]]></code>
-      <code><![CDATA[$object['new_algo']['p']]]></code>
-    </MixedArrayAccess>
-    <MixedArrayAssignment>
-      <code><![CDATA[$object['current_algo']['g']]]></code>
-      <code><![CDATA[$object['current_algo']['gForHash']]]></code>
-      <code><![CDATA[$object['current_algo']['p']]]></code>
-      <code><![CDATA[$object['current_algo']['pForHash']]]></code>
-      <code><![CDATA[$object['current_algo']['salt1']]]></code>
-      <code><![CDATA[$object['current_algo']['salt1']]]></code>
-      <code><![CDATA[$object['current_algo']['salt2']]]></code>
-      <code><![CDATA[$object['current_algo']['salt2']]]></code>
-      <code><![CDATA[$object['new_algo']['g']]]></code>
-      <code><![CDATA[$object['new_algo']['gForHash']]]></code>
-      <code><![CDATA[$object['new_algo']['p']]]></code>
-      <code><![CDATA[$object['new_algo']['pForHash']]]></code>
-    </MixedArrayAssignment>
     <MixedAssignment>
       <code><![CDATA[$A]]></code>
       <code><![CDATA[$client_salt]]></code>
@@ -6346,8 +5628,6 @@
       <code><![CDATA[$pForHash]]></code>
       <code><![CDATA[$pForHash]]></code>
       <code><![CDATA[$server_salt]]></code>
-      <code><![CDATA[$this->current_algo]]></code>
-      <code><![CDATA[$this->new_algo]]></code>
       <code><![CDATA[$this->srp_id]]></code>
       <code><![CDATA[$v]]></code>
     </MixedAssignment>
@@ -6390,8 +5670,6 @@
       <code><![CDATA[['hash' => $content]]]></code>
     </InvalidScalarArgument>
     <MixedArgument>
-      <code><![CDATA[$bot_api_id]]></code>
-      <code><![CDATA[$bot_api_id]]></code>
       <code><![CDATA[$chat['id']]]></code>
       <code><![CDATA[$chat['id']]]></code>
       <code><![CDATA[$chat['id']]]></code>
@@ -6415,7 +5693,6 @@
       <code><![CDATA[$username]]></code>
     </MixedArrayAccess>
     <MixedArrayOffset>
-      <code><![CDATA[$this->db[$bot_api_id]]]></code>
       <code><![CDATA[$this->db[$chat['id']]]]></code>
       <code><![CDATA[$this->db[$chat['id']]]]></code>
       <code><![CDATA[$this->db[$user['id']]]]></code>
@@ -6424,7 +5701,6 @@
       <code><![CDATA[$this->pendingDb[$user['id']]]]></code>
     </MixedArrayOffset>
     <MixedAssignment>
-      <code><![CDATA[$bot_api_id]]></code>
       <code><![CDATA[$chat['access_hash']]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$id]]></code>
@@ -6445,21 +5721,6 @@
       <code><![CDATA[$this->getFull($id)['inserted'] ?? 0]]></code>
       <code><![CDATA[$this->getFull($id)['inserted'] ?? 0]]></code>
     </MixedReturnStatement>
-    <MixedReturnTypeCoercion>
-      <code><![CDATA[array]]></code>
-      <code><![CDATA[array_merge(
-            array_fill_keys(['chat', 'chatEmpty', 'chatForbidden', 'channel', 'channelEmpty', 'channelForbidden', 'community', 'communityForbidden'], [$this->addChat(...)]),
-            array_fill_keys(['user', 'userEmpty'], [$this->addUser(...)]),
-            array_fill_keys(['updateUserStatus', 'updateUserEmojiStatus'], [$this->addUserUpdate(...)]),
-            array_fill_keys(['chatFull', 'channelFull', 'userFull', 'communityFull'], [$this->addFullChat(...)]),
-        )]]></code>
-    </MixedReturnTypeCoercion>
-    <NoValue>
-      <code><![CDATA[$k]]></code>
-      <code><![CDATA[$k]]></code>
-      <code><![CDATA[$v]]></code>
-      <code><![CDATA[$v]]></code>
-    </NoValue>
     <PossiblyNullArgument>
       <code><![CDATA[$this->API->authorization['user']]]></code>
       <code><![CDATA[$this->API->getIdInternal($full)]]></code>
@@ -6485,8 +5746,6 @@
     </RedundantCastGivenDocblockType>
     <RedundantConditionGivenDocblockType>
       <code><![CDATA[$id !== null]]></code>
-      <code><![CDATA[$result !== null]]></code>
-      <code><![CDATA[$result !== null]]></code>
       <code><![CDATA[(int) $result]]></code>
     </RedundantConditionGivenDocblockType>
   </file>
@@ -6523,16 +5782,9 @@
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$id['channel_id']]]></code>
       <code><![CDATA[$id['channel_id']]]></code>
-      <code><![CDATA[$id['chat']['id']]]></code>
       <code><![CDATA[$id['chat_id']]]></code>
       <code><![CDATA[$res['id']]]></code>
       <code><![CDATA[$res['id']]]></code>
-      <code><![CDATA[$res['participants']]]></code>
-      <code><![CDATA[$res['participants']]]></code>
-      <code><![CDATA[$total_count]]></code>
-      <code><![CDATA[$total_count]]></code>
-      <code><![CDATA[$total_count]]></code>
-      <code><![CDATA[$total_count]]></code>
       <code><![CDATA[await($promises)]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
@@ -6592,7 +5844,6 @@
       <code><![CDATA[$newres['role']]]></code>
       <code><![CDATA[$newres['user']]]></code>
       <code><![CDATA[$res['participants'][$key]]]></code>
-      <code><![CDATA[$res['participants'][$participant['user_id'] ?? $this->getIdInternal($participant['peer'])]]]></code>
     </MixedArrayAssignment>
     <MixedArrayOffset>
       <code><![CDATA[$res['participants'][$key]]]></code>
@@ -6640,7 +5891,6 @@
       <code><![CDATA[$res['photo']]]></code>
       <code><![CDATA[$res['user_id']]]></code>
       <code><![CDATA[$this->supportUser]]></code>
-      <code><![CDATA[$total_count]]></code>
     </MixedAssignment>
     <MixedMethodCall>
       <code><![CDATA[getOtherID]]></code>
@@ -6689,9 +5939,6 @@
     <PossiblyNullArrayOffset>
       <code><![CDATA[$res['participants']]]></code>
     </PossiblyNullArrayOffset>
-    <RedundantFunctionCall>
-      <code><![CDATA[array_values]]></code>
-    </RedundantFunctionCall>
   </file>
   <file src="src/MTProtoTools/ReferenceDatabase.php">
     <DeprecatedFunction>
@@ -6707,9 +5954,6 @@
       <code><![CDATA[self::getMap()]]></code>
     </ImpureMethodCall>
     <MixedArrayOffset>
-      <code><![CDATA[$map->incoming[$update['_']]]]></code>
-      <code><![CDATA[$res[$source['_']]]]></code>
-      <code><![CDATA[$res[$source['_']]]]></code>
       <code><![CDATA[self::getMap()->swapLocations[$location['_']]]]></code>
     </MixedArrayOffset>
     <MixedAssignment>
@@ -6738,31 +5982,11 @@
     <ImpureMethodCall>
       <code><![CDATA[self::filenameParameters($messageMedia['name'].$messageMedia['ext'])]]></code>
       <code><![CDATA[self::isInlineSafe($mime)]]></code>
-      <code><![CDATA[self::normalizeMime((string) $messageMedia['mime'])]]></code>
     </ImpureMethodCall>
     <MixedArgument>
       <code><![CDATA[$headers['range']]]></code>
       <code><![CDATA[$headers['user-agent']]]></code>
     </MixedArgument>
-    <MixedAssignment>
-      <code><![CDATA[$length]]></code>
-      <code><![CDATA[$seek_end]]></code>
-      <code><![CDATA[$size]]></code>
-    </MixedAssignment>
-    <MixedOperand>
-      <code><![CDATA[$messageMedia['name']]]></code>
-      <code><![CDATA[$seek_end]]></code>
-      <code><![CDATA[$seek_end]]></code>
-      <code><![CDATA[$seek_end]]></code>
-      <code><![CDATA[$size]]></code>
-      <code><![CDATA[$size]]></code>
-      <code><![CDATA[$size]]></code>
-    </MixedOperand>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$extra_ranges]]></code>
-      <code><![CDATA[$range_orig]]></code>
-      <code><![CDATA[$seek_end]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="src/MTProtoTools/ResumableCalls.php">
     <MixedArgument>
@@ -7117,10 +6341,8 @@
       <code><![CDATA[$updates['request']['body']['peer']]]></code>
       <code><![CDATA[$updates['request']['body']['peer']]]></code>
       <code><![CDATA[$updates['updates'][$key]]]></code>
-      <code><![CDATA[end($media)['file_id']]]></code>
     </MixedArrayAccess>
     <MixedArrayOffset>
-      <code><![CDATA[$message[$param['name']]]]></code>
       <code><![CDATA[$message[$param['name']]]]></code>
       <code><![CDATA[$new[$param['name']]]]></code>
       <code><![CDATA[$new[$param['name']]]]></code>
@@ -7130,10 +6352,6 @@
       <code><![CDATA[$this->calls[$update['phone_call']['id']]]]></code>
       <code><![CDATA[$this->calls[$update['phone_call']['id']]]]></code>
       <code><![CDATA[$this->calls[$update['phone_call']['id']]]]></code>
-      <code><![CDATA[$this->calls[$update['phone_call']['id']]]]></code>
-      <code><![CDATA[$this->calls[$update['phone_call']['id']]]]></code>
-      <code><![CDATA[$this->calls[$update['phone_call']['id']]]]></code>
-      <code><![CDATA[$this->calls[$update['phone_call_id']]]]></code>
       <code><![CDATA[$this->calls[$update['phone_call_id']]]]></code>
       <code><![CDATA[$this->conferenceCalls[$id]]]></code>
       <code><![CDATA[$this->eventHandlerMethods[$updateType]]]></code>
@@ -7143,7 +6361,6 @@
       <code><![CDATA[$this->msg_ids[$peer_id]]]></code>
       <code><![CDATA[$this->msg_ids[$peer_id]]]></code>
       <code><![CDATA[$this->secretChats[$update['chat']['id']]]]></code>
-      <code><![CDATA[$this->secretChats[$update['message']['chat_id']]]]></code>
       <code><![CDATA[$this->secretChats[$update['message']['chat_id']]]]></code>
       <code><![CDATA[$this->temp_requested_secret_chats[$update['chat']['id']]]]></code>
       <code><![CDATA[$updates['updates'][$key]]]></code>
@@ -7175,7 +6392,6 @@
       <code><![CDATA[$new[$param['name']]]]></code>
       <code><![CDATA[$param]]></code>
       <code><![CDATA[$peer_id]]></code>
-      <code><![CDATA[$thumb]]></code>
       <code><![CDATA[$to_id]]></code>
       <code><![CDATA[$to_id]]></code>
       <code><![CDATA[$topId]]></code>
@@ -7222,7 +6438,6 @@
       <code><![CDATA[Message]]></code>
     </MoreSpecificReturnType>
     <PossiblyNullArgument>
-      <code><![CDATA[$datacenter]]></code>
       <code><![CDATA[$this->getIdInternal($message['action']['from_id'])]]></code>
       <code><![CDATA[$this->getIdInternal($message['action']['to_id'])]]></code>
     </PossiblyNullArgument>
@@ -7240,21 +6455,12 @@
       <code><![CDATA[$this->authorization['user']['id']]]></code>
       <code><![CDATA[$this->authorization['user']['id']]]></code>
     </PossiblyNullArrayAccess>
-    <PossiblyNullOperand>
-      <code><![CDATA[$authorization['dc_id']]]></code>
-    </PossiblyNullOperand>
     <PossiblyNullReference>
       <code><![CDATA[addPendingWakeups]]></code>
-      <code><![CDATA[isRequested]]></code>
       <code><![CDATA[waitForInternalStart]]></code>
     </PossiblyNullReference>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$authorization['dc_id']]]></code>
-      <code><![CDATA[$authorization['dc_id']]]></code>
-    </PossiblyUndefinedArrayOffset>
     <PossiblyUndefinedVariable>
       <code><![CDATA[$first]]></code>
-      <code><![CDATA[$timeout]]></code>
     </PossiblyUndefinedVariable>
     <RedundantCondition>
       <code><![CDATA[\count($this->eventHandlerHandlers) !== 0 && \is_array($update)]]></code>
@@ -7263,22 +6469,11 @@
     <RedundantConditionGivenDocblockType>
       <code><![CDATA[$timeout !== null]]></code>
     </RedundantConditionGivenDocblockType>
-    <TypeDoesNotContainType>
-      <code><![CDATA[$update['_'] === 'updateNewScheduledMessage']]></code>
-      <code><![CDATA[$update['_'] === 'updateNewScheduledMessage']]></code>
-      <code><![CDATA[$update['_'] === 'updateNewScheduledMessage']]></code>
-      <code><![CDATA[$update['_'] === 'updateNewScheduledMessage']]></code>
-      <code><![CDATA[$update['_'] === 'updateNewScheduledMessage']]></code>
-      <code><![CDATA[$update['_'] === 'updateNewScheduledMessage']]></code>
-    </TypeDoesNotContainType>
   </file>
   <file src="src/MTProtoTools/UpdatesState.php">
     <DeprecatedSyntax>
       <code><![CDATA[public function __sleep(): array]]></code>
     </DeprecatedSyntax>
-    <ImpureMethodCall>
-      <code><![CDATA[$this->{$param}($init[$param])]]></code>
-    </ImpureMethodCall>
     <MixedOperand>
       <code><![CDATA[$update['pts']]]></code>
       <code><![CDATA[$update['pts_count']]]></code>
@@ -7349,9 +6544,6 @@
     </PossiblyUndefinedArrayOffset>
   </file>
   <file src="src/Namespace/AbstractAPI.php">
-    <MixedAssignment>
-      <code><![CDATA[$args]]></code>
-    </MixedAssignment>
     <PossiblyNullReference>
       <code><![CDATA[methodCallAsyncRead]]></code>
     </PossiblyNullReference>
@@ -7364,9 +6556,6 @@
       <code><![CDATA[$this->comments]]></code>
       <code><![CDATA[$this->vendorString]]></code>
     </InaccessibleProperty>
-    <InvalidPassByReference>
-      <code><![CDATA[FFI::addr($opus->new('char[1024]'))]]></code>
-    </InvalidPassByReference>
     <MixedArgument>
       <code><![CDATA[$header['channels']]]></code>
       <code><![CDATA[$header['channels'] * ($header['bitsPerSample'] >> 3)]]></code>
@@ -7388,10 +6577,7 @@
     </MixedArgument>
     <MixedAssignment>
       <code><![CDATA[$comment_count]]></code>
-      <code><![CDATA[$duration]]></code>
       <code><![CDATA[$encoder]]></code>
-      <code><![CDATA[$err]]></code>
-      <code><![CDATA[$frameSamples]]></code>
       <code><![CDATA[$granule]]></code>
       <code><![CDATA[$granule_diff]]></code>
       <code><![CDATA[$ignoredStreams[]]]></code>
@@ -7406,7 +6592,6 @@
       <code><![CDATA[$vendor_string_length]]></code>
     </MixedAssignment>
     <MixedOperand>
-      <code><![CDATA[$frameSamples]]></code>
       <code><![CDATA[$header['bitsPerSample']]]></code>
       <code><![CDATA[$header['bitsPerSample']]]></code>
       <code><![CDATA[$header['channels']]]></code>
@@ -7418,14 +6603,9 @@
       <code><![CDATA[$length]]></code>
       <code><![CDATA[$length]]></code>
       <code><![CDATA[$opus->opus_strerror($err)]]></code>
-      <code><![CDATA[$opus_head['channel_count']]]></code>
       <code><![CDATA[$sampleCount]]></code>
       <code><![CDATA[$segment_size]]></code>
     </MixedOperand>
-    <MixedReturnStatement>
-      <code><![CDATA[$duration <= 5760 ? $duration : 0]]></code>
-      <code><![CDATA[$duration <= 5760 ? $duration : 0]]></code>
-    </MixedReturnStatement>
     <MixedReturnTypeCoercion>
       <code><![CDATA[\Generator<string>]]></code>
     </MixedReturnTypeCoercion>
@@ -7470,9 +6650,6 @@
     <TypeDoesNotContainType>
       <code><![CDATA[!$this->resuming && !isset($this->comments)]]></code>
     </TypeDoesNotContainType>
-    <UndefinedPropertyFetch>
-      <code><![CDATA[$err->cdata]]></code>
-    </UndefinedPropertyFetch>
   </file>
   <file src="src/OggWriter.php">
     <MixedAssignment>
@@ -7534,9 +6711,6 @@
       <code><![CDATA[public function __sleep()]]></code>
       <code><![CDATA[public function __wakeup(): void]]></code>
     </DeprecatedSyntax>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$item[1]]]></code>
-    </PossiblyUndefinedArrayOffset>
   </file>
   <file src="src/Reactive/AsyncWaiter.php">
     <DeprecatedSyntax>
@@ -7590,18 +6764,7 @@
     <ImpureMethodCall>
       <code><![CDATA[new SecretPeerNotInDbException]]></code>
     </ImpureMethodCall>
-    <InvalidArgument>
-      <code><![CDATA[['peer' => $params['id'], 'g_b' => $g_b->toBytes(), 'key_fingerprint' => $key['fingerprint']]]]></code>
-    </InvalidArgument>
     <MixedArgument>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$g_a]]></code>
-      <code><![CDATA[$g_b]]></code>
       <code><![CDATA[$params['access_hash']]]></code>
       <code><![CDATA[$params['access_hash']]]></code>
       <code><![CDATA[$params['admin_id']]]></code>
@@ -7623,8 +6786,6 @@
       <code><![CDATA[$this->secretChats[$params['id']]]]></code>
       <code><![CDATA[$this->secretChats[\is_array($chat) ? $chat['chat_id'] : $chat]]]></code>
       <code><![CDATA[$this->temp_requested_secret_chats[$params['id']]]]></code>
-      <code><![CDATA[$this->temp_requested_secret_chats[$params['id']]]]></code>
-      <code><![CDATA[$this->temp_requested_secret_chats[$params['id']]]]></code>
     </MixedArrayOffset>
     <MixedArrayTypeCoercion>
       <code><![CDATA[$this->secretChats[$chat]]]></code>
@@ -7634,13 +6795,7 @@
       <code><![CDATA[$chat]]></code>
       <code><![CDATA[$chat]]></code>
       <code><![CDATA[$chat]]></code>
-      <code><![CDATA[$g_a]]></code>
-      <code><![CDATA[$g_b]]></code>
     </MixedAssignment>
-    <MixedMethodCall>
-      <code><![CDATA[powMod]]></code>
-      <code><![CDATA[powMod]]></code>
-    </MixedMethodCall>
     <MixedOperand>
       <code><![CDATA[$params['id']]]></code>
       <code><![CDATA[$params['id']]]></code>
@@ -7698,14 +6853,6 @@
       <code><![CDATA[$aes_iv]]></code>
       <code><![CDATA[$aes_key]]></code>
       <code><![CDATA[$aes_key]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$g_a]]></code>
-      <code><![CDATA[$g_b]]></code>
       <code><![CDATA[$message]]></code>
       <code><![CDATA[$message]]></code>
       <code><![CDATA[$message['message']['decrypted_message']['in_seq_no']]]></code>
@@ -7724,11 +6871,6 @@
     </MixedArgumentTypeCoercion>
     <MixedArrayAccess>
       <code><![CDATA[$action['_']]]></code>
-      <code><![CDATA[$action['layer']]]></code>
-      <code><![CDATA[$action['layer']]]></code>
-      <code><![CDATA[$action['layer']]]></code>
-      <code><![CDATA[$action['layer']]]></code>
-      <code><![CDATA[$action['layer']]]></code>
       <code><![CDATA[$action['layer']]]></code>
       <code><![CDATA[$action['ttl_seconds']]]></code>
       <code><![CDATA[$decryptedMessage['_']]]></code>
@@ -7821,8 +6963,6 @@
       <code><![CDATA[$decryptedMessage['media']['file']]]></code>
       <code><![CDATA[$decryptedMessage['media']['ttl_seconds']]]></code>
       <code><![CDATA[$deserialized]]></code>
-      <code><![CDATA[$g_a]]></code>
-      <code><![CDATA[$g_b]]></code>
       <code><![CDATA[$layer]]></code>
       <code><![CDATA[$message]]></code>
       <code><![CDATA[$message]]></code>
@@ -7841,31 +6981,16 @@
       <code><![CDATA[$msg['message']['file']]]></code>
       <code><![CDATA[$seq]]></code>
       <code><![CDATA[$seq]]></code>
-      <code><![CDATA[$seqno]]></code>
-      <code><![CDATA[$seqno]]></code>
-      <code><![CDATA[$this->gapEnd]]></code>
-      <code><![CDATA[$this->gapQueueSeq]]></code>
-      <code><![CDATA[$this->gapQueueSeq]]></code>
       <code><![CDATA[$this->rekeyExchangeId]]></code>
-      <code><![CDATA[$this->remoteLayer]]></code>
       <code><![CDATA[$this->remoteLayer]]></code>
       <code><![CDATA[$this->ttl]]></code>
     </MixedAssignment>
-    <MixedMethodCall>
-      <code><![CDATA[powMod]]></code>
-      <code><![CDATA[powMod]]></code>
-    </MixedMethodCall>
     <MixedOperand>
       <code><![CDATA[$action['end_seq_no']]]></code>
       <code><![CDATA[$action['end_seq_no']]]></code>
       <code><![CDATA[$action['start_seq_no']]]></code>
       <code><![CDATA[$action['start_seq_no']]]></code>
       <code><![CDATA[$seq]]></code>
-      <code><![CDATA[$seqno]]></code>
-      <code><![CDATA[$seqno]]></code>
-      <code><![CDATA[$seqno]]></code>
-      <code><![CDATA[$seqno]]></code>
-      <code><![CDATA[$this->gapEnd]]></code>
     </MixedOperand>
     <PropertyNotSetInConstructor>
       <code><![CDATA[$incoming]]></code>
@@ -7995,12 +7120,8 @@
       <code><![CDATA[new Exception(Lang::$current_lang['api_not_set'])]]></code>
     </ImpureMethodCall>
     <ImpureStaticProperty>
-      <code><![CDATA[Lang::$currentPercentage]]></code>
-      <code><![CDATA[Lang::$currentPercentage]]></code>
       <code><![CDATA[Lang::$current_lang]]></code>
       <code><![CDATA[Lang::$current_lang]]></code>
-      <code><![CDATA[Lang::$lang]]></code>
-      <code><![CDATA[Lang::$lang]]></code>
     </ImpureStaticProperty>
     <RedundantCondition>
       <code><![CDATA[\is_string($_SERVER['HTTP_ACCEPT_LANGUAGE'])]]></code>
@@ -8905,7 +8026,6 @@
       <code><![CDATA[$button['switch_inline_query_chosen_chat']]]></code>
       <code><![CDATA[$button['switch_inline_query_current_chat']]]></code>
       <code><![CDATA[$button['text']]]></code>
-      <code><![CDATA[$button['text']]]></code>
       <code><![CDATA[$button['url']]]></code>
       <code><![CDATA[$button['url']]]></code>
       <code><![CDATA[$button['url']]]></code>
@@ -9053,7 +8173,6 @@
       <code><![CDATA[$richMessage]]></code>
       <code><![CDATA[$richMessage]]></code>
       <code><![CDATA[$row]]></code>
-      <code><![CDATA[$text]]></code>
     </MixedAssignment>
     <MixedOperand>
       <code><![CDATA[$audio['performer']]]></code>
@@ -9201,17 +8320,12 @@
       <code><![CDATA[$buttons]]></code>
       <code><![CDATA[$caption]]></code>
       <code><![CDATA[$chosen]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$file]]></code>
-      <code><![CDATA[$id]]></code>
       <code><![CDATA[$input]]></code>
       <code><![CDATA[$input]]></code>
       <code><![CDATA[$item]]></code>
       <code><![CDATA[$item]]></code>
       <code><![CDATA[$login]]></code>
       <code><![CDATA[$media]]></code>
-      <code><![CDATA[$type]]></code>
-      <code><![CDATA[$type]]></code>
       <code><![CDATA[$type]]></code>
       <code><![CDATA[$userId]]></code>
       <code><![CDATA[$value]]></code>
@@ -9223,16 +8337,6 @@
     <MixedReturnStatement>
       <code><![CDATA[$input]]></code>
     </MixedReturnStatement>
-    <PossiblyNullArgument>
-      <code><![CDATA[$result['markdown'] ?? $result['html']]]></code>
-    </PossiblyNullArgument>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$result['html']]]></code>
-    </PossiblyUndefinedArrayOffset>
-    <TypeDoesNotContainType>
-      <code><![CDATA[$type === 'animation']]></code>
-      <code><![CDATA[$type === 'animation']]></code>
-    </TypeDoesNotContainType>
   </file>
   <file src="src/TL/Conversion/Rich/OutputConverter.php">
     <ArgumentTypeCoercion>
@@ -9412,7 +8516,6 @@
     </MixedArgument>
     <UndefinedPropertyFetch>
       <code><![CDATA[$text->text]]></code>
-      <code><![CDATA[$text->text]]></code>
     </UndefinedPropertyFetch>
   </file>
   <file src="src/TL/Conversion/TD.php">
@@ -9420,12 +8523,7 @@
       <code><![CDATA[$params[$td]]]></code>
       <code><![CDATA[$params['ID']]]></code>
       <code><![CDATA[$params['fwd_from']]]></code>
-      <code><![CDATA[$value]]></code>
     </MixedArgument>
-    <MixedArgumentTypeCoercion>
-      <code><![CDATA[$key]]></code>
-      <code><![CDATA[$key]]></code>
-    </MixedArgumentTypeCoercion>
     <MixedArrayAccess>
       <code><![CDATA[$params[$td]['_']]]></code>
       <code><![CDATA[$params[$td]['disable_web_page_preview']]]></code>
@@ -9452,8 +8550,6 @@
       <code><![CDATA[$newparams[$td]['date']]]></code>
       <code><![CDATA[$newparams[$td]['entities']]]></code>
       <code><![CDATA[$newparams['no_webpage']]]></code>
-      <code><![CDATA[$value]]></code>
-      <code><![CDATA[$value]]></code>
     </MixedAssignment>
     <MixedOperand>
       <code><![CDATA[$newparams['ttl']]]></code>
@@ -9489,9 +8585,6 @@
     </MixedArgument>
   </file>
   <file src="src/TL/PrettyException.php">
-    <ArgumentTypeCoercion>
-      <code><![CDATA[$eol]]></code>
-    </ArgumentTypeCoercion>
     <MixedArgument>
       <code><![CDATA[$frame['file']]]></code>
     </MixedArgument>
@@ -9533,9 +8626,6 @@
     <InvalidScalarArgument>
       <code><![CDATA[$value]]></code>
     </InvalidScalarArgument>
-    <LessSpecificReturnStatement>
-      <code><![CDATA[$TL_dict]]></code>
-    </LessSpecificReturnStatement>
     <MissingClosureParamType>
       <code><![CDATA[$arg]]></code>
     </MissingClosureParamType>
@@ -9549,7 +8639,6 @@
     <MixedArgument>
       <code><![CDATA[$arg]]></code>
       <code><![CDATA[$arguments]]></code>
-      <code><![CDATA[$arguments['cancellation'] ?? null]]></code>
       <code><![CDATA[$arguments['cancellation'] ?? null]]></code>
       <code><![CDATA[$arguments['id']]]></code>
       <code><![CDATA[$arguments['id']]]></code>
@@ -9593,9 +8682,6 @@
       <code><![CDATA[$type['type']]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
-      <code><![CDATA[$value]]></code>
-      <code><![CDATA[$value]]></code>
-      <code><![CDATA[$value['_']]]></code>
       <code><![CDATA[$value['_']]]></code>
       <code><![CDATA[$value['_']]]></code>
       <code><![CDATA[$x['_']]]></code>
@@ -9664,7 +8750,6 @@
       <code><![CDATA[$this->constructors->findByPredicate($object['_'])['type']]]></code>
       <code><![CDATA[$this->constructors->findByPredicate($value['_'])['type']]]></code>
       <code><![CDATA[$this->constructors->findByPredicate($value['_'])['type']]]></code>
-      <code><![CDATA[$this->constructors->findByPredicate($value['_'])['type']]]></code>
       <code><![CDATA[$this->constructors->findByPredicate('vector')['id']]]></code>
       <code><![CDATA[$this->constructors->findByPredicate('vector')['id']]]></code>
       <code><![CDATA[$this->tdDescriptions['constructors'][$name]]]></code>
@@ -9676,9 +8761,6 @@
       <code><![CDATA[$this->tdDescriptions['methods'][$name]['params']]]></code>
       <code><![CDATA[$tl['id']]]></code>
       <code><![CDATA[$type]]></code>
-      <code><![CDATA[$type['connection']->new_outgoing[$x['req_msg_id']]]]></code>
-      <code><![CDATA[$type['connection']->new_outgoing[$x['req_msg_id']]]]></code>
-      <code><![CDATA[$type['connection']->new_outgoing[$x['req_msg_id']]]]></code>
       <code><![CDATA[$type['type'][0]]]></code>
       <code><![CDATA[$type['type'][0]]]></code>
       <code><![CDATA[$value['predicate']]]></code>
@@ -9727,15 +8809,11 @@
       <code><![CDATA[$arguments[$name]]]></code>
       <code><![CDATA[$arguments[$name]]]></code>
       <code><![CDATA[$arguments[$name]]]></code>
-      <code><![CDATA[$arguments[$name]]]></code>
       <code><![CDATA[$res[$pair['key']]]]></code>
-      <code><![CDATA[$this->afterConstructorDeserialization[$x['_']]]]></code>
       <code><![CDATA[$this->afterConstructorDeserialization[$x['_']]]]></code>
       <code><![CDATA[$this->afterMethodResponseDeserialization[$msg->constructor]]]></code>
       <code><![CDATA[$this->afterMethodResponseDeserialization[$type['connection']->new_outgoing[$x['req_msg_id']]->constructor]]]></code>
       <code><![CDATA[$this->beforeConstructorDeserialization[$x['_']]]]></code>
-      <code><![CDATA[$this->beforeConstructorDeserialization[$x['_']]]]></code>
-      <code><![CDATA[$this->beforeConstructorSerialization[$object['_']]]]></code>
       <code><![CDATA[$this->beforeConstructorSerialization[$object['_']]]]></code>
       <code><![CDATA[$this->tdDescriptions['constructors'][$name]]]></code>
       <code><![CDATA[$this->tdDescriptions['constructors'][$name]]]></code>
@@ -9746,9 +8824,6 @@
       <code><![CDATA[$this->tdDescriptions['constructors'][$name]['params'][$k]]]></code>
       <code><![CDATA[$this->tdDescriptions['methods'][$name]]]></code>
       <code><![CDATA[$this->tdDescriptions['methods'][$name]]]></code>
-      <code><![CDATA[$type['connection']->new_outgoing[$x['req_msg_id']]]]></code>
-      <code><![CDATA[$type['connection']->new_outgoing[$x['req_msg_id']]]]></code>
-      <code><![CDATA[$type['connection']->new_outgoing[$x['req_msg_id']]]]></code>
       <code><![CDATA[$type['connection']->new_outgoing[$x['req_msg_id']]]]></code>
       <code><![CDATA[$type['connection']->new_outgoing[$x['req_msg_id']]]]></code>
       <code><![CDATA[$x[$arg['flag']]]]></code>
@@ -9786,7 +8861,6 @@
       <code><![CDATA[$data]]></code>
       <code><![CDATA[$elem]]></code>
       <code><![CDATA[$elem]]></code>
-      <code><![CDATA[$id]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$k]]></code>
@@ -9874,12 +8948,6 @@
       <code><![CDATA[$type['connection']->new_outgoing]]></code>
       <code><![CDATA[$type['connection']->new_outgoing[$x['req_msg_id']]->constructor]]></code>
     </MixedPropertyFetch>
-    <MoreSpecificReturnType>
-      <code><![CDATA[array{
-     *      constructors: list<array{id: numeric-string, predicate: string, params: list<array{name: string, type: string}>, type: string, layer?: int}>,
-     *      methods: list<array{id: numeric-string, method: string, params: list<array{name: string, type: string}>, type: string, layer?: int}>
-     * }]]></code>
-    </MoreSpecificReturnType>
     <PossiblyFalseArgument>
       <code><![CDATA[$id]]></code>
       <code><![CDATA[$id]]></code>
@@ -9900,11 +8968,6 @@
     </PossiblyFalseOperand>
     <PossiblyInvalidArgument>
       <code><![CDATA[$arguments['cancellation'] ?? null]]></code>
-      <code><![CDATA[$arguments['cancellation'] ?? null]]></code>
-      <code><![CDATA[$arguments['id']]]></code>
-      <code><![CDATA[$arguments['id']]]></code>
-      <code><![CDATA[$value]]></code>
-      <code><![CDATA[$value]]></code>
       <code><![CDATA[$value]]></code>
       <code><![CDATA[$x['channel_id']]]></code>
       <code><![CDATA[$x['channel_id']]]></code>
@@ -9925,8 +8988,6 @@
     <PossiblyNullReference>
       <code><![CDATA[getSecretChatController]]></code>
       <code><![CDATA[getSettings]]></code>
-      <code><![CDATA[upload]]></code>
-      <code><![CDATA[uploadEncrypted]]></code>
     </PossiblyNullReference>
     <PossiblyUndefinedArrayOffset>
       <code><![CDATA[$elem[1]]]></code>
@@ -9963,19 +9024,15 @@
     </MixedArgument>
     <MixedArrayAccess>
       <code><![CDATA[$constructor['type']]]></code>
-      <code><![CDATA[$this->by_id[$json_dict['id']]['layer']]]></code>
     </MixedArrayAccess>
     <MixedArrayAssignment>
       <code><![CDATA[$constructor['id']]]></code>
       <code><![CDATA[$constructor['id']]]></code>
       <code><![CDATA[$constructor['id']]]></code>
       <code><![CDATA[$constructor['id']]]></code>
-      <code><![CDATA[$this->by_id[$json_dict['id']]['layer']]]></code>
     </MixedArrayAssignment>
     <MixedArrayOffset>
       <code><![CDATA[$this->by_id[$chosenid]]]></code>
-      <code><![CDATA[$this->by_id[$json_dict['id']]]]></code>
-      <code><![CDATA[$this->by_id[$json_dict['id']]]]></code>
       <code><![CDATA[$this->by_id[$json_dict['id']]]]></code>
       <code><![CDATA[$this->by_id[$json_dict['id']]]]></code>
       <code><![CDATA[$this->by_id[$json_dict['id']]]]></code>
@@ -10030,8 +9087,6 @@
     <MixedArrayAssignment>
       <code><![CDATA[$method['id']]]></code>
       <code><![CDATA[$method['id']]]></code>
-      <code><![CDATA[$this->by_id[$json_dict['id']]['subtype']]]></code>
-      <code><![CDATA[$this->by_id[$json_dict['id']]['type']]]></code>
     </MixedArrayAssignment>
     <MixedArrayOffset>
       <code><![CDATA[$this->by_id[$json_dict['id']]]]></code>
@@ -10197,7 +9252,6 @@
       <code><![CDATA[$ip]]></code>
       <code><![CDATA[$payloadType]]></code>
       <code><![CDATA[$payloadType]]></code>
-      <code><![CDATA[$payloadType]]></code>
       <code><![CDATA[$value]]></code>
     </MixedAssignment>
     <MixedOperand>
@@ -10323,7 +9377,6 @@
             'block' => $this->buildSelfAddBlock()['serialized'],
             'params' => $params,
         ]]]></code>
-      <code><![CDATA[['call' => $call, 'limit' => 1]]]></code>
       <code><![CDATA[['call' => $this->getInputCall(), 'encrypted_message' => $packet]]]></code>
       <code><![CDATA[['call' => $this->inputCall, 'limit' => 100]]]></code>
       <code><![CDATA[['call' => $this->inputCall, 'source' => $source]]]></code>
@@ -10380,7 +9433,6 @@
       <code><![CDATA[Crypto::deriveGroupKey($this->rawSharedKey, $this->lastBlockHash)]]></code>
     </ImpureMethodCall>
     <MixedArgument>
-      <code><![CDATA[$block['signature']]]></code>
       <code><![CDATA[$change]]></code>
       <code><![CDATA[$change['shared_key']]]></code>
       <code><![CDATA[$sharedKey['dest_user_id'] ?? []]]></code>
@@ -10539,9 +9591,6 @@
     </MixedArgumentTypeCoercion>
   </file>
   <file src="src/Tgcalls/GroupSdp.php">
-    <InvalidArgument>
-      <code><![CDATA[$result]]></code>
-    </InvalidArgument>
     <InvalidConstantAssignmentValue>
       <code><![CDATA[CODECS = [
         'audio' => [
@@ -10620,17 +9669,12 @@
     </InvalidConstantAssignmentValue>
     <InvalidReturnStatement>
       <code><![CDATA[$canonical]]></code>
-      <code><![CDATA[$sections]]></code>
     </InvalidReturnStatement>
-    <InvalidReturnType>
-      <code><![CDATA[array{session: list<string>}&array<int, array{string, string, SDPDirections}>]]></code>
-    </InvalidReturnType>
     <LessSpecificReturnStatement>
       <code><![CDATA[$result]]></code>
     </LessSpecificReturnStatement>
     <MixedArgument>
       <code><![CDATA[$candidate]]></code>
-      <code><![CDATA[$params['video']]]></code>
     </MixedArgument>
     <MixedArrayAccess>
       <code><![CDATA[$fingerprint['fingerprint']]]></code>
@@ -10638,7 +9682,6 @@
     </MixedArrayAccess>
     <MixedAssignment>
       <code><![CDATA[$candidate]]></code>
-      <code><![CDATA[$fb]]></code>
       <code><![CDATA[$fingerprint]]></code>
       <code><![CDATA[$key]]></code>
       <code><![CDATA[$value]]></code>
@@ -10660,21 +9703,9 @@
       <code><![CDATA[$fingerprint['fingerprint']]]></code>
       <code><![CDATA[$fingerprint['hash']]]></code>
     </MixedOperand>
-    <MixedReturnTypeCoercion>
-      <code><![CDATA[[
-            'stream' => (bool) ($params['stream'] ?? false),
-            'rtmp' => (bool) ($params['rtmp'] ?? false),
-            'transport' => \is_array($params['transport'] ?? null) ? $params['transport'] : null,
-            'video' => \is_array($params['video'] ?? null) ? self::parseVideoInformation($params['video']) : null,
-        ]]]></code>
-      <code><![CDATA[array{stream: bool, rtmp: bool, transport: ?array, video: ?array{payloadTypes: list<array{id: int, name: string, clockrate: int, channels: int, parameters: array<string, string>, feedback: list<string>}>, extensions: list<array{id: int, uri: string}>}}]]></code>
-    </MixedReturnTypeCoercion>
     <MoreSpecificReturnType>
       <code><![CDATA[list<array{id: int, name: string, clockrate: int, channels: int, parameters: array<string, string>, feedback: list<string>}>]]></code>
     </MoreSpecificReturnType>
-    <PossiblyInvalidArgument>
-      <code><![CDATA[$direction]]></code>
-    </PossiblyInvalidArgument>
     <PossiblyNullArgument>
       <code><![CDATA[$extensions]]></code>
     </PossiblyNullArgument>
@@ -10685,11 +9716,6 @@
     <PossiblyNullIterator>
       <code><![CDATA[$video['payloadTypes']]]></code>
     </PossiblyNullIterator>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$direction]]></code>
-      <code><![CDATA[$kind]]></code>
-      <code><![CDATA[$mid]]></code>
-    </PossiblyUndefinedArrayOffset>
     <RedundantCastGivenDocblockType>
       <code><![CDATA[(string) $apt]]></code>
     </RedundantCastGivenDocblockType>
@@ -10779,29 +9805,12 @@
     <ImmutableDependency>
       <code><![CDATA[PrivateCallController]]></code>
     </ImmutableDependency>
-    <InvalidArgument>
-      <code><![CDATA[[
-                    'key_fingerprint' => substr(Crypt::sha1($key), -8),
-                    'peer' => ['id' => $params['id'], 'access_hash' => $params['access_hash'], '_' => 'inputPhoneCall'],
-                    'g_a' => $this->call['g_a'],
-                    'protocol' => self::CALL_PROTOCOL,
-                ]]]></code>
-    </InvalidArgument>
     <MixedArgument>
       <code><![CDATA[$call['connections'] ?? []]]></code>
       <code><![CDATA[$call['connections'] ?? []]]></code>
       <code><![CDATA[$call['protocol'] ?? []]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']->subtract(Magic::$two)]]></code>
-      <code><![CDATA[$g_b]]></code>
       <code><![CDATA[$params['id']]]></code>
       <code><![CDATA[$reason['_']]]></code>
-      <code><![CDATA[$this->call['a']]]></code>
-      <code><![CDATA[$this->call['b']]]></code>
     </MixedArgument>
     <MixedArgumentTypeCoercion>
       <code><![CDATA[[
@@ -10818,13 +9827,6 @@
                     'protocol' => self::CALL_PROTOCOL,
                     'cancellation' => $cancellation,
                 ]]]></code>
-      <code><![CDATA[[
-                'video' => $this->public->video,
-                'peer' => $this->call,
-                'duration' => time() - $this->public->date,
-                'connection_id' => 0,
-                'reason' => ['_' => $reason->value] + ($conferenceSlug !== null ? ['slug' => $conferenceSlug] : []),
-            ]]]></code>
       <code><![CDATA[['peer' => $this->call, 'rating' => $rating, 'comment' => $comment]]]></code>
     </MixedArgumentTypeCoercion>
     <MixedArrayAccess>
@@ -10832,24 +9834,10 @@
       <code><![CDATA[$reason['slug']]]></code>
     </MixedArrayAccess>
     <MixedAssignment>
-      <code><![CDATA[$g_b]]></code>
       <code><![CDATA[$reason]]></code>
       <code><![CDATA[$this->public->conferenceSlug]]></code>
       <code><![CDATA[$visualization[]]]></code>
     </MixedAssignment>
-    <MixedMethodCall>
-      <code><![CDATA[powMod]]></code>
-      <code><![CDATA[subtract]]></code>
-    </MixedMethodCall>
-    <RedundantCondition>
-      <code><![CDATA[true]]></code>
-      <code><![CDATA[true]]></code>
-    </RedundantCondition>
-    <TypeDoesNotContainType>
-      <code><![CDATA[!isset($this->callState)]]></code>
-      <code><![CDATA[!isset($this->callState) || !isset($this->public)]]></code>
-      <code><![CDATA[!isset($this->callState) || !isset($this->public) || !isset($this->call)]]></code>
-    </TypeDoesNotContainType>
   </file>
   <file src="src/Tgcalls/RtcDebugLogger.php">
     <ImmutableDependency>
@@ -11031,35 +10019,15 @@
       <code><![CDATA[($this->calls[$id] ?? null)?->pause($dest)]]></code>
       <code><![CDATA[($this->calls[$id] ?? null)?->resume($dest)]]></code>
     </ImpureMethodCall>
-    <MixedArgument>
-      <code><![CDATA[$dh_config['p']]]></code>
-      <code><![CDATA[$dh_config['p']->subtract(Magic::$two)]]></code>
-      <code><![CDATA[$g_a]]></code>
-    </MixedArgument>
-    <MixedArrayAccess>
-      <code><![CDATA[$update['phone_call']['_']]]></code>
-      <code><![CDATA[$update['phone_call']['_']]]></code>
-      <code><![CDATA[$update['phone_call']['id']]]></code>
-    </MixedArrayAccess>
     <MixedArrayOffset>
       <code><![CDATA[$this->calls[$call['id']]]]></code>
-      <code><![CDATA[$this->calls[$id]]]></code>
       <code><![CDATA[$this->postponedCallUpdates[$call['id']]]]></code>
-      <code><![CDATA[$this->postponedCallUpdates[$id]]]></code>
-      <code><![CDATA[$this->postponedCallUpdates[$id]]]></code>
     </MixedArrayOffset>
-    <MixedAssignment>
-      <code><![CDATA[$g_a]]></code>
-      <code><![CDATA[$id]]></code>
-    </MixedAssignment>
     <MixedMethodCall>
       <code><![CDATA[await]]></code>
-      <code><![CDATA[powMod]]></code>
-      <code><![CDATA[subtract]]></code>
     </MixedMethodCall>
     <MixedPropertyTypeCoercion>
       <code><![CDATA[$this->calls]]></code>
-      <code><![CDATA[$this->postponedCallUpdates]]></code>
     </MixedPropertyTypeCoercion>
   </file>
   <file src="src/VoIP/Endpoint.php">
@@ -11081,9 +10049,6 @@
     <ImpureStaticProperty>
       <code><![CDATA[Lang::$current_lang]]></code>
     </ImpureStaticProperty>
-    <InaccessibleProperty>
-      <code><![CDATA[$this->udp]]></code>
-    </InaccessibleProperty>
     <InvalidFalsableReturnType>
       <code><![CDATA[string]]></code>
     </InvalidFalsableReturnType>
@@ -11107,16 +10072,6 @@
       <code><![CDATA[$stream]]></code>
       <code><![CDATA[$stream]]></code>
     </MixedArgument>
-    <MixedArrayAssignment>
-      <code><![CDATA[$result[$x]['data']]]></code>
-      <code><![CDATA[$result[$x]['data']]]></code>
-      <code><![CDATA[$result[$x]['has_more_flags']]]></code>
-      <code><![CDATA[$result[$x]['has_more_flags']]]></code>
-      <code><![CDATA[$result[$x]['stream_id']]]></code>
-      <code><![CDATA[$result[$x]['stream_id']]]></code>
-      <code><![CDATA[$result[$x]['timestamp']]]></code>
-      <code><![CDATA[$result[$x]['timestamp']]]></code>
-    </MixedArrayAssignment>
     <MixedAssignment>
       <code><![CDATA[$ack_mask]]></code>
       <code><![CDATA[$ack_mask]]></code>
@@ -11166,10 +10121,6 @@
     <MixedPropertyFetch>
       <code><![CDATA[$this->handler->instance->API->settings]]></code>
     </MixedPropertyFetch>
-    <MixedStringOffsetAssignment>
-      <code><![CDATA[$result[$x]['timestamp']]]></code>
-      <code><![CDATA[$result[$x]['timestamp']]]></code>
-    </MixedStringOffsetAssignment>
     <PossiblyFalseArgument>
       <code><![CDATA[$crc]]></code>
       <code><![CDATA[stream_get_contents($message, 1)]]></code>
@@ -11224,16 +10175,6 @@
     <PossiblyFalseOperand>
       <code><![CDATA[stream_get_contents($stream, 3)]]></code>
     </PossiblyFalseOperand>
-    <PossiblyInvalidArrayOffset>
-      <code><![CDATA[$result[$x]['data']]]></code>
-      <code><![CDATA[$result[$x]['data']]]></code>
-      <code><![CDATA[$result[$x]['has_more_flags']]]></code>
-      <code><![CDATA[$result[$x]['has_more_flags']]]></code>
-      <code><![CDATA[$result[$x]['stream_id']]]></code>
-      <code><![CDATA[$result[$x]['stream_id']]]></code>
-      <code><![CDATA[$result[$x]['timestamp']]]></code>
-      <code><![CDATA[$result[$x]['timestamp']]]></code>
-    </PossiblyInvalidArrayOffset>
     <PossiblyNullArgument>
       <code><![CDATA[$crc]]></code>
       <code><![CDATA[$encrypted_data]]></code>
@@ -11354,9 +10295,6 @@
     </ImpureStaticProperty>
   </file>
   <file src="src/WebUI/Page.php">
-    <PropertyTypeCoercion>
-      <code><![CDATA[$this->alerts]]></code>
-    </PropertyTypeCoercion>
     <RedundantCastGivenDocblockType>
       <code><![CDATA[(string) $key]]></code>
     </RedundantCastGivenDocblockType>
@@ -11448,9 +10386,6 @@
     <PossiblyUndefinedArrayOffset>
       <code><![CDATA[$dialog['peer']]]></code>
       <code><![CDATA[$dialog['top_message']]]></code>
-      <code><![CDATA[$result['intermediate_state']]]></code>
-      <code><![CDATA[$result['pts']]]></code>
-      <code><![CDATA[$result['state']]]></code>
     </PossiblyUndefinedArrayOffset>
     <TypeDoesNotContainType>
       <code><![CDATA[$this->cachedAllBotUsers]]></code>
@@ -11498,26 +10433,15 @@
     <InvalidFalsableReturnType>
       <code><![CDATA[array]]></code>
     </InvalidFalsableReturnType>
-    <MixedArgument>
-      <code><![CDATA[$this->API->loginState->getState()->setDc($datacenter)]]></code>
-    </MixedArgument>
     <MixedArgumentTypeCoercion>
       <code><![CDATA[$hasher->getPassword($params)]]></code>
       <code><![CDATA[['phone_number' => $this->authorization['phone_number'], 'phone_code_hash' => $this->authorization['phone_code_hash'], 'phone_code' => $code, 'specialMethodType' => SpecialMethodType::USER_RELATED]]]></code>
       <code><![CDATA[['phone_number' => $this->authorization['phone_number'], 'phone_code_hash' => $this->authorization['phone_code_hash'], 'phone_code' => $this->authorization['phone_code'], 'first_name' => $first_name, 'last_name' => $last_name, 'specialMethodType' => SpecialMethodType::USER_RELATED]]]></code>
     </MixedArgumentTypeCoercion>
-    <MixedMethodCall>
-      <code><![CDATA[getState]]></code>
-      <code><![CDATA[setDc]]></code>
-    </MixedMethodCall>
-    <MixedPropertyFetch>
-      <code><![CDATA[$this->API->loginState]]></code>
-    </MixedPropertyFetch>
     <MoreSpecificReturnType>
       <code><![CDATA[array{0: int, 1: string}]]></code>
     </MoreSpecificReturnType>
     <PossiblyNullArgument>
-      <code><![CDATA[$authorization['expires']]]></code>
       <code><![CDATA[$dc]]></code>
     </PossiblyNullArgument>
     <PossiblyNullArrayAccess>
@@ -11527,21 +10451,9 @@
       <code><![CDATA[$this->authorization['phone_number']]]></code>
       <code><![CDATA[$this->authorization['phone_number']]]></code>
     </PossiblyNullArrayAccess>
-    <PossiblyNullOperand>
-      <code><![CDATA[$authorization['dc_id']]]></code>
-    </PossiblyNullOperand>
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$authorization['dc_id']]]></code>
-      <code><![CDATA[$authorization['dc_id']]]></code>
-      <code><![CDATA[$authorization['expires']]]></code>
-      <code><![CDATA[$authorization['token']]]></code>
-    </PossiblyUndefinedArrayOffset>
     <RedundantConditionGivenDocblockType>
       <code><![CDATA[\is_array($auth_key)]]></code>
     </RedundantConditionGivenDocblockType>
-    <UndefinedThisPropertyFetch>
-      <code><![CDATA[$this->API]]></code>
-    </UndefinedThisPropertyFetch>
   </file>
   <file src="src/Wrappers/Loop.php">
     <MissingReturnType>

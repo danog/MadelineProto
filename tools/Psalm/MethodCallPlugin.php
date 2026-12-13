@@ -31,6 +31,7 @@ use danog\MadelineProto\MTProto\SpecialMethodType;
 use danog\MadelineProto\ParseMode;
 use danog\MadelineProto\Settings\TLSchema;
 use danog\MadelineProto\TL\TL;
+use danog\MadelineProto\TL\Types\Bytes;
 use danog\MadelineProto\WrappedFuture;
 use PhpParser;
 use Psalm\Codebase;
@@ -395,10 +396,16 @@ final class MethodCallPlugin implements
      */
     private static function resolveBaseType(string $inner, bool $input, int $depth, array $stack, ?Codebase $codebase): Union
     {
+        // What TL::deserialize() returns, not what the schema says: code relying on these types (removing a cast, say)
+        // breaks at runtime if they're wrong. See MethodCallPluginTest::testReturnTypesMatchTheDeserializer().
         $primitive = match ($inner) {
-            'string', 'bytes', 'int128', 'int256', 'int512' => Type::getString(),
+            // Raw bytes: TLParams makes strlong of the longs never used as a number (key_fingerprint, server_salt...)
+            'string', 'strlong', 'int128', 'int256', 'int512' => Type::getString(),
+            'bytes' => $input
+                ? new Union([new TString(), new TNamedObject(Bytes::class)])
+                : new Union([new TNamedObject(Bytes::class)]),
             'waveform' => Type::getList(Type::getInt()),
-            'int', 'long', 'strlong', 'int53' => Type::getInt(),
+            'int', 'long', 'int53' => Type::getInt(),
             'int|string', 'long|string' => new Union([new TInt(), new TString()]),
             'double', 'float' => Type::getFloat(),
             'Bool', 'true' => Type::getBool(),
@@ -427,6 +434,8 @@ final class MethodCallPlugin implements
             }
         } else {
             $outputSpecial = match ($inner) {
+                // Replaced by the bot API ID of the peer
+                'Peer' => Type::getInt(),
                 'ReplyMarkup', 'InputFile', 'InputEncryptedFile', 'InputEncryptedChat',
                 'InputPhoto', 'InputDocument', 'InputMedia', 'InputMessage',
                 'KeyboardButton', 'InputCheckPasswordSRP' => self::arrayType(),

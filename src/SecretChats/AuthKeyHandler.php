@@ -117,7 +117,7 @@ trait AuthKeyHandler
             );
             $g_b = $dh_config['g']->powMod($b, $dh_config['p']);
             Crypt::checkG($g_b, $dh_config['p']);
-            $this->methodCallAsyncRead('messages.acceptEncryption', ['peer' => $params['id'], 'g_b' => $g_b->toBytes(), 'key_fingerprint' => $key['fingerprint']]);
+            $this->methodCallAsyncRead('messages.acceptEncryption', ['peer' => (int) $params['id'], 'g_b' => $g_b->toBytes(), 'key_fingerprint' => $key['fingerprint']]);
             $chat->notifyLayer();
             $this->logger->logger('Secret chat '.$params['id'].' accepted successfully!', Logger::NOTICE);
         } finally {

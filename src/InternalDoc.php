@@ -1036,7 +1036,7 @@ abstract class InternalDoc
      *      mime: string,
      *      size?: int,
      *      InputFileLocation: array,
-     *      key_fingerprint?: string,
+     *      key_fingerprint?: int,
      *      key?: string,
      *      iv?: string,
      *      thumb_size?: string,
