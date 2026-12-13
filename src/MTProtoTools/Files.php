@@ -856,6 +856,9 @@ trait Files
         return $point;
     }
 
+    /**
+     * @param array{_: string, photo?: array, document?: array, ...} $media A MessageMedia constructor
+     */
     private function genAllFile($media)
     {
         $res = [$this->TL->getConstructors()->findByPredicate($media['_'])['type'] => $media];
@@ -1035,6 +1038,9 @@ trait Files
             case 'message':
                 $constructor = $constructor['media'];
         }
+        if (!\is_array($constructor) || !\is_string($constructor['_'] ?? null)) {
+            throw new Exception('Could not get the file info: not a file ID, message, update or media constructor');
+        }
         return $this->genAllFile($constructor);
     }
     /**
@@ -1087,7 +1093,7 @@ trait Files
      * `$info['ext']` - The file extension
      * `$info['name']` - The file name, without the extension
      * `$info['mime']` - The file mime type
-     * `$info['size']` - The file size
+     * `$info['size']` - The file size, if known
      *
      * @param mixed $messageMedia File ID
      *
@@ -1095,17 +1101,48 @@ trait Files
      *      ext: string,
      *      name: string,
      *      mime: string,
-     *      size: int,
+     *      size?: int,
      *      InputFileLocation: array,
      *      key_fingerprint?: string,
      *      key?: string,
      *      iv?: string,
-     *      thumb_size?: string
+     *      thumb_size?: string,
+     *      data?: string,
+     *      MessageMedia?: array
      * }
      */
     public function getDownloadInfo(mixed $messageMedia): array
     {
-        return self::sanitizeDownloadName($this->extractDownloadInfo($messageMedia));
+        $info = self::sanitizeDownloadName($this->extractDownloadInfo($messageMedia));
+        // Some media (profile photos, the sizes of a photo) only have some of the fields.
+        $result = [
+            'ext' => isset($info['ext']) ? (string) $info['ext'] : '',
+            'name' => isset($info['name']) ? (string) $info['name'] : '',
+            'mime' => isset($info['mime']) ? (string) $info['mime'] : '',
+            'InputFileLocation' => isset($info['InputFileLocation']) && \is_array($info['InputFileLocation']) ? $info['InputFileLocation'] : [],
+        ];
+        if (isset($info['size'])) {
+            $result['size'] = (int) $info['size'];
+        }
+        if (isset($info['key_fingerprint'])) {
+            $result['key_fingerprint'] = (string) $info['key_fingerprint'];
+        }
+        if (isset($info['key'])) {
+            $result['key'] = (string) $info['key'];
+        }
+        if (isset($info['iv'])) {
+            $result['iv'] = (string) $info['iv'];
+        }
+        if (isset($info['thumb_size'])) {
+            $result['thumb_size'] = (string) $info['thumb_size'];
+        }
+        if (isset($info['data'])) {
+            $result['data'] = (string) $info['data'];
+        }
+        if (isset($info['MessageMedia']) && \is_array($info['MessageMedia'])) {
+            $result['MessageMedia'] = $info['MessageMedia'];
+        }
+        return $result;
     }
     /**
      * Make the name and extension of a file a single path component.
@@ -1118,6 +1155,8 @@ trait Files
      * @template T of array
      * @param T $info
      * @return T
+     *
+     * @psalm-taint-escape file
      */
     private static function sanitizeDownloadName(array $info): array
     {
@@ -1284,7 +1323,7 @@ trait Files
                         'secret' => $size['secret'],
                     ];
                 } else {
-                    $res = array_merge($res, $this->getDownloadInfo($size));
+                    $res = array_merge($res, $this->extractDownloadInfo($size));
                     $res['InputFileLocation'] = [
                         '_' => 'inputPhotoFileLocation',
                         'id' => $messageMedia['id'],
@@ -1294,7 +1333,7 @@ trait Files
                         'thumb_size' => $res['thumb_size'] ?? 'x',
                     ];
                 }
-                $res['name'] = Tools::unpackSignedLongString($messageMedia['id']).'_'.($res['thumb_size'] ?? 'x').'_'.$messageMedia['dc_id'];
+                $res['name'] = Tools::unpackSignedLongString($messageMedia['id']).'_'.(string) ($res['thumb_size'] ?? 'x').'_'.$messageMedia['dc_id'];
                 $res['ext'] = '.jpg';
                 $res['mime'] = 'image/jpeg';
                 return $res;
@@ -1486,7 +1525,7 @@ trait Files
         }
         if (isset($messageMedia['data'])) {
             // Inlined in the media (like the stripped preview of a photo): served from memory.
-            $data = (string) $messageMedia['data'];
+            $data = $messageMedia['data'];
             $payload = substr($data, $offset, $end === -1 ? null : $end - $offset);
             if ($payload !== '') {
                 $callable($payload, $offset);
@@ -1815,7 +1854,7 @@ trait Files
     {
         while (\strlen($data)) {
             $hash = $this->getCdnHash($file, $offset, $cancellation) ?? throw new SecurityException('No CDN hash for offset '.$offset);
-            if ($hash['offset'] !== $offset || (!$eof && \strlen($data) < $hash['limit']) || Crypt::sha256(substr($data, 0, $hash['limit'])) !== $hash['hash']) {
+            if ($hash['offset'] !== $offset || (!$eof && \strlen($data) < $hash['limit']) || !hash_equals($hash['hash'], Crypt::sha256(substr($data, 0, $hash['limit'])))) {
                 throw new SecurityException('CDN hash mismatch for offset '.$offset);
             }
             $data = substr($data, $hash['limit']);

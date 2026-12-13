@@ -77,7 +77,7 @@ final class ExitFailure
                     } elseif ($value === null) {
                         $value = $prev;
                     }
-                } elseif ($key === 'tlTrace') {
+                } elseif ($key === 'tlTrace' && \is_string($value)) {
                     $value = "$value\n\nClient TL trace:".$prev->getTLTrace();
                 }
                 try {

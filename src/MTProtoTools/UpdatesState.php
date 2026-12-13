@@ -82,13 +82,13 @@ final class UpdatesState
      *
      * @param array $init Parameters to update
      *
-     * @psalm-mutation-free
+     * @psalm-external-mutation-free
      */
     public function update(array $init): self
     {
         foreach ($this->channelId ? ['pts'] : ['pts', 'qts', 'seq', 'date'] as $param) {
             if (isset($init[$param])) {
-                $this->{$param}($init[$param]);
+                $this->{$param}((int) $init[$param]);
             }
         }
         return $this;

@@ -143,12 +143,14 @@ final class FeedLoop extends Loop implements SimpleSubscriber
                 continue;
             }
             if (isset($update['pts'], $update['pts_count'])) {
+                \assert(\is_int($update['pts']) && \is_int($update['pts_count']));
                 $logger = /**
                  * @psalm-external-mutation-free
                  */
-                function ($msg) use ($update): void {
+                function (string $msg) use ($update): void {
                     $pts_count = $update['pts_count'];
                     $mid = $update['message']['id'] ?? '-';
+                    \assert(\is_int($mid) || $mid === '-');
                     $mypts = $this->state->pts();
                     $computed = $mypts + $pts_count;
                     $this->API->logger("{$msg}. My pts: {$mypts}, remote pts: {$update['pts']}, computed pts: {$computed}, msg id: {$mid}, channel id: {$this->channelId}", Logger::ULTRA_VERBOSE);
@@ -252,7 +254,9 @@ final class FeedLoop extends Loop implements SimpleSubscriber
                         $log .= 'peer_id '.json_encode($update['message']['peer_id']).', ';
                     }
                     if ($via_bot) {
-                        $log .= "via_bot {$update['message']['via_bot_id']}, ";
+                        $viaBotId = $update['message']['via_bot_id'];
+                        \assert(\is_int($viaBotId));
+                        $log .= "via_bot {$viaBotId}, ";
                     }
                     if ($entities) {
                         $log .= 'entities '.json_encode($update['message']['entities']).', ';
@@ -290,7 +294,10 @@ final class FeedLoop extends Loop implements SimpleSubscriber
     {
         foreach ($messages as $message) {
             if (!$this->API->checkMsgId($message)) {
-                $this->API->logger("MSGID duplicate ({$message['id']}) in {$this}");
+                // A Message, whose ID is an int.
+                $id = $message['id'];
+                \assert(\is_int($id));
+                $this->API->logger("MSGID duplicate ({$id}) in {$this}");
                 continue;
             }
             if ($message['_'] !== 'messageEmpty') {

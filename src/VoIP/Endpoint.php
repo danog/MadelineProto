@@ -168,7 +168,7 @@ final class Endpoint
 
             $pos = 0;
             if ($this->handler->peerVersion < 9 || $this->reflector) {
-                if ($payload->bufferRead(16) !== $this->peerTag) {
+                if (!hash_equals($this->peerTag, $payload->bufferRead(16) ?? '')) {
                     Logger::log('Received packet has wrong peer tag', Logger::ERROR);
                     continue;
                 }
@@ -200,7 +200,7 @@ final class Endpoint
             $encrypted_data = $payload->bufferRead($l-($pos+16));
             $packet = Crypt::igeDecrypt($encrypted_data, $aes_key, $aes_iv);
 
-            if ($message_key != substr(Crypt::sha256(substr($this->authKey, 88 + ($this->creator ? 8 : 0), 32).$packet), 8, 16)) {
+            if (!hash_equals(Crypt::msgKey(substr($this->authKey, 88 + ($this->creator ? 8 : 0), 32), $packet), $message_key)) {
                 Logger::log('msg_key mismatch!', Logger::ERROR);
                 continue;
             }
@@ -224,7 +224,7 @@ final class Endpoint
                     $flags = unpack('V', stream_get_contents($payload, 4))[1];
                     $result['_'] = $flags >> 24;
                     if ($flags & 4) {
-                        if (stream_get_contents($payload, 16) !== $this->handler->callID) {
+                        if (!hash_equals($this->handler->callID, (string) stream_get_contents($payload, 16))) {
                             Logger::log('Call ID mismatch', Logger::ERROR);
                             continue 2;
                         }
@@ -430,7 +430,7 @@ final class Endpoint
             $padding += 16;
         }
         $plaintext .= Tools::random($padding);
-        $message_key = substr(Crypt::sha256(substr($this->authKey, 88 + ($this->creator ? 0 : 8), 32).$plaintext), 8, 16);
+        $message_key = Crypt::msgKey(substr($this->authKey, 88 + ($this->creator ? 0 : 8), 32), $plaintext);
         [$aes_key, $aes_iv] = Crypt::kdf($message_key, $this->authKey, $this->creator);
         $payload = $message_key.Crypt::igeEncrypt($plaintext, $aes_key, $aes_iv);
 

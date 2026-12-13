@@ -647,10 +647,23 @@ final class Blacklist {
                 }
                 fwrite($handle, '
                     /**
+                     * Create the namespace instances (constructors only: psalm does not count the ??= of
+                     * exportNamespaces() as initializing them).
+                     * @psalm-external-mutation-free
+                     */
+                    final protected function initNamespaces(): void
+                    {
+                ');
+                foreach ($this->TL->getMethodNamespaces() as $namespace) {
+                    fwrite($handle, "\$this->$namespace = new \\danog\\MadelineProto\\Namespace\\AbstractAPI('$namespace');\n");
+                }
+                fwrite($handle, "}\n");
+                fwrite($handle, '
+                    /**
                      * Export APIFactory instance with the specified namespace.
                      * @psalm-suppress InaccessibleProperty
                      */
-                    protected function exportNamespaces(): void
+                    final protected function exportNamespaces(): void
                     {
                 ');
                 foreach ($this->TL->getMethodNamespaces() as $namespace) {

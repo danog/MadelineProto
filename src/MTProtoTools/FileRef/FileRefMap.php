@@ -30,6 +30,16 @@ use danog\MadelineProto\TL\Types\Bytes;
  * {@see FileRefTraversal}), the outgoing traversers, which find the media locations in the arguments of a method
  * call, and the refresh actions, which build the method call that refreshes a file source.
  *
+ * The shapes below are the constructors of src/TL_file_ref_map_schema.tl, as decoded from the JSON map.
+ *
+ * @psalm-type Predicate = array{_: string, predicate: string, is_constructor: bool}
+ * @psalm-type TypedOp = array{_: string, type: string, op: array{_: string, ...}}
+ * @psalm-type PathPart = array{_: string, type: string, constructor: string, param: string, param_type: string, flag: array{_: string, ...}}
+ * @psalm-type Source = array{_: string, predicate: Predicate, stored_constructor: string, stored_params: list<array{_: string, from: array{_: string, parts: list<PathPart>}, to: string}>, skipped_flags: list<string>, needs_parent?: Predicate, needs_not_parents: list<Predicate>}
+ * @psalm-type IncomingTraverser = array{_: string, push_sources: list<Source>, ...}
+ * @psalm-type FileSource = array{_: string, ...}
+ * @psalm-type Map = array{_: string, layer: int, traversers_incoming: list<IncomingTraverser>, traversers_outgoing: list<array{_: string, ...}>, refresh_actions: list<array{_: string, stored_constructor: string, action: array{_: string, ...}}>, skipped_incoming_sources: list<array{_: string, predicate: Predicate, why: string}>, ...}
+ *
  * @internal
  */
 final class FileRefMap
@@ -40,9 +50,9 @@ final class FileRefMap
 
     /** The layer the map was generated from. */
     public readonly int $layer;
-    /** @var array<string, array> traverseMethodResult traversers, by method name. */
+    /** @var array<string, IncomingTraverser> traverseMethodResult traversers, by method name. */
     public readonly array $methodResults;
-    /** @var array<string, array> traverseIncomingConstructor and traverseCommitSourceLocation traversers, by predicate. */
+    /** @var array<string, IncomingTraverser> traverseIncomingConstructor and traverseCommitSourceLocation traversers, by predicate. */
     public readonly array $incoming;
     /** @var array<string, string> The FileId constructors of the traverseSwapLocation traversers, by predicate. */
     public readonly array $swapLocations;
@@ -50,7 +60,7 @@ final class FileRefMap
     private readonly array $outgoingMethods;
     /** @var array<string, list<array>> The parameters of the traverseOutgoingConstructor traversers, by predicate. */
     private readonly array $outgoingConstructors;
-    /** @var array<string, array> The refresh actions, by FileSource constructor. */
+    /** @var array<string, array{_: string, ...}> The refresh actions, by FileSource constructor. */
     public readonly array $refreshActions;
     /** @var array<string, string> Why each skipped source is skipped, by predicate. */
     public readonly array $skipped;
@@ -67,15 +77,20 @@ final class FileRefMap
 
     /**
      * Index a map, decoded from its JSON form.
+     *
+     * @param Map $map
      */
     public static function fromArray(array $map): self
     {
-        if (($map['_'] ?? null) !== 'fileReferenceMap') {
+        if ($map['_'] !== 'fileReferenceMap') {
             throw new AssertionError('Not a file reference map');
         }
         return new self($map);
     }
 
+    /**
+     * @param Map $map
+     */
     private function __construct(array $map)
     {
         $this->layer = $map['layer'];
@@ -123,6 +138,12 @@ final class FileRefMap
         $this->skipped = $skipped;
     }
 
+    /**
+     * @template T
+     * @param array<string, T>     $index
+     * @param T                    $value
+     * @param-out array<string, T> $index
+     */
     private static function add(array &$index, string $key, mixed $value): void
     {
         if (isset($index[$key])) {
@@ -275,6 +296,7 @@ final class FileRefMap
     /**
      * Build the method call that refreshes a file source, according to its refresh action.
      *
+     * @param FileSource $source
      * @return ?array{0: string, 1: array} The method and its arguments, null if the source can't be refreshed.
      */
     public function buildRefreshCall(array $source, FileRefEnvironment $env): ?array
@@ -338,6 +360,8 @@ final class FileRefMap
 
     /**
      * Evaluate a TypedOp against a stored file source.
+     *
+     * @param TypedOp $op
      */
     public function evaluate(array $op, array $source, FileRefEnvironment $env): mixed
     {

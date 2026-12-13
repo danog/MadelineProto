@@ -392,7 +392,7 @@ trait PeerHandler
         if (\is_array($id)) {
             switch ($id['_']) {
                 case 'updateEncryption':
-                    $id = $this->getSecretChat($id['chat']['id'])->otherID;
+                    $id = $this->getSecretChat((int) $id['chat']['id'])->otherID;
                     break;
                 case 'updateNewEncryptedMessage':
                     $id = $id['message'];
@@ -402,7 +402,7 @@ trait PeerHandler
                 case 'updateEncryptedMessagesRead':
                 case 'encryptedMessage':
                 case 'encryptedMessageService':
-                    $id = $this->getSecretChat($id['chat_id'])->otherID;
+                    $id = $this->getSecretChat((int) $id['chat_id'])->otherID;
                     break;
             }
         }
@@ -854,6 +854,7 @@ trait PeerHandler
             }
         }
         if (!isset($res['participants']) && $fullfetch && \in_array($res['type'], ['supergroup', 'channel'], true)) {
+            /** @var int $total_count channelFull.participants_count, admins_count, kicked_count and banned_count are flags.N?int */
             $total_count = ($res['participants_count'] ?? 0) + ($res['admins_count'] ?? 0) + ($res['kicked_count'] ?? 0) + ($res['banned_count'] ?? 0);
             $res['participants'] = [];
             $filters = ['channelParticipantsAdmins', 'channelParticipantsBots'];
@@ -883,6 +884,9 @@ trait PeerHandler
         }
         return $res;
     }
+    /**
+     * @param array{participants: array<array-key, mixed>, ...} $res
+     */
     private function recurseAlphabetSearchParticipants(int $channel, string $filter, string $q, int $total_count, array &$res, int $depth): array
     {
         if (!($this->fetchParticipants($channel, $filter, $q, $total_count, $res))) {
@@ -913,6 +917,9 @@ trait PeerHandler
 
         return [];
     }
+    /**
+     * @param array{participants: array<array-key, mixed>, ...} $res
+     */
     private function fetchParticipants(int $channel, string $filter, string $q, int $total_count, array &$res): bool
     {
         $offset = 0;

@@ -66,9 +66,7 @@ final class SecretFeedLoop extends Loop implements SimpleSubscriber
     }
     public function __wakeup(): void
     {
-        if (!isset($this->API->logger)) {
-            $this->API->setupLogger();
-        }
+        $this->API->setupLoggerIfMissing();
         $this->init($this->API);
     }
 

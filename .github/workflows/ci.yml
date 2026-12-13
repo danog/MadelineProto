@@ -130,8 +130,14 @@ jobs:
         run: tests/test.sh cs
 
   psalm:
+    name: psalm
+    timeout-minutes: 30
+    # The secrets of the job are the ones of this environment, not of the repository. No deployment is recorded.
+    environment:
+      name: ci
+      deployment: false
     needs: docker-merge
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     container:
       # The image of the version, for a tag.
       image: danog/madelineproto:${{ github.ref_type == 'tag' && github.ref_name || 'next' }}
@@ -150,9 +156,11 @@ jobs:
         run: |
           command -v git > /dev/null || { apt-get update && apt-get install -y git; }
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      - uses: actions/checkout@v7
-      # The packages downloaded by composer, between runs.
-      - uses: actions/cache@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The packages downloaded by composer, between runs. Not for the tags, which release: a poisoned entry would end
+      # up in the phar.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         with:
           path: /github/home/composer-cache
           key: composer-${{ hashFiles('composer.json') }}-${{ github.run_id }}
@@ -318,8 +326,14 @@ jobs:
         run: tests/test.sh handshake
 
   fpm:
+    name: fpm
+    timeout-minutes: 30
+    # The secrets of the job are the ones of this environment, not of the repository. No deployment is recorded.
+    environment:
+      name: ci
+      deployment: false
     needs: docker-merge
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     container:
       # The image of the version, for a tag.
       image: danog/madelineproto:${{ github.ref_type == 'tag' && github.ref_name || 'next' }}
@@ -337,9 +351,11 @@ jobs:
         run: |
           command -v git > /dev/null || { apt-get update && apt-get install -y git; }
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      - uses: actions/checkout@v7
-      # The packages downloaded by composer, between runs.
-      - uses: actions/cache@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The packages downloaded by composer, between runs. Not for the tags, which release: a poisoned entry would end
+      # up in the phar.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         with:
           path: /github/home/composer-cache
           key: composer-${{ hashFiles('composer.json') }}-${{ github.run_id }}

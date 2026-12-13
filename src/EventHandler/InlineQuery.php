@@ -45,7 +45,7 @@ final class InlineQuery extends Update
     /**
      * @readonly
      *
-     * @var list<string> Regex matches, if a filter regex is present
+     * @var array<array-key, string|null|list{string|null, int}> Regex matches, if a filter regex is present (by group number and name; with the flags of the filter, null for an unmatched group, or the match and its offset)
      */
     public ?array $matches = null;
     /**

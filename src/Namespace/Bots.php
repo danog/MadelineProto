@@ -551,4 +551,84 @@ interface Bots
      * @psalm-impure
      */
     public function removeUsername(array|int|string|null $bot = null, string|null $username = '', ?int $floodWaitLimit = null, ?string $queueId = null, ?\Amp\Cancellation $cancellation = null): bool;
+
+    /**
+     * 
+     *
+     * @param array|int|string $bot @see https://docs.madelineproto.xyz/API_docs/types/InputUser.html
+     * @param bool $inline_mode 
+     * @param string $inline_placeholder 
+     * @param bool $inline_geo 
+     * @param int $inline_feedback 
+     * @param bool $nochats 
+     * @param bool $chat_history 
+     * @param bool $business 
+     * @param bool $can_manage_bots 
+     * @param bool $guestchat 
+     * @param bool $guard 
+     * @param bool $forum_view 
+     * @param bool $forum_can_manage_topics 
+     * @param bool $forum_sidebar 
+     * @param bool $bot_to_bot_communication_mode 
+     * @param string $callback_mode 
+     * @param ?int $floodWaitLimit Can be used to specify a custom flood wait limit: if a FLOOD_WAIT_ rate limiting error is received with a waiting period bigger than this integer, an RPCErrorException will be thrown; otherwise, MadelineProto will simply wait for the specified amount of time. Defaults to the value specified in the settings: https://docs.madelineproto.xyz/PHP/danog/MadelineProto/Settings/RPC.html#setfloodtimeout-int-floodtimeout-self
+     * @param ?string $queueId If specified, ensures strict server-side execution order of concurrent calls with the same queue ID.
+     * @param ?\Amp\Cancellation $cancellation Cancellation
+     * @return array|int|string @see https://docs.madelineproto.xyz/API_docs/types/User.html
+     * @psalm-impure
+     */
+    public function setBotSettings(array|int|string|null $bot = null, bool|null $inline_mode = null, string|null $inline_placeholder = null, bool|null $inline_geo = null, int|null $inline_feedback = null, bool|null $nochats = null, bool|null $chat_history = null, bool|null $business = null, bool|null $can_manage_bots = null, bool|null $guestchat = null, bool|null $guard = null, bool|null $forum_view = null, bool|null $forum_can_manage_topics = null, bool|null $forum_sidebar = null, bool|null $bot_to_bot_communication_mode = null, string|null $callback_mode = null, ?int $floodWaitLimit = null, ?string $queueId = null, ?\Amp\Cancellation $cancellation = null): array|int|string;
+
+    /**
+     * 
+     *
+     * @param array{_: 'widgetQueryTypeData', with_wallet?: bool}|array{_: 'widgetQueryTypeSignData', wallet: array{_: 'userWallet', address?: string, balance?: int, public_key?: string, state_init?: string}, sign_data: mixed}|array{_: 'widgetQueryTypeSentTransaction', wallet: array{_: 'userWallet', address?: string, balance?: int, public_key?: string, state_init?: string}, msg_hash?: string} $query_type @see https://docs.madelineproto.xyz/API_docs/types/WidgetQueryType.html
+     * @param array|int|string $bot @see https://docs.madelineproto.xyz/API_docs/types/InputUser.html
+     * @param string $data 
+     * @param ?int $floodWaitLimit Can be used to specify a custom flood wait limit: if a FLOOD_WAIT_ rate limiting error is received with a waiting period bigger than this integer, an RPCErrorException will be thrown; otherwise, MadelineProto will simply wait for the specified amount of time. Defaults to the value specified in the settings: https://docs.madelineproto.xyz/PHP/danog/MadelineProto/Settings/RPC.html#setfloodtimeout-int-floodtimeout-self
+     * @param ?string $queueId If specified, ensures strict server-side execution order of concurrent calls with the same queue ID.
+     * @param ?\Amp\Cancellation $cancellation Cancellation
+     * @return array{_: 'messages.botWidgetQueryAnswer', result?: string} @see https://docs.madelineproto.xyz/API_docs/types/messages.BotWidgetQueryAnswer.html
+     * @psalm-impure
+     */
+    public function getProfileWidgetQueryAnswer(array $query_type, array|int|string|null $bot = null, string|null $data = '', ?int $floodWaitLimit = null, ?string $queueId = null, ?\Amp\Cancellation $cancellation = null): array;
+
+    /**
+     * 
+     *
+     * @param int $cache_time 
+     * @param string $public_data 
+     * @param ?int $floodWaitLimit Can be used to specify a custom flood wait limit: if a FLOOD_WAIT_ rate limiting error is received with a waiting period bigger than this integer, an RPCErrorException will be thrown; otherwise, MadelineProto will simply wait for the specified amount of time. Defaults to the value specified in the settings: https://docs.madelineproto.xyz/PHP/danog/MadelineProto/Settings/RPC.html#setfloodtimeout-int-floodtimeout-self
+     * @param ?string $queueId If specified, ensures strict server-side execution order of concurrent calls with the same queue ID.
+     * @param ?\Amp\Cancellation $cancellation Cancellation
+     * @return bool 
+     * @psalm-impure
+     */
+    public function editProfileWidgetData(int|null $cache_time = null, string|null $public_data = '', ?int $floodWaitLimit = null, ?string $queueId = null, ?\Amp\Cancellation $cancellation = null): bool;
+
+    /**
+     * 
+     *
+     * @param array|int|string $user_id @see https://docs.madelineproto.xyz/API_docs/types/InputUser.html
+     * @param string $chat_data 
+     * @param ?int $floodWaitLimit Can be used to specify a custom flood wait limit: if a FLOOD_WAIT_ rate limiting error is received with a waiting period bigger than this integer, an RPCErrorException will be thrown; otherwise, MadelineProto will simply wait for the specified amount of time. Defaults to the value specified in the settings: https://docs.madelineproto.xyz/PHP/danog/MadelineProto/Settings/RPC.html#setfloodtimeout-int-floodtimeout-self
+     * @param ?string $queueId If specified, ensures strict server-side execution order of concurrent calls with the same queue ID.
+     * @param ?\Amp\Cancellation $cancellation Cancellation
+     * @return bool 
+     * @psalm-impure
+     */
+    public function editProfileWidgetChatData(array|int|string|null $user_id = null, string|null $chat_data = '', ?int $floodWaitLimit = null, ?string $queueId = null, ?\Amp\Cancellation $cancellation = null): bool;
+
+    /**
+     * 
+     *
+     * @param array|int|string $bot @see https://docs.madelineproto.xyz/API_docs/types/InputUser.html
+     * @param list<int|string>|array<never, never> $hash Array of  @see https://docs.madelineproto.xyz/API_docs/types/int|string.html
+     * @param ?int $floodWaitLimit Can be used to specify a custom flood wait limit: if a FLOOD_WAIT_ rate limiting error is received with a waiting period bigger than this integer, an RPCErrorException will be thrown; otherwise, MadelineProto will simply wait for the specified amount of time. Defaults to the value specified in the settings: https://docs.madelineproto.xyz/PHP/danog/MadelineProto/Settings/RPC.html#setfloodtimeout-int-floodtimeout-self
+     * @param ?string $queueId If specified, ensures strict server-side execution order of concurrent calls with the same queue ID.
+     * @param ?\Amp\Cancellation $cancellation Cancellation
+     * @return array{_: 'messages.widgetPublicDataNotModified', period: int}|array{_: 'messages.widgetPublicData', hash: list<int|string>, data: string, period: int} @see https://docs.madelineproto.xyz/API_docs/types/messages.WidgetPublicData.html
+     * @psalm-impure
+     */
+    public function getProfileWidgetPublicData(array|int|string|null $bot = null, array $hash = [], ?int $floodWaitLimit = null, ?string $queueId = null, ?\Amp\Cancellation $cancellation = null): array;
 }

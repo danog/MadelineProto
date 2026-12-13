@@ -127,7 +127,9 @@ abstract class ClientAbstract
                     break;
                 }
                 $answered = true;
+                // The server answers with the ID of the request, see AbstractServer::clientRequest().
                 [$id, $payload] = $payload;
+                \assert(\is_int($id));
                 if (!isset($this->requests[$id])) {
                     Logger::log("Got response for non-existing ID $id!");
                 } else {

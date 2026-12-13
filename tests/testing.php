@@ -18,6 +18,7 @@ If not, see <http://www.gnu.org/licenses/>.
 use Amp\ByteStream\ReadableBuffer;
 use danog\MadelineProto\API;
 use danog\MadelineProto\FileCallback;
+use danog\MadelineProto\LocalFile;
 use danog\MadelineProto\Logger;
 use danog\MadelineProto\Settings;
 use danog\MadelineProto\Settings\AppInfo;
@@ -177,7 +178,7 @@ if (!getenv('GITHUB_SHA') && stripos(($MadelineProto->readline('Do you want to m
     // Photo uploaded as document, secret chat
     $secret_media['document_photo'] = [
         'peer' => $secret_chat_id,
-        'file' => __DIR__.'/faust.jpg', // The file to send
+        'file' => new LocalFile(__DIR__.'/faust.jpg'), // The file to send
         'message' => [
             '_' => 'decryptedMessage',
             'ttl' => 0, // This message does not self-destruct
@@ -201,7 +202,7 @@ if (!getenv('GITHUB_SHA') && stripos(($MadelineProto->readline('Do you want to m
     // Photo, secret chat
     $secret_media['photo'] = [
         'peer' => $secret_chat_id,
-        'file' => __DIR__.'/faust.jpg',
+        'file' => new LocalFile(__DIR__.'/faust.jpg'),
         'message' => [
             '_' => 'decryptedMessage',
             'ttl' => 0,
@@ -220,20 +221,20 @@ if (!getenv('GITHUB_SHA') && stripos(($MadelineProto->readline('Do you want to m
     ];
 
     // GIF, secret chat
-    $secret_media['gif'] = ['peer' => $secret_chat_id, 'file' => __DIR__.'/pony.mp4', 'message' => ['_' => 'decryptedMessage', 'ttl' => 0, 'message' => '', 'media' => ['_' => 'decryptedMessageMediaDocument', 'thumb' => file_get_contents(__DIR__.'/pony.preview.jpg'), 'thumb_w' => 90, 'thumb_h' => 90, 'mime_type' => mime_content_type(__DIR__.'/pony.mp4'), 'caption' => 'test', 'file_name' => 'pony.mp4', 'size' => filesize(__DIR__.'/faust.jpg'), 'attributes' => [['_' => 'documentAttributeAnimated']]]]];
+    $secret_media['gif'] = ['peer' => $secret_chat_id, 'file' => new LocalFile(__DIR__.'/pony.mp4'), 'message' => ['_' => 'decryptedMessage', 'ttl' => 0, 'message' => '', 'media' => ['_' => 'decryptedMessageMediaDocument', 'thumb' => file_get_contents(__DIR__.'/pony.preview.jpg'), 'thumb_w' => 90, 'thumb_h' => 90, 'mime_type' => mime_content_type(__DIR__.'/pony.mp4'), 'caption' => 'test', 'file_name' => 'pony.mp4', 'size' => filesize(__DIR__.'/faust.jpg'), 'attributes' => [['_' => 'documentAttributeAnimated']]]]];
 
     // Sticker, secret chat
-    $secret_media['sticker'] = ['peer' => $secret_chat_id, 'file' => __DIR__.'/lel.webp', 'message' => ['_' => 'decryptedMessage', 'ttl' => 0, 'message' => '', 'media' => ['_' => 'decryptedMessageMediaDocument', 'thumb' => file_get_contents(__DIR__.'/lel.preview.jpg'), 'thumb_w' => 90, 'thumb_h' => 90, 'mime_type' => mime_content_type(__DIR__.'/lel.webp'), 'caption' => 'test', 'file_name' => 'lel.webp', 'size' => filesize(__DIR__.'/lel.webp'), 'attributes' => [['_' => 'documentAttributeSticker', 'alt' => 'LEL', 'stickerset' => ['_' => 'inputStickerSetEmpty']]]]]];
+    $secret_media['sticker'] = ['peer' => $secret_chat_id, 'file' => new LocalFile(__DIR__.'/lel.webp'), 'message' => ['_' => 'decryptedMessage', 'ttl' => 0, 'message' => '', 'media' => ['_' => 'decryptedMessageMediaDocument', 'thumb' => file_get_contents(__DIR__.'/lel.preview.jpg'), 'thumb_w' => 90, 'thumb_h' => 90, 'mime_type' => mime_content_type(__DIR__.'/lel.webp'), 'caption' => 'test', 'file_name' => 'lel.webp', 'size' => filesize(__DIR__.'/lel.webp'), 'attributes' => [['_' => 'documentAttributeSticker', 'alt' => 'LEL', 'stickerset' => ['_' => 'inputStickerSetEmpty']]]]]];
 
     // Document, secret chat
-    $secret_media['document'] = ['peer' => $secret_chat_id, 'file' => __DIR__.'/60', 'message' => ['_' => 'decryptedMessage', 'ttl' => 0, 'message' => '', 'media' => ['_' => 'decryptedMessageMediaDocument', 'thumb' => file_get_contents(__DIR__.'/faust.preview.jpg'), 'thumb_w' => 90, 'thumb_h' => 90, 'mime_type' => 'magic/magic', 'caption' => 'test', 'file_name' => 'magic.magic', 'size' => filesize(__DIR__.'/60'), 'attributes' => [['_' => 'documentAttributeFilename', 'file_name' => 'fairy']]]]];
+    $secret_media['document'] = ['peer' => $secret_chat_id, 'file' => new LocalFile(__DIR__.'/60'), 'message' => ['_' => 'decryptedMessage', 'ttl' => 0, 'message' => '', 'media' => ['_' => 'decryptedMessageMediaDocument', 'thumb' => file_get_contents(__DIR__.'/faust.preview.jpg'), 'thumb_w' => 90, 'thumb_h' => 90, 'mime_type' => 'magic/magic', 'caption' => 'test', 'file_name' => 'magic.magic', 'size' => filesize(__DIR__.'/60'), 'attributes' => [['_' => 'documentAttributeFilename', 'file_name' => 'fairy']]]]];
 
     // Video, secret chat
-    $secret_media['video'] = ['peer' => $secret_chat_id, 'file' => __DIR__.'/swing.mp4', 'message' => ['_' => 'decryptedMessage', 'ttl' => 0, 'message' => '', 'media' => ['_' => 'decryptedMessageMediaDocument', 'thumb' => file_get_contents(__DIR__.'/swing.preview.jpg'), 'thumb_w' => 90, 'thumb_h' => 90, 'mime_type' => mime_content_type(__DIR__.'/swing.mp4'), 'caption' => 'test', 'file_name' => 'swing.mp4', 'size' => filesize(__DIR__.'/swing.mp4'), 'attributes' => [['_' => 'documentAttributeVideo']]]]];
+    $secret_media['video'] = ['peer' => $secret_chat_id, 'file' => new LocalFile(__DIR__.'/swing.mp4'), 'message' => ['_' => 'decryptedMessage', 'ttl' => 0, 'message' => '', 'media' => ['_' => 'decryptedMessageMediaDocument', 'thumb' => file_get_contents(__DIR__.'/swing.preview.jpg'), 'thumb_w' => 90, 'thumb_h' => 90, 'mime_type' => mime_content_type(__DIR__.'/swing.mp4'), 'caption' => 'test', 'file_name' => 'swing.mp4', 'size' => filesize(__DIR__.'/swing.mp4'), 'attributes' => [['_' => 'documentAttributeVideo']]]]];
 
     // audio, secret chat
-    $secret_media['audio'] = ['peer' => $secret_chat_id, 'file' => __DIR__.'/mosconi.mp3', 'message' => ['_' => 'decryptedMessage', 'ttl' => 0, 'message' => '', 'media' => ['_' => 'decryptedMessageMediaDocument', 'thumb' => file_get_contents(__DIR__.'/faust.preview.jpg'), 'thumb_w' => 90, 'thumb_h' => 90, 'mime_type' => mime_content_type(__DIR__.'/mosconi.mp3'), 'caption' => 'test', 'file_name' => 'mosconi.mp3', 'size' => filesize(__DIR__.'/mosconi.mp3'), 'attributes' => [['_' => 'documentAttributeAudio', 'voice' => false, 'title' => 'AH NON LO SO IO', 'performer' => 'IL DIO GERMANO MOSCONI']]]]];
-    $secret_media['voice'] = ['peer' => $secret_chat_id, 'file' => __DIR__.'/mosconi.mp3', 'message' => ['_' => 'decryptedMessage', 'ttl' => 0, 'message' => '', 'media' => ['_' => 'decryptedMessageMediaDocument', 'thumb' => file_get_contents(__DIR__.'/faust.preview.jpg'), 'thumb_w' => 90, 'thumb_h' => 90, 'mime_type' => mime_content_type(__DIR__.'/mosconi.mp3'), 'caption' => 'test', 'file_name' => 'mosconi.mp3', 'size' => filesize(__DIR__.'/mosconi.mp3'), 'attributes' => [['_' => 'documentAttributeAudio', 'voice' => true, 'title' => 'AH NON LO SO IO', 'performer' => 'IL DIO GERMANO MOSCONI']]]]];
+    $secret_media['audio'] = ['peer' => $secret_chat_id, 'file' => new LocalFile(__DIR__.'/mosconi.mp3'), 'message' => ['_' => 'decryptedMessage', 'ttl' => 0, 'message' => '', 'media' => ['_' => 'decryptedMessageMediaDocument', 'thumb' => file_get_contents(__DIR__.'/faust.preview.jpg'), 'thumb_w' => 90, 'thumb_h' => 90, 'mime_type' => mime_content_type(__DIR__.'/mosconi.mp3'), 'caption' => 'test', 'file_name' => 'mosconi.mp3', 'size' => filesize(__DIR__.'/mosconi.mp3'), 'attributes' => [['_' => 'documentAttributeAudio', 'voice' => false, 'title' => 'AH NON LO SO IO', 'performer' => 'IL DIO GERMANO MOSCONI']]]]];
+    $secret_media['voice'] = ['peer' => $secret_chat_id, 'file' => new LocalFile(__DIR__.'/mosconi.mp3'), 'message' => ['_' => 'decryptedMessage', 'ttl' => 0, 'message' => '', 'media' => ['_' => 'decryptedMessageMediaDocument', 'thumb' => file_get_contents(__DIR__.'/faust.preview.jpg'), 'thumb_w' => 90, 'thumb_h' => 90, 'mime_type' => mime_content_type(__DIR__.'/mosconi.mp3'), 'caption' => 'test', 'file_name' => 'mosconi.mp3', 'size' => filesize(__DIR__.'/mosconi.mp3'), 'attributes' => [['_' => 'documentAttributeAudio', 'voice' => true, 'title' => 'AH NON LO SO IO', 'performer' => 'IL DIO GERMANO MOSCONI']]]]];
 
     foreach ($secret_media as $type => $smessage) {
         $MadelineProto->logger("Encrypting and uploading $type...");
@@ -249,25 +250,25 @@ $mention = $mention['user_id']; // Selects only the numeric user id
 $media = [];
 
 // Image
-$media['photo'] = ['_' => 'inputMediaUploadedPhoto', 'file' => __DIR__.'/faust.jpg'];
+$media['photo'] = ['_' => 'inputMediaUploadedPhoto', 'file' => new LocalFile(__DIR__.'/faust.jpg')];
 
 // Image by URL
 $media['photo_url'] = ['_' => 'inputMediaPhotoExternal', 'url' => 'https://github.com/danog/MadelineProto/raw/v8/tests/faust.jpg'];
 
 // Sticker
-$media['sticker'] = ['_' => 'inputMediaUploadedDocument', 'file' => __DIR__.'/lel.webp', 'attributes' => [['_' => 'documentAttributeSticker', 'alt' => 'LEL']]];
+$media['sticker'] = ['_' => 'inputMediaUploadedDocument', 'file' => new LocalFile(__DIR__.'/lel.webp'), 'attributes' => [['_' => 'documentAttributeSticker', 'alt' => 'LEL']]];
 
 // Video
-$media['video'] = ['_' => 'inputMediaUploadedDocument', 'file' => __DIR__.'/swing.mp4', 'attributes' => [['_' => 'documentAttributeVideo']]];
+$media['video'] = ['_' => 'inputMediaUploadedDocument', 'file' => new LocalFile(__DIR__.'/swing.mp4'), 'attributes' => [['_' => 'documentAttributeVideo']]];
 
 // audio
-$media['audio'] = ['_' => 'inputMediaUploadedDocument', 'file' => __DIR__.'/mosconi.mp3', 'attributes' => [['_' => 'documentAttributeAudio', 'voice' => false, 'title' => 'AH NON LO SO IO', 'performer' => 'IL DIO GERMANO MOSCONI']]];
+$media['audio'] = ['_' => 'inputMediaUploadedDocument', 'file' => new LocalFile(__DIR__.'/mosconi.mp3'), 'attributes' => [['_' => 'documentAttributeAudio', 'voice' => false, 'title' => 'AH NON LO SO IO', 'performer' => 'IL DIO GERMANO MOSCONI']]];
 
 // voice
-$media['voice'] = ['_' => 'inputMediaUploadedDocument', 'file' => __DIR__.'/mosconi.mp3', 'attributes' => [['_' => 'documentAttributeAudio', 'voice' => true, 'title' => 'AH NON LO SO IO', 'performer' => 'IL DIO GERMANO MOSCONI']]];
+$media['voice'] = ['_' => 'inputMediaUploadedDocument', 'file' => new LocalFile(__DIR__.'/mosconi.mp3'), 'attributes' => [['_' => 'documentAttributeAudio', 'voice' => true, 'title' => 'AH NON LO SO IO', 'performer' => 'IL DIO GERMANO MOSCONI']]];
 
 // Document
-$media['document'] = ['_' => 'inputMediaUploadedDocument', 'file' => __DIR__.'/60', 'mime_type' => 'magic/magic', 'attributes' => [['_' => 'documentAttributeFilename', 'file_name' => 'magic.magic']]];
+$media['document'] = ['_' => 'inputMediaUploadedDocument', 'file' => new LocalFile(__DIR__.'/60'), 'mime_type' => 'magic/magic', 'attributes' => [['_' => 'documentAttributeFilename', 'file_name' => 'magic.magic']]];
 
 // Document by URL
 $media['document_url'] = ['_' => 'inputMediaDocumentExternal', 'url' => 'https://github.com/danog/MadelineProto/raw/v8/tests/60'];
@@ -284,7 +285,7 @@ if (!$peers) {
 foreach ($media as &$inputMedia) {
     // The files sent by URL are the ones in this directory: compare with those instead of downloading them on every
     // run (a slow response from GitHub failed the CI).
-    $inputMedia['content'] = read($inputMedia['file'] ?? __DIR__.'/'.basename($inputMedia['url']));
+    $inputMedia['content'] = read(isset($inputMedia['file']) ? $inputMedia['file']->file : __DIR__.'/'.basename($inputMedia['url']));
 }
 // Otherwise, iterating on $media again with $inputMedia writes every media into the last one.
 unset($inputMedia);
@@ -301,12 +302,12 @@ function sendMedia(API $MadelineProto, array $media, string $message, int $menti
     $medias = [
         'base' => $media,
     ];
-    if (isset($media['file']) && is_string($media['file'])) {
+    if (isset($media['file']) && $media['file'] instanceof LocalFile) {
         $MadelineProto->sendDocument(
             peer: $peer,
-            file: new ReadableBuffer(read($media['file'])),
+            file: new ReadableBuffer(read($media['file']->file)),
             callback: static fn ($v) => $MadelineProto->logger($v),
-            fileName: basename($media['file'])
+            fileName: basename($media['file']->file)
         );
         $medias['callback'] = array_merge(
             $media,
@@ -314,11 +315,11 @@ function sendMedia(API $MadelineProto, array $media, string $message, int $menti
         );
         $medias['stream'] = array_merge(
             $media,
-            ['file' => new ReadableBuffer(read($media['file']))]
+            ['file' => new ReadableBuffer(read($media['file']->file))]
         );
         $medias['callback stream'] = array_merge(
             $media,
-            ['file' => new FileCallback(new ReadableBuffer(read($media['file'])), static fn ($v) => $MadelineProto->logger(...))]
+            ['file' => new FileCallback(new ReadableBuffer(read($media['file']->file)), static fn ($v) => $MadelineProto->logger(...))]
         );
     } elseif (isset($media['url'])) {
         $medias['callback'] = array_merge(

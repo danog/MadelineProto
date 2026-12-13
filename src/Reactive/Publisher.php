@@ -20,8 +20,8 @@ namespace danog\MadelineProto\Reactive;
 
 use Amp\Cancellation;
 use Amp\DeferredFuture;
+use AssertionError;
 use WeakMap;
-use Webmozart\Assert\Assert;
 
 /**
  * @internal
@@ -101,18 +101,18 @@ final class Publisher
     /** @param BaseSubscriber<T> $subscriber */
     public function subscribe(BaseSubscriber $subscriber): void
     {
+        if (isset($this->subscribers[$subscriber])) {
+            return;
+        }
         if ($subscriber instanceof SimpleSubscriber) {
-            $subscriberK = $subscriber;
-            $subscriber = new SimpleSubscriberAdaptor($subscriber);
+            $actor = new Actor(new SimpleSubscriberAdaptor($subscriber));
+        } elseif ($subscriber instanceof Subscriber) {
+            $actor = new Actor($subscriber);
         } else {
-            Assert::isInstanceOf($subscriber, Subscriber::class);
-            $subscriberK = $subscriber;
+            throw new AssertionError('Unknown subscriber type: '.$subscriber::class);
         }
-        if (!isset($this->subscribers[$subscriberK])) {
-            $subscriber = new Actor($subscriber);
-            $this->subscribers[$subscriberK] = $subscriber;
-            $subscriber->onAttach($this->state);
-        }
+        $this->subscribers[$subscriber] = $actor;
+        $actor->onAttach($this->state);
     }
 
     /** @param BaseSubscriber<T> $subscriber */

@@ -70,7 +70,7 @@ final class PasswordCalculator
     /**
      * Popupate 2FA configuration.
      *
-     * @param array $object 2FA configuration object obtained using account.getPassword
+     * @param array{_: string, has_password: bool, new_algo: array{_: string, ...}, current_algo?: array{_: string, ...}, ...} $object 2FA configuration object obtained using account.getPassword
      */
     public function __construct(array $object)
     {
@@ -78,6 +78,9 @@ final class PasswordCalculator
             throw new Exception('Wrong constructor');
         }
         if ($object['has_password']) {
+            if (!isset($object['current_algo'])) {
+                throw new Exception('The password has no current KDF algo');
+            }
             switch ($object['current_algo']['_']) {
                 case 'passwordKdfAlgoUnknown':
                     throw new Exception('Update your client to continue');

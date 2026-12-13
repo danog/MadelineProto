@@ -18,6 +18,7 @@ namespace danog\MadelineProto\Tgcalls;
 
 use danog\MadelineProto\Logger;
 use Psr\Log\AbstractLogger;
+use Psr\Log\InvalidArgumentException;
 
 /**
  * Forwards php-rtc's PSR debug output (DTLS, SRTP, SCTP and RTP routing diagnostics) into a call's
@@ -33,10 +34,15 @@ final class RtcDebugLogger extends AbstractLogger
 
     /**
      * @param string|\Stringable $message
+     *
+     * @throws InvalidArgumentException If the level is not a string (PSR-3 levels are LogLevel constants)
      */
     #[\Override]
     public function log($level, $message, array $context = []): void
     {
+        if (!\is_string($level)) {
+            throw new InvalidArgumentException('The log level must be a string, got '.get_debug_type($level));
+        }
         $this->call->log("[rtc $level] $message", Logger::VERBOSE);
     }
 }

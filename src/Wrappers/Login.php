@@ -114,7 +114,7 @@ trait Login
                 if ($authorization['_'] === 'auth.loginToken') {
                     return $this->loginQrCode = new LoginQrCode(
                         $this,
-                        "tg://login?token=".Tools::base64urlEncode((string) $authorization['token']),
+                        "tg://login?token=".Tools::base64urlEncode($authorization['token']),
                         $authorization['expires']
                     );
                 }

@@ -17,6 +17,7 @@
 namespace danog\MadelineProto\MTProtoTools;
 
 use Amp\Cancellation;
+use AssertionError;
 use danog\MadelineProto\DataCenter;
 use danog\MadelineProto\Logger;
 use phpseclib4\Math\BigInteger;
@@ -30,17 +31,22 @@ trait AuthKeyHandler
 {
     /**
      * Get diffie-hellman configuration.
+     *
+     * @return array{p: BigInteger, g: BigInteger, version: int, ...}
      */
     public function getDhConfig(?Cancellation $cancellation = null): array
     {
         $dh_config = $this->methodCallAsyncRead('messages.getDhConfig', ['version' => $this->dh_config['version'], 'random_length' => 0, 'cancellation' => $cancellation]);
         if ($dh_config['_'] === 'messages.dhConfigNotModified') {
             $this->logger->logger('DH configuration not modified', Logger::VERBOSE);
+            if (!isset($this->dh_config['p'], $this->dh_config['g'])) {
+                throw new AssertionError('The DH configuration is not modified, but we never got it!');
+            }
             return $this->dh_config;
         }
-        $dh_config['p'] = new BigInteger((string) $dh_config['p'], 256);
-        $dh_config['g'] = new BigInteger($dh_config['g']);
-        Crypt::checkPG($dh_config['p'], $dh_config['g']);
-        return $this->dh_config = $dh_config;
+        $p = new BigInteger($dh_config['p'], 256);
+        $g = new BigInteger($dh_config['g']);
+        Crypt::checkPG($p, $g);
+        return $this->dh_config = ['p' => $p, 'g' => $g, 'version' => $dh_config['version']] + $dh_config;
     }
 }

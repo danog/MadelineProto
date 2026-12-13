@@ -37,6 +37,8 @@ final class Snitch
 
     /**
      * Whether madeline.phar was downloaded from scratch.
+     *
+     * @var list<bool>
      */
     private array $hadInstalled = [];
 
@@ -55,7 +57,7 @@ final class Snitch
     public function __wakeup(): void
     {
         if (\defined('HAD_MADELINE_PHAR')) {
-            $this->hadInstalled []= HAD_MADELINE_PHAR;
+            $this->hadInstalled []= (bool) HAD_MADELINE_PHAR;
             if (\count($this->hadInstalled) > self::MAX_NO_PHAR_STARTS) {
                 array_shift($this->hadInstalled);
                 if (!array_sum($this->hadInstalled)) { // For three times, MadelineProto was started with no phar file

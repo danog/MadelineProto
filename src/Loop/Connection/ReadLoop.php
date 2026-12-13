@@ -166,6 +166,7 @@ final class ReadLoop extends Loop
             $code = Tools::unpackSignedInt($buffer->bufferRead(4));
             if ($code === -1 && $payload_length >= 8) {
                 $ack = unpack('V', $buffer->bufferRead(4))[1];
+                \assert(\is_int($ack));
                 $this->API->logger("Received quick ACK $ack (padded) from DC ".$this->datacenter, Logger::ULTRA_VERBOSE);
                 if ($payload_length > 8) {
                     $buffer->bufferRead($payload_length-8);

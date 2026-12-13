@@ -63,13 +63,15 @@ final class MTProtoIncomingMessage extends MTProtoMessage
     public readonly int $received;
     /**
      * Deserialized response content.
+     *
+     * @var array{_: string, ...}
      */
     private array $content;
 
     /**
      * Constructor.
      *
-     * @param array                         $content              Content
+     * @param array{_: string, ...}         $content              Content
      * @param boolean                       $fromContainer        Whether this message was in a container
      * @param ?\Throwable                   $deserializationError Deserialization error when an rpc_result failed to deserialize
      * @param ?list<MTProtoIncomingMessage> $containerChildren    Partially deserialized children when a msg_container failed to deserialize as a whole

@@ -175,6 +175,7 @@ abstract class Tools extends AsyncTools
      * @param array<string|int> $longs IDs
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function genVectorHash(array $longs): string
     {
@@ -231,6 +232,7 @@ abstract class Tools extends AsyncTools
      * @param string $value base256 int
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function unpackSignedInt(string $value): int
     {
@@ -245,6 +247,7 @@ abstract class Tools extends AsyncTools
      * @param string $value base256 long
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function unpackSignedLong(string $value): int
     {
@@ -259,6 +262,7 @@ abstract class Tools extends AsyncTools
      * @param string|int|array $value base256 long
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function unpackSignedLongString(string|int|array $value): string
     {
@@ -279,6 +283,7 @@ abstract class Tools extends AsyncTools
      * @param integer $value Value to convert
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function packSignedInt(int $value): string
     {
@@ -297,6 +302,7 @@ abstract class Tools extends AsyncTools
      * @param int $value Value to convert
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function packSignedLong(int $value): string
     {
@@ -308,6 +314,7 @@ abstract class Tools extends AsyncTools
      * @param int $value Value
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function packUnsignedInt(int $value): string
     {
@@ -325,6 +332,7 @@ abstract class Tools extends AsyncTools
      * @param float $value Value to convert
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function packDouble(float $value): string
     {
@@ -340,6 +348,7 @@ abstract class Tools extends AsyncTools
      * @param string $value Value to unpack
      *
      * @psalm-external-mutation-free
+     * @psalm-taint-specialize
      */
     public static function unpackDouble(string $value): float
     {

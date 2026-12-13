@@ -106,7 +106,8 @@ final class Conversion
         }
         $settingsFull->getConnection()->setTestMode((bool) $session['test_mode']);
 
-        return self::importAuthorization([$session['dc_id'] => $session['auth_key']], $session['dc_id'], $new_session, $settings);
+        $dcId = (int) $session['dc_id'];
+        return self::importAuthorization([$dcId => (string) $session['auth_key']], $dcId, $new_session, $settings);
     }
 
     public static function zerobias(#[\SensitiveParameter] string|array $session, string $new_session, ?SettingsAbstract $settings = null): API
@@ -116,9 +117,8 @@ final class Conversion
             $session = json_decode($session, true);
         }
         $dc = $session['dc'];
-        $key = hex2bin($session["dc$dc".'_auth_key']);
-
         Assert::integer($dc);
+        $key = hex2bin($session["dc$dc".'_auth_key']);
         Assert::string($key);
         return self::importAuthorization([$dc => $key], $dc, $new_session, $settings);
     }
@@ -349,7 +349,7 @@ final class Conversion
             $versionBytes = substr($contents, 4, 4);
             Logger::log('TDesktop version: '.unpack('V', $versionBytes)[1]);
             $data = substr($contents, 8, -16);
-            if (Crypt::md5($data.pack('V', \strlen($data)).$versionBytes.'TDF$') !== substr($contents, -16)) {
+            if (!hash_equals(substr($contents, -16), Crypt::md5($data.pack('V', \strlen($data)).$versionBytes.'TDF$'))) {
                 Logger::log("Wrong MD5 in $file", Logger::ERROR);
                 continue;
             }
@@ -399,7 +399,7 @@ final class Conversion
         $message_key = substr($encrypted, 0, 16);
         [$aes_key, $aes_iv] = Crypt::oldKdf($message_key, $key, false);
         $decrypted = Crypt::igeDecrypt(substr($encrypted, 16), $aes_key, $aes_iv);
-        if ($message_key !== substr(Crypt::sha1($decrypted), 0, 16)) {
+        if (!hash_equals(substr(Crypt::sha1($decrypted), 0, 16), $message_key)) {
             throw new SecurityException('msg_key mismatch: wrong passcode?');
         }
         $length = unpack('V', $decrypted)[1];

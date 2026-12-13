@@ -94,7 +94,7 @@ trait AuthKeyHandler
             $this->logger->logger('Generating a...', Logger::VERBOSE);
             $a = BigInteger::randomRange(Magic::$two, $dh_config['p']->subtract(Magic::$two));
             $this->logger->logger('Generating g_a...', Logger::VERBOSE);
-            $g_a = $dh_config['g']->powMod($a, $dh_config['p']);
+            $g_a = Crypt::dhPublicValue($dh_config['g'], $a, $dh_config['p']);
             Crypt::checkG($g_a, $dh_config['p']);
             $res = $this->methodCallAsyncRead('phone.requestCall', [
                 'video' => $video,
@@ -102,9 +102,8 @@ trait AuthKeyHandler
                 'g_a_hash' => Crypt::sha256($g_a->toBytes()),
                 'protocol' => PrivateCallController::CALL_PROTOCOL,
             ])['phone_call'];
-            $res['a'] = $a;
             $res['g_a'] = str_pad($g_a->toBytes(), 256, \chr(0), STR_PAD_LEFT);
-            $deferred->complete($this->trackRequestedCall($res)->public);
+            $deferred->complete($this->trackRequestedCall($res, $a)->public);
         } catch (Throwable $e) {
             $deferred->error($e);
         } finally {
@@ -119,9 +118,9 @@ trait AuthKeyHandler
      *
      * @internal
      */
-    public function trackRequestedCall(array $call): PrivateCallController
+    public function trackRequestedCall(array $call, #[\SensitiveParameter] BigInteger $a): PrivateCallController
     {
-        $this->calls[$call['id']] = $controller = new PrivateCallController($this, $call);
+        $this->calls[$call['id']] = $controller = new PrivateCallController($this, $call, $a);
         $this->callsByPeer[$controller->public->otherID] = $controller;
         if (isset($this->postponedCallUpdates[$call['id']])) {
             EventLoop::queue($this->replayPostponedCallUpdates(...), $call['id']);
@@ -165,11 +164,13 @@ trait AuthKeyHandler
      */
     public function postponeCallUpdate(array $update): bool
     {
-        $id = $update['phone_call']['id'];
+        /** @var array{_: string, id: int, ...} $phoneCall updatePhoneCall.phone_call:PhoneCall, deserialized according to the schema */
+        $phoneCall = $update['phone_call'];
+        $id = $phoneCall['id'];
         if (isset($this->postponedCallUpdates[$id])
-            || ($this->pendingCalls && !isset($this->calls[$id]) && $update['phone_call']['_'] !== 'phoneCallRequested')
+            || ($this->pendingCalls && !isset($this->calls[$id]) && $phoneCall['_'] !== 'phoneCallRequested')
         ) {
-            $this->logger->logger("Postponing {$update['phone_call']['_']} of untracked call $id until phone.requestCall returns", Logger::VERBOSE);
+            $this->logger->logger("Postponing {$phoneCall['_']} of untracked call $id until phone.requestCall returns", Logger::VERBOSE);
             $this->postponedCallUpdates[$id][] = $update;
             return true;
         }

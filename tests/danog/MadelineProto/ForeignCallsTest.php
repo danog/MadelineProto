@@ -29,6 +29,7 @@ use danog\MadelineProto\SessionPaths;
 use danog\MadelineProto\Settings\Logger as LoggerSettings;
 use danog\MadelineProto\Tgcalls\PrivateCallController;
 use danog\MadelineProto\VoIP\CallState;
+use phpseclib4\Math\BigInteger;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionProperty;
@@ -224,9 +225,7 @@ final class ForeignCallsTest extends TestCase
         // Restarted after our phone.acceptCall, before the phoneCall that completes the call.
         $accepted = new PrivateCallController($API, self::incomingCall(1, time() - 86400));
         self::set($accepted, 'callState', CallState::ACCEPTED);
-        $inputCall = self::get($accepted, 'call');
-        $inputCall['b'] = 2;
-        self::set($accepted, 'call', $inputCall);
+        self::set($accepted, 'dhSecret', new BigInteger(2));
         $accepted = self::restore($accepted);
         self::set($API, 'calls', [1 => $accepted]);
 
@@ -284,7 +283,7 @@ final class ForeignCallsTest extends TestCase
         $this->assertSame([], $API->getAllCalls());
 
         // What requestCall() does with the result.
-        $call = $API->trackRequestedCall(self::outgoingCall('phoneCallWaiting', 1));
+        $call = $API->trackRequestedCall(self::outgoingCall('phoneCallWaiting', 1), new BigInteger(2));
         self::set($API, 'pendingCalls', []);
         $API->dropPostponedCallUpdates();
         $this->assertSame([1], array_keys(self::get($API, 'postponedCallUpdates')));
@@ -303,7 +302,7 @@ final class ForeignCallsTest extends TestCase
         $API = self::client();
         self::set($API, 'pendingCalls', [self::OTHER => (new DeferredFuture)->getFuture()]);
         $API->saveUpdate(['_' => 'updatePhoneCall', 'phone_call' => self::outgoingCall('phoneCallWaiting', 1)]);
-        $call = $API->trackRequestedCall(self::outgoingCall('phoneCallWaiting', 1));
+        $call = $API->trackRequestedCall(self::outgoingCall('phoneCallWaiting', 1), new BigInteger(2));
         self::set($API, 'pendingCalls', []);
         $API->dropPostponedCallUpdates();
 

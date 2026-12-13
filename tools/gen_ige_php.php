@@ -165,6 +165,7 @@ $file = <<<PHP
             \$this->iv_part_2 = substr(\$iv, 16);
         }
 
+        /** @psalm-taint-escape secret_key */
         #[\Override]
         public function encrypt(string \$plaintext): string
         {
@@ -182,6 +183,7 @@ $file = <<<PHP
             return \$ciphertext;
         }
 
+        /** @psalm-taint-escape secret_key */
         #[\Override]
         public function decrypt(string \$ciphertext): string
         {

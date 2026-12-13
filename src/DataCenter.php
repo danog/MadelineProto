@@ -360,11 +360,14 @@ final class DataCenter
                     if (!isset($dcInfo['ip_address'])) {
                         continue;
                     }
+                    // A dcOption, or one of the defaults of MTProto::$dcList.
                     $address = $dcInfo['ip_address'];
+                    \assert(\is_string($address));
                     if ($ipv6 === 'ipv6') {
                         $address = "[$address]";
                     }
                     $port = $dcInfo['port'];
+                    \assert(\is_int($port));
                     foreach (array_unique([$port, 443, 80, 88, 5222]) as $port) {
                         $stream = end($combo)[0];
                         if ($stream === HttpsStream::class) {
@@ -480,8 +483,10 @@ final class DataCenter
         if (isset($options[$dc])) {
             return $options[$dc];
         }
-        if ($dc < 0 && isset($options[-$dc]) && !($options[-$dc]['cdn'] ?? false)) {
-            return $options[-$dc];
+        // A media DC (negative ID) without media options of its own uses those of the main DC, unless they're of a CDN.
+        $main = -$dc;
+        if ($dc < 0 && isset($options[$main]) && \is_array($options[$main]) && !($options[$main]['cdn'] ?? false)) {
+            return $options[$main];
         }
         return null;
     }

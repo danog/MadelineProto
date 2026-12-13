@@ -130,20 +130,24 @@ trait AuthKeyHandler
                     $p = 0;
                     $q = 0;
                     try {
-                        $p = $method === 'madeline_crypto' ? Crypto::factorize($pq) : PrimeModule::$method($pq);
+                        // A factor, or false if the method couldn't find one.
+                        $factor = $method === 'madeline_crypto' ? Crypto::factorize($pq) : PrimeModule::$method($pq);
                     } catch (Throwable $e) {
                         $this->API->logger("While factorizing with $method: $e");
+                        continue;
+                    }
+                    if (!\is_int($factor) || $factor === 0) {
+                        continue;
                     }
 
-                    if ($p) {
-                        $q = $pq / $p;
-                        if ($p > $q) {
-                            [$p, $q] = [$q, $p];
-                        }
-                        if ($pq === $p*$q) {
-                            $ok = true;
-                            break;
-                        }
+                    $p = $factor;
+                    $q = intdiv($pq, $p);
+                    if ($p > $q) {
+                        [$p, $q] = [$q, $p];
+                    }
+                    if ($pq === $p*$q) {
+                        $ok = true;
+                        break;
                     }
                 }
                 if (!$ok) {
@@ -227,7 +231,7 @@ trait AuthKeyHandler
                  * Check valid new nonce hash if return from server
                  * new nonce hash return in server_DH_params_fail
                  */
-                if (isset($server_dh_params['new_nonce_hash']) && substr(bin2hex(Crypt::sha1($new_nonce)), -32) != $server_dh_params['new_nonce_hash']) {
+                if (isset($server_dh_params['new_nonce_hash']) && !hash_equals(substr(bin2hex(Crypt::sha1($new_nonce)), -32), $server_dh_params['new_nonce_hash'])) {
                     throw new SecurityException('wrong new nonce hash.');
                 }
                 /*
@@ -263,7 +267,7 @@ trait AuthKeyHandler
                  * Do some checks
                  */
                 $server_DH_inner_data_length = $this->API->getTL()->getLength($answer);
-                if (Crypt::sha1(substr($answer, 0, $server_DH_inner_data_length)) != $answer_hash) {
+                if (!hash_equals(Crypt::sha1(substr($answer, 0, $server_DH_inner_data_length)), $answer_hash)) {
                     throw new SecurityException('answer_hash mismatch.');
                 }
                 if ($nonce != $server_DH_inner_data['nonce']) {
@@ -374,7 +378,7 @@ trait AuthKeyHandler
                      */
                     switch ($Set_client_DH_params_answer['_']) {
                         case 'dh_gen_ok':
-                            if ($Set_client_DH_params_answer['new_nonce_hash1'] != $new_nonce_hash1) {
+                            if (!hash_equals($new_nonce_hash1, $Set_client_DH_params_answer['new_nonce_hash1'])) {
                                 throw new SecurityException('wrong new_nonce_hash1');
                             }
                             $this->API->logger('Diffie Hellman key exchange processed successfully!', Logger::VERBOSE);
@@ -389,14 +393,14 @@ trait AuthKeyHandler
                             $this->API->logger('Auth key generated', Logger::NOTICE);
                             return;
                         case 'dh_gen_retry':
-                            if ($Set_client_DH_params_answer['new_nonce_hash2'] != $new_nonce_hash2) {
+                            if (!hash_equals($new_nonce_hash2, $Set_client_DH_params_answer['new_nonce_hash2'])) {
                                 throw new SecurityException('wrong new_nonce_hash_2');
                             }
                             //repeat foreach
                             $this->API->logger('Retrying Auth', Logger::VERBOSE);
                             break;
                         case 'dh_gen_fail':
-                            if ($Set_client_DH_params_answer['new_nonce_hash3'] != $new_nonce_hash3) {
+                            if (!hash_equals($new_nonce_hash3, $Set_client_DH_params_answer['new_nonce_hash3'])) {
                                 throw new SecurityException('wrong new_nonce_hash_3');
                             }
                             $this->API->logger('Auth Failed', Logger::WARNING);

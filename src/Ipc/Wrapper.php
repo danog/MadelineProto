@@ -100,8 +100,11 @@ final class Wrapper extends ClientAbstract
         $instance->server = connect($session->getIpcCallbackPath());
         $logger->logger('Connected to callback IPC server!');
 
-        $instance->remoteId = $instance->server->receive();
-        $logger->logger("Got ID {$instance->remoteId} from callback IPC server!");
+        // The ID ServerCallback::clientLoop() assigned to this connection.
+        $remoteId = $instance->server->receive();
+        \assert(\is_int($remoteId));
+        $instance->remoteId = $remoteId;
+        $logger->logger("Got ID $remoteId from callback IPC server!");
 
         EventLoop::queue($instance->receiverLoop(...));
         return $instance;
@@ -200,8 +203,8 @@ final class Wrapper extends ClientAbstract
     /**
      * Handle client request.
      *
-     * @param integer $id      Request ID
-     * @param array   $payload Payload
+     * @param integer                     $id      Request ID
+     * @param array{0: int, 1: list<mixed>} $payload Payload: the ID of the callback and its arguments, see unwrap()
      */
     private function clientRequest(int $id, array $payload): void
     {

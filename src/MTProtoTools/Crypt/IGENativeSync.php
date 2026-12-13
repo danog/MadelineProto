@@ -40,6 +40,7 @@ final class IGENativeSync extends IGE
         $this->iv_part_2 = substr($iv, 16);
     }
 
+    /** @psalm-taint-escape secret_key */
     #[\Override]
     public function encrypt(string $plaintext): string
     {
@@ -51,6 +52,7 @@ final class IGENativeSync extends IGE
         return $ciphertext;
     }
 
+    /** @psalm-taint-escape secret_key */
     #[\Override]
     public function decrypt(string $ciphertext): string
     {

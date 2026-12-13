@@ -177,7 +177,10 @@ final class MinDatabase implements TLCallback
     public function addPeer(array|int $location): bool
     {
         $peers = [];
-        switch ($location['_']) {
+        // A TL after-deserialization callback: $location is a deserialized constructor
+        $type = $location['_'];
+        \assert(\is_string($type));
+        switch ($type) {
             case 'messageFwdHeader':
                 if (isset($location['from_id'])) {
                     $peers[$location['from_id']] = true;
@@ -201,7 +204,7 @@ final class MinDatabase implements TLCallback
             default:
                 $peers[$this->API->getIdInternal($location)] = true;
         }
-        $this->API->logger("Caching peer location info from location from {$location['_']}", Logger::ULTRA_VERBOSE);
+        $this->API->logger("Caching peer location info from location from $type", Logger::ULTRA_VERBOSE);
         $key = \count($this->cache) - 1;
         foreach ($peers as $id => $true) {
             $this->cache[$key][$id] = $id;
@@ -218,19 +221,22 @@ final class MinDatabase implements TLCallback
     }
     public function addOrigin(array $data = []): void
     {
+        // A TL after-deserialization callback: $data is a deserialized constructor
+        $type = $data['_'];
+        \assert(\is_string($type));
         $cache = array_pop($this->cache);
         if ($cache === null) {
             throw new Exception('Trying to add origin with no origin context set');
         }
         $origin = [];
-        switch ($data['_']) {
+        switch ($type) {
             case 'message':
             case 'messageService':
                 $origin['peer'] = $this->API->getIdInternal($data);
                 $origin['msg_id'] = $data['id'];
                 break;
             default:
-                throw new Exception("Unknown origin type provided: {$data['_']}");
+                throw new Exception("Unknown origin type provided: $type");
         }
         foreach ($cache as $id) {
             if ($origin['peer'] === $id) {
@@ -239,7 +245,7 @@ final class MinDatabase implements TLCallback
             $this->pendingDb[$id] = $origin;
             EventLoop::queue($this->flush(...), $id);
         }
-        $this->API->logger("Added origin ({$data['_']}) to ".\count($cache).' peer locations', Logger::ULTRA_VERBOSE);
+        $this->API->logger("Added origin ($type) to ".\count($cache).' peer locations', Logger::ULTRA_VERBOSE);
     }
     private function flush(int $id): void
     {

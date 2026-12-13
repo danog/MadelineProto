@@ -72,6 +72,24 @@ final class ResponseInfoTest extends TestCase
         $this->assertStringStartsWith('inline; filename="x_y.html"', $headers['Content-Disposition']);
     }
 
+    public function testAFileOfUnknownSizeIsServedWhole(): void
+    {
+        $media = ['mime' => 'image/jpeg', 'name' => 'photo', 'ext' => '.jpg'];
+        $result = ResponseInfo::parseHeaders('GET', [], $media);
+        $this->assertSame(200, $result->getCode());
+        $this->assertSame([0, -1], $result->getServeRange());
+        $this->assertArrayNotHasKey('Content-Length', $result->getHeaders());
+        $this->assertArrayNotHasKey('Accept-Ranges', $result->getHeaders());
+
+        $result = ResponseInfo::parseHeaders('GET', ['range' => 'bytes=0-'], $media);
+        $this->assertSame(200, $result->getCode());
+        $this->assertSame([0, -1], $result->getServeRange());
+
+        $headers = ResponseInfo::parseHeaders('GET', [], $media + ['size' => 10])->getHeaders();
+        $this->assertSame('10', $headers['Content-Length']);
+        $this->assertSame('bytes', $headers['Accept-Ranges']);
+    }
+
     public function testTheNameCantBreakOutOfTheHeader(): void
     {
         $disposition = self::headers('image/jpeg', 'x"; filename="evil.html', '.jpg')['Content-Disposition'];

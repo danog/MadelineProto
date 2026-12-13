@@ -49,6 +49,7 @@ use danog\MadelineProto\VoIP\DiscardReason;
 use danog\MadelineProto\VoIP\MediaState;
 use danog\MadelineProto\VoIP\SignalingProtocolVersion;
 use phpseclib4\Math\BigInteger;
+use ReflectionProperty;
 use Revolt\EventLoop;
 use Throwable;
 use Webmozart\Assert\Assert;
@@ -79,6 +80,8 @@ final class PrivateCallController implements CallControllerInterface
     private CallState $callState;
 
     private array $call;
+    /** Our secret exponent of the key exchange: a for outgoing calls, b for incoming ones, once accepted. */
+    private ?BigInteger $dhSecret = null;
     private ?Controller $tgcallsController = null;
     private ?LegacyController $legacyController = null;
 
@@ -109,6 +112,9 @@ final class PrivateCallController implements CallControllerInterface
 
     private bool $muted = false;
 
+    /** Whether the constructor is yet to finish: a reference to the call escapes to its subsystems before then. */
+    private bool $constructing = true;
+
     /**
      * Constructor.
      *
@@ -116,12 +122,15 @@ final class PrivateCallController implements CallControllerInterface
      */
     public function __construct(
         public readonly MTProto $API,
-        array $call
+        array $call,
+        #[\SensitiveParameter]
+        ?BigInteger $dhSecret = null,
     ) {
         $this->public = new PrivateCall($API, $call);
         $call['_'] = 'inputPhoneCall';
         $this->diskJockey = new DjLoop($this);
         $this->call = $call;
+        $this->dhSecret = $dhSecret;
         if ($this->public->outgoing) {
             $this->callState = CallState::REQUESTED;
             Assert::true($this->diskJockey->start());
@@ -131,6 +140,7 @@ final class PrivateCallController implements CallControllerInterface
             $this->callState = CallState::INCOMING;
         }
         $this->authMutex = new LocalMutex;
+        $this->constructing = false;
     }
 
     /** Whether the call was restored from a session, and is yet to be resumed by {@see self::resumeAfterRestart()}. */
@@ -144,14 +154,14 @@ final class PrivateCallController implements CallControllerInterface
         // A call that never finished constructing (e.g. the process was killed mid-setup) must not be
         // resurrected: persist only an "ended" marker so its half-built subsystems (disk jockey, WebRTC
         // engine, recorders) are dropped from the graph and cannot start crashing loops on resume.
-        if (!isset($this->public, $this->callState, $this->call)) {
+        if ($this->constructing) {
             return ['callState' => CallState::ENDED];
         }
         $result = get_object_vars($this);
         // The engines (WebRTC and libtgvoip alike) now serialize themselves and resume their
         // connections on wakeup, so they are kept. Only the mutex, which wraps a live suspension
         // queue, is dropped and recreated.
-        unset($result['authMutex'], $result['resumePending']);
+        unset($result['authMutex'], $result['resumePending'], $result['constructing']);
 
         return $result;
     }
@@ -192,11 +202,25 @@ final class PrivateCallController implements CallControllerInterface
     {
         $this->authMutex = new LocalMutex;
         $this->restoreDeclaredProperties($data);
+        $this->constructing = false;
+        // Older versions kept the secret exponent in the call.
+        foreach (['a', 'b'] as $key) {
+            if (isset($this->call[$key])) {
+                if ($this->call[$key] instanceof BigInteger) {
+                    $this->dhSecret = $this->call[$key];
+                }
+                unset($this->call[$key]);
+            }
+        }
         // Defensively drop a call that came back without its full essential state (a half-constructed
         // call that slipped into the session): force it ENDED and start nothing. Because no subsystem
         // starts async work during deserialization any more (that is all deferred to resumeAfterRestart()),
         // this is the single point that decides whether a restored call comes back to life at all.
-        if (!isset($this->callState) || !isset($this->public) || !isset($this->call)
+        $complete = true;
+        foreach (['callState', 'public', 'call'] as $property) {
+            $complete = $complete && (new ReflectionProperty(self::class, $property))->isInitialized($this);
+        }
+        if (!$complete
             || $this->callState === CallState::ENDED
             // A running call always has an engine (it is created in the same synchronous step that
             // starts the call). One without comes from the releases that ran libtgvoip inside this
@@ -207,9 +231,7 @@ final class PrivateCallController implements CallControllerInterface
             $this->callState = CallState::ENDED;
             return;
         }
-        if (!isset($this->API->logger)) {
-            $this->API->setupLogger();
-        }
+        $this->API->setupLoggerIfMissing();
         $this->diskJockey ??= new DjLoop($this);
         if ($this->callState !== CallState::INCOMING) {
             Assert::true($this->diskJockey->start());
@@ -235,12 +257,12 @@ final class PrivateCallController implements CallControllerInterface
             $dh_config = $this->API->getDhConfig();
             $params['g_b'] = new BigInteger((string) $params['g_b'], 256);
             Crypt::checkG($params['g_b'], $dh_config['p']);
-            $key = str_pad($params['g_b']->powMod($this->call['a'], $dh_config['p'])->toBytes(), 256, \chr(0), STR_PAD_LEFT);
+            $key = str_pad($params['g_b']->powMod($this->dhSecret ?? throw new AssertionError('No secret exponent!'), $dh_config['p'])->toBytes(), 256, \chr(0), STR_PAD_LEFT);
             try {
                 $res = ($this->API->methodCallAsyncRead('phone.confirmCall', [
-                    'key_fingerprint' => substr(Crypt::sha1($key), -8),
-                    'peer' => ['id' => $params['id'], 'access_hash' => $params['access_hash'], '_' => 'inputPhoneCall'],
-                    'g_a' => $this->call['g_a'],
+                    'key_fingerprint' => Tools::unpackSignedLong(Crypt::keyFingerprint($key)),
+                    'peer' => ['id' => (int) $params['id'], 'access_hash' => (int) $params['access_hash'], '_' => 'inputPhoneCall'],
+                    'g_a' => (string) $this->call['g_a'],
                     'protocol' => self::CALL_PROTOCOL,
                 ]))['phone_call'];
             } catch (CallAlreadyAcceptedError) {
@@ -283,13 +305,13 @@ final class PrivateCallController implements CallControllerInterface
             }
             $this->log('Generating b...', Logger::VERBOSE);
             $b = BigInteger::randomRange(Magic::$two, $dh_config['p']->subtract(Magic::$two));
-            $g_b = $dh_config['g']->powMod($b, $dh_config['p']);
+            $g_b = Crypt::dhPublicValue($dh_config['g'], $b, $dh_config['p']);
             Crypt::checkG($g_b, $dh_config['p']);
 
             $this->callState = CallState::ACCEPTED;
             // Persisted along with the state: if the process restarts while phone.acceptCall is in flight,
             // the server may still accept the call, and the phoneCall that follows completes it with b.
-            $this->call['b'] = $b;
+            $this->dhSecret = $b;
             $this->diskJockey->start();
             try {
                 $this->API->methodCallAsyncRead('phone.acceptCall', [
@@ -329,19 +351,19 @@ final class PrivateCallController implements CallControllerInterface
     {
         $lock = $this->authMutex->acquire();
         try {
-            if ($this->callState !== CallState::ACCEPTED || !isset($this->call['b'])) {
+            if ($this->callState !== CallState::ACCEPTED || $this->dhSecret === null) {
                 return false;
             }
 
             $this->log(\sprintf(Lang::$current_lang['call_completing'], $this->public->otherID), Logger::VERBOSE);
             $dh_config = $this->API->getDhConfig();
-            if (Crypt::sha256((string) $params['g_a_or_b']) !== (string) $this->call['g_a_hash']) {
+            if (!hash_equals((string) $this->call['g_a_hash'], Crypt::sha256((string) $params['g_a_or_b']))) {
                 throw new SecurityException('Invalid g_a!');
             }
             $params['g_a_or_b'] = new BigInteger((string) $params['g_a_or_b'], 256);
             Crypt::checkG($params['g_a_or_b'], $dh_config['p']);
-            $key = str_pad($params['g_a_or_b']->powMod($this->call['b'], $dh_config['p'])->toBytes(), 256, \chr(0), STR_PAD_LEFT);
-            if (substr(Crypt::sha1($key), -8) != $params['key_fingerprint']) {
+            $key = str_pad($params['g_a_or_b']->powMod($this->dhSecret, $dh_config['p'])->toBytes(), 256, \chr(0), STR_PAD_LEFT);
+            if (!hash_equals(Crypt::keyFingerprint($key), (string) $params['key_fingerprint'])) {
                 throw new SecurityException(Lang::$current_lang['fingerprint_invalid']);
             }
             $this->visualization = self::computeVisualization(
@@ -365,10 +387,10 @@ final class PrivateCallController implements CallControllerInterface
     private static function computeVisualization(#[\SensitiveParameter] string $key, string $g_a): array
     {
         $visualization = [];
-        $length = new BigInteger(\count(Magic::$emojis));
         foreach (str_split(Crypt::sha256($key.$g_a), 8) as $number) {
+            // A big-endian 63-bit number: without its top bit, it is never negative.
             $number[0] = \chr(\ord($number[0]) & 0x7f);
-            $visualization[] = Magic::$emojis[(int) (new BigInteger($number, 256))->divide($length)[1]->toString()];
+            $visualization[] = Magic::$emojis[Tools::unpackSignedLong(strrev($number)) % \count(Magic::$emojis)];
         }
         /** @var list{string, string, string, string} */
         return $visualization;
@@ -532,10 +554,16 @@ final class PrivateCallController implements CallControllerInterface
         try {
             $this->API->methodCallAsyncRead('phone.discardCall', [
                 'video' => $this->public->video,
-                'peer' => $this->call,
+                'peer' => [
+                    'id' => (int) $this->call['id'],
+                    'access_hash' => (int) $this->call['access_hash'],
+                    '_' => 'inputPhoneCall',
+                ],
                 'duration' => time() - $this->public->date,
                 'connection_id' => 0,
-                'reason' => ['_' => $reason->value] + ($conferenceSlug !== null ? ['slug' => $conferenceSlug] : []),
+                'reason' => $reason === DiscardReason::MIGRATE_CONFERENCE_CALL
+                    ? ['_' => 'phoneCallDiscardReasonMigrateConferenceCall', 'slug' => $conferenceSlug]
+                    : ['_' => $reason->value],
             ]);
         } catch (CallAlreadyAcceptedError|CallAlreadyDeclinedError) {
         }
@@ -594,7 +622,7 @@ final class PrivateCallController implements CallControllerInterface
     {
         return $this->callState === CallState::INCOMING
             // Left behind by a failed phone.acceptCall of older versions (accept() now sets b first).
-            || ($this->callState === CallState::ACCEPTED && !isset($this->call['b']));
+            || ($this->callState === CallState::ACCEPTED && $this->dhSecret === null);
     }
 
     /**

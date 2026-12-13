@@ -407,7 +407,7 @@ trait Handler
     {
         $result = $this->methodCallAsyncRead('phone.getGroupCall', ['call' => $inputCall, 'limit' => 1]);
         $call = $result['call'];
-        if ($call['_'] === 'groupCallDiscarded' || !($call['conference'] ?? false)) {
+        if ($call['_'] === 'groupCallDiscarded' || !$call['conference']) {
             return null;
         }
         if (isset($this->conferenceCalls[$call['id']])) {
@@ -1683,6 +1683,7 @@ trait Handler
             case 'updateGroupCall':
                 $call = $update['call'];
                 $id = $call['id'];
+                \assert(\is_int($id));
                 if (isset($this->conferenceCalls[$id])) {
                     EventLoop::queue($this->conferenceCalls[$id]->onGroupCallUpdate(...), $call);
                     return;
@@ -1701,7 +1702,7 @@ trait Handler
                         unset($this->seenGroupCalls[$id]);
                     } else {
                         if (!isset($this->seenGroupCalls[$id])) {
-                            $title = isset($call['title']) ? " \"{$call['title']}\"" : '';
+                            $title = isset($call['title']) && \is_string($call['title']) ? " \"{$call['title']}\"" : '';
                             $this->logger->logger("Group call $id$title of chat ".($peerId ?? 'unknown').' is running, we are not in it', Logger::VERBOSE);
                         }
                         $this->rememberGroupCall(
@@ -1720,6 +1721,7 @@ trait Handler
                 break;
             case 'updateGroupCallParticipants':
                 $id = $update['call']['id'];
+                \assert(\is_int($id));
                 if (isset($this->conferenceCalls[$id])) {
                     EventLoop::queue(
                         $this->conferenceCalls[$id]->onParticipantsUpdate(...),

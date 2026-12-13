@@ -68,6 +68,8 @@ final class Crypt
      * SHA-1, raw (SHA-NI with the extension; PHP's sha1() has no hardware path).
      *
      * Mandated by the Telegram MTProto wire protocol (auth key ID, RSA fingerprint, MTProto 1.0/secret chat msg_key).
+     *
+     * @psalm-taint-specialize
      */
     public static function sha1(string $data): string
     {
@@ -77,6 +79,8 @@ final class Crypt
 
     /**
      * SHA-512, raw.
+     *
+     * @psalm-taint-specialize
      */
     public static function sha512(string $data): string
     {
@@ -87,6 +91,8 @@ final class Crypt
      * MD5, raw.
      *
      * Mandated by the Telegram MTProto wire protocol (inputFile.md5_checksum).
+     *
+     * @psalm-taint-specialize
      */
     public static function md5(string $data): string
     {
@@ -96,6 +102,8 @@ final class Crypt
 
     /**
      * HMAC, raw (md5, sha1, sha256, sha384 or sha512).
+     *
+     * @psalm-taint-specialize
      */
     public static function hmac(string $algo, string $data, #[\SensitiveParameter] string $key): string
     {
@@ -104,6 +112,9 @@ final class Crypt
 
     /**
      * AES-CBC without padding (the data length is a multiple of 16).
+     *
+     * @psalm-taint-specialize
+     * @psalm-taint-escape secret_key
      */
     public static function cbcEncrypt(string $data, #[\SensitiveParameter] string $key, string $iv): string
     {
@@ -117,6 +128,9 @@ final class Crypt
 
     /**
      * AES-CBC without padding (the data length is a multiple of 16).
+     *
+     * @psalm-taint-specialize
+     * @psalm-taint-escape secret_key
      */
     public static function cbcDecrypt(string $data, #[\SensitiveParameter] string $key, string $iv): string
     {
@@ -130,6 +144,8 @@ final class Crypt
 
     /**
      * SHA-256, raw, with the extension, or the faster of PHP's hash extension and OpenSSL for the input's size.
+     *
+     * @psalm-taint-specialize
      */
     public static function sha256(string $data): string
     {
@@ -148,6 +164,8 @@ final class Crypt
 
     /**
      * HMAC-SHA256, raw, with the faster SHA-256 backend for the input's size (RFC 2104).
+     *
+     * @psalm-taint-specialize
      */
     public static function hmacSha256(string $data, #[\SensitiveParameter] string $key): string
     {
@@ -211,6 +229,7 @@ final class Crypt
      * @param boolean $to_server To server/from server direction
      *
      * @internal
+     * @psalm-taint-specialize
      */
     public static function kdf(string $msg_key, #[\SensitiveParameter] string $auth_key, bool $to_server = true): array
     {
@@ -234,6 +253,7 @@ final class Crypt
      * AES KDF function for MTProto v2, VoIP.
      *
      * @internal
+     * @psalm-taint-specialize
      */
     public static function voipKdf(string $msg_key, #[\SensitiveParameter] string $auth_key, int $x): array
     {
@@ -251,6 +271,7 @@ final class Crypt
      * @param boolean $to_server To server/from server direction
      *
      * @internal
+     * @psalm-taint-specialize
      */
     public static function oldKdf(string $msg_key, #[\SensitiveParameter] string $auth_key, bool $to_server = true): array
     {
@@ -270,6 +291,8 @@ final class Crypt
      * @param string $key     Key
      * @param string $iv      IV
      * @internal
+     * @psalm-taint-specialize
+     * @psalm-taint-escape secret_key
      */
     public static function ctrEncrypt(string $message, #[\SensitiveParameter] string $key, string $iv): string
     {
@@ -293,6 +316,8 @@ final class Crypt
      * @param string $key       Key
      * @param string $iv        IV
      * @internal
+     * @psalm-taint-specialize
+     * @psalm-taint-escape secret_key
      */
     public static function igeEncrypt(string $plaintext, #[\SensitiveParameter] string $key, string $iv): string
     {
@@ -308,6 +333,8 @@ final class Crypt
      * @param string $key        Key
      * @param string $iv         IV
      * @internal
+     * @psalm-taint-specialize
+     * @psalm-taint-escape secret_key
      */
     public static function igeDecrypt(string $ciphertext, #[\SensitiveParameter] string $key, string $iv): string
     {
@@ -316,6 +343,54 @@ final class Crypt
         }
         return IGE::getInstance($key, $iv)->decrypt($ciphertext);
     }
+    /**
+     * The fingerprint of an auth key, sent in clear to identify it: the last 64 bits of its SHA-1.
+     *
+     * @psalm-taint-escape secret_key
+     * @internal
+     */
+    public static function keyFingerprint(#[\SensitiveParameter] string $authKey): string
+    {
+        return substr(self::sha1($authKey), -8);
+    }
+
+    /**
+     * The message key of MTProto 2.0, of secret chats and of calls: the middle 128 bits of the SHA-256 of a part of the
+     * auth key and of the plaintext. It is sent in clear with the ciphertext, which it authenticates.
+     *
+     * @psalm-taint-escape secret_key
+     * @internal
+     */
+    public static function msgKey(#[\SensitiveParameter] string $authKeyPart, string $plaintext): string
+    {
+        return substr(self::sha256($authKeyPart.$plaintext), 8, 16);
+    }
+
+    /**
+     * The ID of a libtgvoip call, sent in clear in its packets: the last 128 bits of the SHA-256 of its auth key.
+     *
+     * @psalm-taint-escape secret_key
+     * @internal
+     */
+    public static function voipCallId(#[\SensitiveParameter] string $authKey): string
+    {
+        return substr(self::sha256($authKey), -16);
+    }
+
+    /**
+     * Compute g^secret mod p, the public value of a Diffie-Hellman exchange, sent to the other party.
+     *
+     * Recovering the secret exponent from it is the discrete logarithm problem.
+     *
+     * @psalm-taint-escape secret_key
+     * @internal
+     * @psalm-taint-specialize
+     */
+    public static function dhPublicValue(BigInteger $g, #[\SensitiveParameter] BigInteger $secret, BigInteger $p): BigInteger
+    {
+        return $g->powMod($secret, $p);
+    }
+
     /**
      * Check validity of g_a parameters.
      *

@@ -317,7 +317,7 @@ final class V2Sdp
         $parts = explode('/', $codec);
         return [
             'id' => (int) $id,
-            'name' => $parts[0] ?? '',
+            'name' => $parts[0],
             'clockrate' => (int) ($parts[1] ?? 0),
             'channels' => (int) ($parts[2] ?? 0),
             'feedbackTypes' => [],

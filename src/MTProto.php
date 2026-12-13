@@ -270,6 +270,7 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
      * Diffie-hellman config.
      *
      */
+    /** @var array{version: int, p?: \phpseclib4\Math\BigInteger, g?: \phpseclib4\Math\BigInteger, ...} */
     private array $dh_config = ['version' => 0];
     /**
      * Cached parameters for fetching channel participants.
@@ -1706,6 +1707,17 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
         );
     }
     /**
+     * Set up the logger, if this instance doesn't have one yet: it may still be being unserialized.
+     *
+     * @internal
+     */
+    public function setupLoggerIfMissing(): void
+    {
+        if (!isset($this->logger)) {
+            $this->setupLogger();
+        }
+    }
+    /**
      * Reset all MTProto sessions.
      *
      * @param boolean $de       Whether to reset the session ID
@@ -1953,11 +1965,11 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
         if (($state === API::WAITING_CODE || $state === API::WAITING_SIGNUP) && \is_string($this->authorization['phone_number'] ?? null)) {
             $info['phoneNumber'] = $this->authorization['phone_number'];
         }
-        if ($state === API::WAITING_CODE && \is_string($this->authorization['type']['_'] ?? null)) {
+        if ($state === API::WAITING_CODE && isset($this->authorization['type']['_'])) {
             $info['sentCode'] = [
-                'type' => $this->authorization['type']['_'],
+                'type' => (string) $this->authorization['type']['_'],
                 'length' => isset($this->authorization['type']['length']) ? (int) $this->authorization['type']['length'] : null,
-                'nextType' => $this->authorization['next_type']['_'] ?? null,
+                'nextType' => isset($this->authorization['next_type']['_']) ? (string) $this->authorization['next_type']['_'] : null,
                 'timeout' => isset($this->authorization['timeout']) ? (int) $this->authorization['timeout'] : null,
             ];
         }
@@ -2526,7 +2538,11 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
     {
         return ['_' => 'inputDialogPeer', 'peer' => $this->getInputPeer($id)];
     }
-    /** @internal */
+    /**
+     * @internal
+     *
+     * @return array{_: string, has_password: bool, new_algo: array{_: string, ...}, current_algo?: array{_: string, ...}, ...}
+     */
     public function getPassword(): array
     {
         return $this->methodCallAsyncRead('account.getPassword', ['specialMethodType' => SpecialMethodType::USER_RELATED]);

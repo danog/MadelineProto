@@ -301,6 +301,8 @@ final class Connection
                         $this->API->logger("$e while connecting to DC {$this->datacenterId} via $ctx, trying next...", Logger::ERROR);
                         continue;
                     }
+                    // The last stream of every combination is an MTProto transport, see DataCenter::generateContexts().
+                    \assert($stream instanceof MTProtoBufferInterface && $stream instanceof BufferedStreamInterface);
                     if ($this->closed) {
                         // Closed for good while connecting: nothing would ever stop the loops of this connection.
                         try {

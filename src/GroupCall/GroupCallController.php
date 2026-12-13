@@ -186,9 +186,7 @@ final class GroupCallController implements CallControllerInterface, GroupConnect
         $this->rtmpPublisher = null;
         // The stream receiver is kept, with its recording, see StreamReceiver::__serialize().
         $this->restoreDeclaredProperties($data);
-        if (!isset($this->API->logger)) {
-            $this->API->setupLogger();
-        }
+        $this->API->setupLoggerIfMissing();
         $this->diskJockey ??= new DjLoop($this);
         // Resumed by MTProto::wakeup() once the MTProto session is reset and connected, see resumeAfterRestart().
         $this->resumePending = true;

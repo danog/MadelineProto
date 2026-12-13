@@ -248,13 +248,13 @@ final class CallRecorder
         if ($this->writer !== null && !$this->writer->resume()) {
             if (!$this->series) {
                 // The file was deleted while we were away: a fixed recording cannot continue.
-                Logger::log('The recording '.($this->file?->file ?? 'stream').' no longer exists, finishing it', Logger::WARNING);
+                Logger::log('The recording '.($this->file->file ?? 'stream').' no longer exists, finishing it', Logger::WARNING);
                 $this->end();
                 return;
             }
             // The open segment was deleted while we were away: drop it and let the next frames open a
             // fresh segment with whatever streams are flowing.
-            Logger::log('The recording segment of '.($this->file?->file ?? 'stream').' no longer exists, starting a new one', Logger::WARNING);
+            Logger::log('The recording segment of '.($this->file->file ?? 'stream').' no longer exists, starting a new one', Logger::WARNING);
             $this->writer = null;
             $this->currentOut = null;
             $this->started = false;
@@ -371,7 +371,7 @@ final class CallRecorder
                         $this->rollPending = true;
                     } else {
                         // The file is finished here.
-                        Logger::log('The '.CallStream::NAMES[$slot].' stream of the recording '.($this->file?->file ?? 'stream')." changed codec from {$declared['codecId']} to $codecId: finishing the file", Logger::NOTICE);
+                        Logger::log('The '.CallStream::NAMES[$slot].' stream of the recording '.($this->file->file ?? 'stream')." changed codec from {$declared['codecId']} to $codecId: finishing the file", Logger::NOTICE);
                         $this->end();
                         return;
                     }
@@ -423,7 +423,7 @@ final class CallRecorder
     {
         if (!isset($this->seenSlots[$slot])) {
             $this->seenSlots[$slot] = true;
-            Logger::log('First '.CallStream::NAMES[$slot].' frame of the recording '.($this->file?->file ?? 'stream')." at {$ms}ms; expected streams ".json_encode($this->expected), Logger::VERBOSE);
+            Logger::log('First '.CallStream::NAMES[$slot].' frame of the recording '.($this->file->file ?? 'stream')." at {$ms}ms; expected streams ".json_encode($this->expected), Logger::VERBOSE);
         }
         if ($this->expected[$slot] === false) {
             // Signaling says this stream is off: a straggler, or a stream that came back before
@@ -569,7 +569,7 @@ final class CallRecorder
             $slots = $this->chosenSlots();
             foreach (self::VIDEO_SLOTS as $slot) {
                 if ($this->wanted($slot) && !\in_array($slot, $slots, true)) {
-                    Logger::log('The '.CallStream::NAMES[$slot].' stream did not start in time: the recording '.($this->file?->file ?? 'stream').' is opened without it', Logger::WARNING);
+                    Logger::log('The '.CallStream::NAMES[$slot].' stream did not start in time: the recording '.($this->file->file ?? 'stream').' is opened without it', Logger::WARNING);
                 }
             }
         } else {

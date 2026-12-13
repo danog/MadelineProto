@@ -39,7 +39,6 @@ use Revolt\EventLoop;
 use const STREAM_CLIENT_ASYNC_CONNECT;
 
 use const STREAM_CLIENT_CONNECT;
-use function Amp\Socket\Internal\parseUri;
 
 /** @internal */
 final class DoHConnector implements SocketConnector
@@ -60,7 +59,7 @@ final class DoHConnector implements SocketConnector
         $token ??= new NullCancellation();
         $uris = [];
         $failures = [];
-        [$scheme, $host, $port] = parseUri($uri);
+        [$scheme, $host, $port] = self::parseUri((string) $uri);
         if ($host[0] === '[') {
             $host = substr($host, 1, -1);
         }
@@ -164,5 +163,29 @@ final class DoHConnector implements SocketConnector
             throw $e;
         }
         throw new AssertionError("Unreachable!");
+    }
+
+    /**
+     * Split a socket URI into its scheme, host and port, as amphp/socket does (tcp:// if it has no scheme).
+     *
+     * @return array{string, string, int}
+     *
+     * @psalm-pure
+     */
+    private static function parseUri(string $uri): array
+    {
+        if (stripos($uri, 'unix://') === 0) {
+            return ['unix', ltrim(substr($uri, 7), '/'), 0];
+        }
+        if (!str_contains($uri, '://')) {
+            $uri = 'tcp://'.$uri;
+        }
+        $parts = parse_url($uri) ?: [];
+        $scheme = strtolower($parts['scheme'] ?? '');
+        $host = $parts['host'] ?? '';
+        if (!\in_array($scheme, ['tcp', 'udp'], true) || $host === '') {
+            throw new AssertionError("Invalid URI: $uri");
+        }
+        return [$scheme, $host, $parts['port'] ?? 0];
     }
 }

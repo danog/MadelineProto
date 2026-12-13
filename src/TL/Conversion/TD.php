@@ -22,6 +22,7 @@ namespace danog\MadelineProto\TL\Conversion;
 
 use danog\DialogId\DialogId;
 use danog\MadelineProto\Lang;
+use InvalidArgumentException;
 
 /**
  * @internal
@@ -33,21 +34,31 @@ trait TD
      *
      * @param mixed $params Params
      * @param array $key    Key
+     *
+     * @return scalar|array|null
+     * @psalm-return ($params is array ? array : scalar|null)
      */
-    public function tdcliToTd(&$params, ?array $key = null): array
+    public function tdcliToTd(mixed &$params, ?array $key = null): int|float|string|bool|array|null
     {
         if (!\is_array($params)) {
+            if ($params !== null && !\is_scalar($params)) {
+                throw new InvalidArgumentException('Unexpected tdcli value of type '.get_debug_type($params));
+            }
             return $params;
         }
         if (!isset($params['ID'])) {
-            array_walk($params, [$this, 'tdcliToTd']);
+            foreach ($params as $k => $_) {
+                $this->tdcliToTd($params[$k]);
+            }
             return $params;
         }
-        foreach ($params as $key => $value) {
-            $value = $this->tdcliToTd($value);
-            if (preg_match('/_$/', $key)) {
-                $params[preg_replace('/_$/', '', $key)] = $value;
+        foreach ($params as $key => $_) {
+            $converted = $this->tdcliToTd($params[$key]);
+            if (\is_string($key) && str_ends_with($key, '_')) {
                 unset($params[$key]);
+                $params[substr($key, 0, -1)] = $converted;
+            } else {
+                $params[$key] = $converted;
             }
         }
         $params['_'] = lcfirst($params['ID']);
@@ -186,22 +197,25 @@ trait TD
      *
      * @param mixed $params Parameters
      *
+     * @return scalar|array|null
+     * @psalm-return ($params is array ? array : scalar|null)
+     *
      * @psalm-mutation-free
      */
-    public function tdToTdcli(mixed $params): array
+    public function tdToTdcli(mixed $params): int|float|string|bool|array|null
     {
         if (!\is_array($params)) {
+            if ($params !== null && !\is_scalar($params)) {
+                throw new InvalidArgumentException('Unexpected TD value of type '.get_debug_type($params));
+            }
             return $params;
         }
         $newparams = [];
-        foreach ($params as $key => $value) {
+        foreach ($params as $key => $_) {
             if ($key === '_') {
-                $newparams['ID'] = ucfirst($value);
+                $newparams['ID'] = ucfirst((string) $params['_']);
             } else {
-                if (!is_numeric($key) && !str_ends_with($key, '_')) {
-                    $key = $key.'_';
-                }
-                $newparams[$key] = $this->tdToTdcli($value);
+                $newparams[\is_int($key) || is_numeric($key) || str_ends_with($key, '_') ? $key : $key.'_'] = $this->tdToTdcli($params[$key]);
             }
         }
         return $newparams;

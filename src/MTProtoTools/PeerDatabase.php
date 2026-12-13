@@ -165,9 +165,12 @@ final class PeerDatabase implements TLCallback
         $this->fullDb->clear();
     }
 
+    /**
+     * @return array{id: int, ...}|null
+     */
     public function getFull(int $id): ?array
     {
-        $result = $this->fullDb[$id];
+        $result = $this->fullDb->get($id);
         if ($result !== null) {
             $result['id'] = $id;
         }
@@ -177,6 +180,9 @@ final class PeerDatabase implements TLCallback
     {
         unset($this->fullDb[$id]);
     }
+    /**
+     * @return array{id: int, ...}|null
+     */
     public function get(int $id): ?array
     {
         while (isset($this->pendingDb[$id])) {
@@ -186,7 +192,7 @@ final class PeerDatabase implements TLCallback
                 $this->processUser($id);
             }
         }
-        $result = $this->db[$id];
+        $result = $this->db->get($id);
         if ($result !== null) {
             $result['id'] = $id;
         }
@@ -428,7 +434,7 @@ final class PeerDatabase implements TLCallback
             $existingChat = $this->db[$user['id']];
             if (!isset($user['access_hash']) && !($user['min'] ?? false)) {
                 if (isset($existingChat['access_hash'])) {
-                    $this->API->logger("No access hash with user {$user['id']}, using backup");
+                    $this->API->logger("No access hash with user $id, using backup");
                     $user['access_hash'] = $existingChat['access_hash'];
                     $user['min'] = false;
                 } else {
@@ -441,7 +447,7 @@ final class PeerDatabase implements TLCallback
                         ]]]);
                         return;
                     } catch (RPCErrorException $e) {
-                        $this->API->logger("An error occurred while trying to fetch the missing access_hash for user {$user['id']}: {$e->getMessage()}", Logger::FATAL_ERROR);
+                        $this->API->logger("An error occurred while trying to fetch the missing access_hash for user $id: {$e->getMessage()}", Logger::FATAL_ERROR);
                     }
                     foreach (self::getUsernames($user) as $username) {
                         if ($this->resolveUsernameInternal($username, false) === $user['id']) {
@@ -455,9 +461,9 @@ final class PeerDatabase implements TLCallback
             $this->recacheChatUsername($user['id'], $existingChat, $user);
 
             if ($existingChat != $user) {
-                $this->API->logger("Updated user {$user['id']}", Logger::ULTRA_VERBOSE);
+                $this->API->logger("Updated user $id", Logger::ULTRA_VERBOSE);
                 if (($user['min'] ?? false) && !($existingChat['min'] ?? false)) {
-                    $this->API->logger("{$user['id']} is min, filling missing fields", Logger::ULTRA_VERBOSE);
+                    $this->API->logger("$id is min, filling missing fields", Logger::ULTRA_VERBOSE);
                     if (isset($existingChat['access_hash'])) {
                         $user['min'] = false;
                         $user['access_hash'] = $existingChat['access_hash'];
@@ -551,7 +557,7 @@ final class PeerDatabase implements TLCallback
     public function addUserBlocking(int $user): void
     {
         if (isset($this->pendingDb[$user])) {
-            $this->processChat($user);
+            $this->processUser($user);
         } else {
             $this->pendingDb[$user] = [
                 '_' => 'user',
@@ -592,7 +598,7 @@ final class PeerDatabase implements TLCallback
             ) {
                 $existingChat = $this->db[$chat['id']];
                 if (!$existingChat || $existingChat != $chat) {
-                    $this->API->logger("Updated chat {$chat['id']}", Logger::ULTRA_VERBOSE);
+                    $this->API->logger("Updated chat $id", Logger::ULTRA_VERBOSE);
                     if (!$this->API->settings->getDb()->getEnablePeerInfoDb()) {
                         $chat = [
                             '_' => $chat['_'],
@@ -615,7 +621,8 @@ final class PeerDatabase implements TLCallback
             ) {
                 throw new InvalidArgumentException('Invalid chat type '.$chat['_']);
             }
-            $bot_api_id = $chat['id'];
+            // The key of pendingDb, getIdInternal() of the channel: its id.
+            $bot_api_id = $id;
             $existingChat = $this->db[$bot_api_id];
             if (!isset($chat['access_hash']) && !($chat['min'] ?? false)) {
                 if (isset($existingChat['access_hash'])) {

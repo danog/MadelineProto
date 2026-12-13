@@ -85,7 +85,7 @@ trait FileServer
 
         $API->downloadToBrowser(
             messageMedia: $_GET['f'],
-            size: (int) $_GET['s'],
+            size: isset($_GET['s']) ? (int) $_GET['s'] : null,
             name: $_GET['n'],
             mime: $_GET['m']
         );
@@ -130,12 +130,12 @@ trait FileServer
             $mime = $media->mimeType;
             $size = $media->size;
         } else {
-            if (\is_string($media) && ($size === null || $mime === null || $name === null)) {
-                throw new Exception('downloadToBrowser only supports bot file IDs if the file size, file name and MIME type are also specified in the third, fourth and fifth parameters of the method.');
+            if (\is_string($media) && ($mime === null || $name === null)) {
+                throw new Exception('getDownloadLink only supports bot file IDs if the file name and MIME type are also specified in the fourth and fifth parameters of the method.');
             }
 
             $messageMedia = $this->getDownloadInfo($media);
-            $size ??= $messageMedia['size'];
+            $size ??= $messageMedia['size'] ?? null;
             $mime ??= $messageMedia['mime'];
             if (\is_string($media)) {
                 $f = $media;
@@ -154,6 +154,7 @@ trait FileServer
     }
 
     private ?LocalMutex $scriptMutex = null;
+    /** @var array<string, string> */
     private static array $checkedAutoload = [];
     private function getDefaultDownloadScript(): string
     {
@@ -163,9 +164,9 @@ trait FileServer
         }
         $s = $this->getSessionName();
         if (\defined('MADELINE_PHP')) {
-            $autoloadPath = \MADELINE_PHP;
+            $autoloadPath = (string) \MADELINE_PHP;
         } elseif (\defined('MADELINE_PHAR')) {
-            $autoloadPath = \MADELINE_PHAR;
+            $autoloadPath = (string) \MADELINE_PHAR;
         } else {
             $paths = [
                 \dirname(__DIR__, 4).'/autoload.php',

@@ -632,10 +632,9 @@ final class GroupConnection implements VideoCodecObserver, PeerConnectionTrackLi
             return;
         }
         $constraints = (array) ($message['videoConstraints'] ?? []);
-        $height = $constraints['idealHeight'] ?? null;
         // Any JSON number, as tgcalls reads it: 0.0 decodes to a float.
-        if (\is_int($height) || \is_float($height)) {
-            $this->onSenderVideoConstraint((int) $height);
+        if (isset($constraints['idealHeight']) && (\is_int($constraints['idealHeight']) || \is_float($constraints['idealHeight']))) {
+            $this->onSenderVideoConstraint((int) $constraints['idealHeight']);
         }
     }
 

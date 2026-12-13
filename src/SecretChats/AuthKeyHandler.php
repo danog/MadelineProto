@@ -104,7 +104,7 @@ trait AuthKeyHandler
             Crypt::checkG($params['g_a'], $dh_config['p']);
             $key = ['auth_key' => str_pad($params['g_a']->powMod($b, $dh_config['p'])->toBytes(), 256, \chr(0), STR_PAD_LEFT)];
             //$this->logger->logger($key);
-            $key['fingerprint'] = substr(Crypt::sha1($key['auth_key']), -8);
+            $key['fingerprint'] = Crypt::keyFingerprint($key['auth_key']);
             $key['visualization_orig'] = substr(Crypt::sha1($key['auth_key']), 16);
             $key['visualization_46'] = substr(Crypt::sha256($key['auth_key']), 20);
             $this->secretChats[$params['id']] = $chat = new SecretChatController(
@@ -143,9 +143,9 @@ trait AuthKeyHandler
             Crypt::checkG($params['g_a_or_b'], $dh_config['p']);
             $key = ['auth_key' => str_pad($params['g_a_or_b']->powMod($this->temp_requested_secret_chats[$params['id']], $dh_config['p'])->toBytes(), 256, \chr(0), STR_PAD_LEFT)];
             unset($this->temp_requested_secret_chats[$params['id']]);
-            $key['fingerprint'] = substr(Crypt::sha1($key['auth_key']), -8);
+            $key['fingerprint'] = Crypt::keyFingerprint($key['auth_key']);
             //$this->logger->logger($key);
-            if ($key['fingerprint'] !== $params['key_fingerprint']) {
+            if (!hash_equals($key['fingerprint'], (string) $params['key_fingerprint'])) {
                 $this->discardSecretChat($params['id']);
                 throw new SecurityException('Invalid key fingerprint!');
             }
@@ -200,7 +200,11 @@ trait AuthKeyHandler
     public function getSecretChatController(array|int $chat): SecretChatController
     {
         if (\is_array($chat)) {
-            switch ($chat['_']) {
+            $type = $chat['_'] ?? null;
+            if (!\is_string($type)) {
+                throw new AssertionError("The secret chat must be a secret chat ID or a constructor, got an array without a constructor name!");
+            }
+            switch ($type) {
                 case 'updateEncryption':
                     $chat = $chat['chat']['id'];
                     break;
@@ -215,7 +219,7 @@ trait AuthKeyHandler
                     $chat = $chat['chat_id'];
                     break;
                 default:
-                    throw new AssertionError("Unknown update type {$chat['_']} provided!");
+                    throw new AssertionError("Unknown update type $type provided!");
             }
         } elseif (DialogId::isSecretChat($chat)) {
             $chat = DialogId::toSecretChatId($chat);

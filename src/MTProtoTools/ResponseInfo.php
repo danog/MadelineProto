@@ -56,9 +56,9 @@ final class ResponseInfo
     /**
      * Parse headers.
      *
-     * @param string    $method       HTTP method
-     * @param array     $headers      HTTP headers
-     * @param array|int $messageMedia Media info
+     * @param string                                                                  $method       HTTP method
+     * @param array                                                                   $headers      HTTP headers
+     * @param array{mime: ?string, name?: string, ext?: string, size?: ?int, ...}|int $messageMedia Media info, or the HTTP code of an error
      *
      * @psalm-mutation-free
      */
@@ -145,7 +145,9 @@ final class ResponseInfo
         $this->headers['Content-Type'] = $mime;
         $this->headers['Cache-Control'] = 'max-age=31556926';
         $this->headers['Content-Transfer-Encoding'] = 'Binary';
-        $this->headers['Accept-Ranges'] = 'bytes';
+        if (isset($messageMedia['size'])) {
+            $this->headers['Accept-Ranges'] = 'bytes';
+        }
 
         if ($this->serve) {
             if ($seek_start === 0 && $seek_end === -1) {
@@ -199,10 +201,10 @@ final class ResponseInfo
     /**
      * Parse headers.
      *
-     * @param string $method       HTTP method
-     * @param array  $headers      HTTP headers
-     * @param array  $messageMedia Media info
-     * @param bool   $sandbox      Whether the file can't run as a page of the website serving it (see Settings\Files::setSandboxDownloads())
+     * @param string                                                              $method       HTTP method
+     * @param array                                                               $headers      HTTP headers
+     * @param array{mime: ?string, name?: string, ext?: string, size?: ?int, ...} $messageMedia Media info (a null or missing size: unknown, the whole file is served)
+     * @param bool                                                                $sandbox      Whether the file can't run as a page of the website serving it (see Settings\Files::setSandboxDownloads())
      *
      * @psalm-pure
      */

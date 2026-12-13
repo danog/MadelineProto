@@ -337,7 +337,7 @@ final class Controller implements VideoCodecObserver, SignalingServiceObserver, 
             $this->call->log("Could not decode a data channel message of {$this->call}: $e", Logger::WARNING);
             return;
         }
-        if (!\is_array($decoded) || !isset($decoded['@type'])) {
+        if (!\is_array($decoded) || !isset($decoded['@type']) || !\is_string($decoded['@type'])) {
             return;
         }
         EventLoop::queue($this->onSignalingMessage(...), $decoded);
@@ -1406,7 +1406,8 @@ final class Controller implements VideoCodecObserver, SignalingServiceObserver, 
                 // A peer answering our re-offer may leave out a channel it is not renegotiating
                 // (tweb, whose VP8 pick triggers our AV1-force re-offer, sometimes answers with
                 // video only); without it our audio m-line would go inactive and stop.
-                $this->call->log("The answer of {$this->call} omitted our {$offered['type']} channel $ssrc; keeping it as offered", Logger::VERBOSE);
+                $kind = ($offered['type'] ?? null) === 'video' ? 'video' : 'audio';
+                $this->call->log("The answer of {$this->call} omitted our $kind channel $ssrc; keeping it as offered", Logger::VERBOSE);
                 $bySsrc[$ssrc] = $offered;
             }
         }
@@ -1439,7 +1440,9 @@ final class Controller implements VideoCodecObserver, SignalingServiceObserver, 
                     static fn (array $payloadType): string => (string) ($payloadType['name'] ?? '?').'/'.(string) ($payloadType['id'] ?? '?'),
                     (array) ($content['payloadTypes'] ?? []),
                 ));
-                $this->call->log("The peer of {$this->call} accepted our {$content['type']} channel $ssrc ($codecs)", Logger::VERBOSE);
+                // The peer's JSON, read like everywhere else: anything but video is audio
+                $kind = ($content['type'] ?? null) === 'video' ? 'video' : 'audio';
+                $this->call->log("The peer of {$this->call} accepted our $kind channel $ssrc ($codecs)", Logger::VERBOSE);
             }
             $sdp = V2Sdp::buildRemoteDescription($offer, $this->peerInitialSetup, $this->answeredContents, $this->recvContentsByMid(), true);
             $this->peerConnection->setRemoteDescription(new RTCSessionDescription($sdp, 'answer'));
@@ -1538,8 +1541,8 @@ final class Controller implements VideoCodecObserver, SignalingServiceObserver, 
         $lines = [];
         foreach ($this->peerConnection->getTransceivers() as $transceiver) {
             $lines[] = ($transceiver->getMid() ?? '?').':'.$transceiver->getKind()->name
-                .' wanted '.($transceiver->getDirection()?->name ?? '?')
-                .' negotiated '.($transceiver->getCurrentDirection()?->name ?? '?');
+                .' wanted '.($transceiver->getDirection()->name ?? '?')
+                .' negotiated '.($transceiver->getCurrentDirection()->name ?? '?');
         }
         $this->call->log("Transceivers of {$this->call} $when: ".implode('; ', $lines), Logger::VERBOSE);
     }
@@ -1749,13 +1752,16 @@ final class Controller implements VideoCodecObserver, SignalingServiceObserver, 
                 $this->call->log("Could not decode a signaling message of {$this->call}: $e", Logger::WARNING);
                 return;
             }
-            if (!\is_array($decoded) || !isset($decoded['@type'])) {
+            if (!\is_array($decoded) || !isset($decoded['@type']) || !\is_string($decoded['@type'])) {
                 return;
             }
             EventLoop::queue($this->onSignalingMessage(...), $decoded);
         }
     }
 
+    /**
+     * @param array{'@type': string, ...} $message
+     */
     private function onSignalingMessage(array $message): void
     {
         $lock = $this->signalingMutex->acquire();
@@ -1766,13 +1772,16 @@ final class Controller implements VideoCodecObserver, SignalingServiceObserver, 
         }
     }
 
+    /**
+     * @param array{'@type': string, ...} $message
+     */
     private function handleSignalingMessage(array $message): void
     {
         try {
             switch ($message['@type']) {
                 case 'offer':
                 case 'answer':
-                    $this->onRemoteDescription((string) $message['@type'], (string) $message['sdp']);
+                    $this->onRemoteDescription($message['@type'], (string) $message['sdp']);
                     break;
                 case 'candidate':
                     $this->onRemoteCandidate($message);
