@@ -171,7 +171,8 @@
             "@composer bin all install --ansi"
         ],
         "post-update-cmd": [
-            "@composer bin all update --ansi"
+            "@composer bin check update --ansi",
+            "@composer bin psalm install --ansi"
         ]
     },
     "config": {

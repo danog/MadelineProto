@@ -25,6 +25,15 @@ updates:
       default-days: 7
     labels:
       - "release:internal"
+  # Psalm, from its main branch: pinned by the lockfile, as a new commit may report new issues. Required as 7.x-dev (the
+  # alias of dev-master), because Dependabot skips the packages required as dev-master. No cooldown: it only applies to
+  # versions, not to the commits of a branch.
+  - package-ecosystem: "composer"
+    directory: "/vendor-bin/psalm"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "release:internal"
   # The actions of the workflows, pinned by commit with their version in a comment, which Dependabot updates too.
   - package-ecosystem: "github-actions"
     directory: "/"

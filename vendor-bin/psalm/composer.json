@@ -1,5 +1,10 @@
 {
     "require": {
-        "vimeo/psalm": "dev-master"
+        "vimeo/psalm": "7.x-dev"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.27"
+        }
     }
 }
