@@ -1642,6 +1642,7 @@ trait FilesAbstraction
             }
             // Like TDLib, send the plain caption in the media and its entities in the message, with an empty
             // message text: receivers show message and caption joined, so neither may carry markup.
+            /** @var array{message: string, entities?: list<array>, ...<array-key, mixed>} */
             $parsed = self::parseMode(['message' => $caption, 'parse_mode' => $parseMode]);
             $caption = $parsed['message'];
             $message = [
