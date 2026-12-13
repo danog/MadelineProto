@@ -30,6 +30,9 @@ use Amp\Ipc\Sync\ChannelledSocket;
 use danog\BetterPrometheus\BetterGauge;
 use danog\Loop\Loop;
 use danog\MadelineProto\Exception;
+use danog\MadelineProto\Ipc\Remote\EncryptedChannel;
+use danog\MadelineProto\Ipc\Remote\Handshake;
+use danog\MadelineProto\Ipc\Remote\Listener;
 use danog\MadelineProto\Ipc\Runner\ProcessRunner;
 use danog\MadelineProto\Ipc\Runner\WebRunner;
 use danog\MadelineProto\Lang;
@@ -98,6 +101,14 @@ abstract class AbstractServer extends Loop
      */
     private ServerCallback $callback;
     /**
+     * Listener of remote IPC connections.
+     */
+    private ?Listener $listener = null;
+    /**
+     * Secret of the listener of remote IPC connections.
+     */
+    private ?string $listenerSecret = null;
+    /**
      * Set IPC path.
      *
      * @param SessionPaths $session Session
@@ -127,6 +138,71 @@ abstract class AbstractServer extends Loop
     public function start(): bool
     {
         return $this instanceof ServerCallback ? parent::start() : $this->callback->start() && parent::start();
+    }
+    /**
+     * Start, restart or stop accepting remote IPC connections, according to the settings.
+     *
+     * Not done by start(): the IPC server is started before the settings passed to the constructor are applied.
+     */
+    public function configureRemote(Ipc $settings): void
+    {
+        \assert(!$this instanceof ServerCallback);
+        $endpoints = $settings->getListen();
+        $secret = $settings->getSecret();
+        $old = $this->listener;
+        $oldSecret = $this->listenerSecret;
+        if (($old->endpoints ?? []) === $endpoints && $oldSecret === $secret) {
+            return;
+        }
+        if ($endpoints && $secret === null) {
+            throw new Exception('An IPC secret is required to accept remote IPC connections!');
+        }
+        $oldEndpoints = $old->endpoints ?? [];
+        // Before suspending (stopping an HTTP server does), so that concurrent calls don't close it again.
+        $this->listener = null;
+        $this->listenerSecret = null;
+        // Clients authenticated with a secret that was changed lose access.
+        $old?->close(disconnect: $oldSecret !== $secret);
+        if (!$endpoints) {
+            return;
+        }
+        try {
+            $this->listener = new Listener($secret, $endpoints, $this->acceptRemote(...), $this->API->getPsrLogger());
+            $this->listenerSecret = $secret;
+        } catch (Throwable $e) {
+            // Keep accepting connections where it worked, unless the secret was changed (maybe because it leaked).
+            if ($oldEndpoints && $oldSecret !== null && $oldSecret === $secret) {
+                try {
+                    $this->listener = new Listener($oldSecret, $oldEndpoints, $this->acceptRemote(...), $this->API->getPsrLogger());
+                    $this->listenerSecret = $oldSecret;
+                } catch (Throwable $e2) {
+                    Logger::log("Could not accept remote IPC connections on the previous endpoints, either: $e2", Logger::ERROR);
+                }
+            }
+            throw $e;
+        }
+    }
+    /**
+     * Get the endpoints and secret on which remote IPC connections are currently accepted.
+     *
+     * @return array{list<string>, ?string}
+     */
+    public function getRemoteConfiguration(): array
+    {
+        return [$this->listener->endpoints ?? [], $this->listenerSecret];
+    }
+    /**
+     * Handle an authenticated remote IPC connection.
+     *
+     * @param Handshake::TYPE_* $type
+     */
+    private function acceptRemote(EncryptedChannel $channel, int $type): void
+    {
+        if ($type === Handshake::TYPE_CALLBACK) {
+            $this->callback->clientLoop($channel);
+        } else {
+            $this->clientLoop($channel);
+        }
     }
     /**
      * Start IPC server in background.
@@ -244,6 +320,9 @@ abstract class AbstractServer extends Loop
     #[\Override]
     final public function stop(): bool
     {
+        $this->listener?->close();
+        $this->listener = null;
+        $this->listenerSecret = null;
         // Unset if setIpcPath() failed (the IPC server couldn't listen): stopping the instance must not hide that error
         if (isset($this->server)) {
             $this->server->close();
@@ -277,9 +356,9 @@ abstract class AbstractServer extends Loop
     /**
      * Client handler loop.
      *
-     * @param ChannelledSocket $socket Client
+     * @param ChannelledSocket|EncryptedChannel $socket Client
      */
-    protected function clientLoop(ChannelledSocket $socket): void
+    protected function clientLoop(ChannelledSocket|EncryptedChannel $socket): void
     {
         $this->API->waitForInit();
         $this->API->logger('Accepted IPC client connection!');
@@ -311,10 +390,10 @@ abstract class AbstractServer extends Loop
     /**
      * Handle client request.
      *
-     * @param ChannelledSocket                   $socket  Socket
+     * @param ChannelledSocket|EncryptedChannel  $socket  Socket
      * @param array{0: string, 1: array|Wrapper} $payload Payload
      */
-    private function clientRequest(ChannelledSocket $socket, int $id, array $payload): void
+    private function clientRequest(ChannelledSocket|EncryptedChannel $socket, int $id, array $payload): void
     {
         try {
             if ($payload[1] instanceof Wrapper) {

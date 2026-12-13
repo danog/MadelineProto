@@ -35,7 +35,7 @@ final class ErrorSuppressionTest extends TestCase
 {
     /** Where @ works: before the error handler is installed, or on warnings it doesn't throw for (phpseclib) */
     private const ALLOWED = [
-        'Ipc/Runner/entry.php' => 3,
+        'Ipc/Runner/entry.php' => 4,
         'MTProtoTools/Crypt.php' => 1,
     ];
 

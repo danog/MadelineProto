@@ -26,8 +26,8 @@ use Amp\DeferredFuture;
 use Amp\Future;
 use Amp\Ipc\Sync\ChannelException;
 use Amp\Ipc\Sync\ChannelledSocket;
+use danog\MadelineProto\Ipc\Remote\EncryptedChannel;
 use danog\MadelineProto\Logger;
-use danog\MadelineProto\Serialization;
 use Throwable;
 
 use const DEBUG_BACKTRACE_IGNORE_ARGS;
@@ -61,7 +61,7 @@ abstract class ClientAbstract
     /**
      * IPC server socket.
      */
-    protected ChannelledSocket $server;
+    protected ChannelledSocket|EncryptedChannel $server;
     protected ?Future $serverFuture = null;
 
     private int $id = 0;
@@ -173,7 +173,7 @@ abstract class ClientAbstract
                             }
                         }
                         if ($calls) {
-                            throw new ChannelException("The IPC server of {$this->session} dropped the connection ".self::MAX_SENDS." times in a row without answering ".implode(', ', array_unique($calls)).", giving up: please check the logs of the IPC server (or of the instance running the session)!");
+                            throw new ChannelException("The IPC server at {$this->connector} dropped the connection ".self::MAX_SENDS." times in a row without answering ".implode(', ', array_unique($calls)).", giving up: please check the logs of the IPC server (or of the instance running the session)!");
                         }
                         if ($failures > 1) {
                             $wait = min(self::RECONNECT_DELAY * 2 ** ($failures - 2), self::MAX_RECONNECT_DELAY);
@@ -181,12 +181,8 @@ abstract class ClientAbstract
                             delay($wait, true, $cancellation);
                         }
                         // Connects to the server of the session if there's one (or an instance loading it), only
-                        // starting one if there's none.
-                        [$server] = Serialization::reconnect($this->session, $cancellation);
-                        if (!$server instanceof ChannelledSocket) {
-                            throw $server instanceof Throwable ? $server : new ChannelException("Could not reconnect to the IPC server, please check the logs!");
-                        }
-                        $this->server = $server;
+                        // starting one if there's none and it's started automatically.
+                        $this->server = $this->connector->reconnect($cancellation);
                         $connectedAt = hrtime(true);
                         $this->logger('Reconnected to IPC server!');
                         $requests = $this->requests;

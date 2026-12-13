@@ -145,6 +145,14 @@ RUN php -r 'if ((new ReflectionClass(Revolt\EventLoop::class))->getExtensionName
 RUN php -v && php -r 'if (!extension_loaded("madeline_crypto") || version_compare(\danog\MadelineProto\Native\Crypto::version(), "0.6.0", "<") || version_compare(phpversion("madeline_crypto"), getenv("MADELINE_CRYPTO_VERSION"), "<")) { throw new RuntimeException("Native crypto extension unavailable"); }'
 
 
+# MadelineProto itself, built from the sources of the image: bots can require
+# /usr/local/lib/madelineproto/madeline.phar, and madeline-server runs a standalone IPC server.
+COPY . /usr/src/madelineproto
+RUN /usr/src/madelineproto/tests/dockerfiles/build_phar.sh /usr/src/madelineproto && rm -rf /usr/src/madelineproto
+
+# The default session folder of madeline-server: volumes mounted here are writable by the user, too.
+RUN mkdir -p /data && chown madeline:madeline /data
+
 USER madeline:madeline
 
 STOPSIGNAL SIGTERM
