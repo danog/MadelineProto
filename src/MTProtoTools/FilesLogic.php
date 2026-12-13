@@ -96,8 +96,8 @@ trait FilesLogic
             $cb = $messageMedia;
             $messageMedia = $messageMedia->getFile();
         }
-        if (\is_string($messageMedia) && ($size === null || $mime === null || $name === null)) {
-            throw new Exception('downloadToBrowser only supports bot file IDs if the file size, file name and MIME type are also specified in the third, fourth and fifth parameters of the method.');
+        if (\is_string($messageMedia) && ($mime === null || $name === null)) {
+            throw new Exception('downloadToBrowser only supports bot file IDs if the file name and MIME type are also specified in the fourth and fifth parameters of the method.');
         }
 
         $headers = [];
@@ -107,7 +107,11 @@ trait FilesLogic
 
         try {
             $messageMedia = $this->getDownloadInfo($messageMedia);
-            $messageMedia['size'] = $size ?? $messageMedia['size'] ?? throw new Exception('The size of the file is unknown: pass it in the third parameter.');
+            // Without a size (e.g. a profile photo), the whole file is served, with no length and no ranges.
+            $size ??= $messageMedia['size'] ?? null;
+            if ($size !== null) {
+                $messageMedia['size'] = $size;
+            }
             $messageMedia['mime'] = $mime ?? $messageMedia['mime'];
             if ($name) {
                 $name = explode('.', $name, 2);
@@ -270,8 +274,8 @@ trait FilesLogic
             $messageMedia = $messageMedia->getFile();
         }
 
-        if (\is_string($messageMedia) && ($size === null || $mime === null || $name === null)) {
-            throw new Exception('downloadToResponse only supports bot file IDs if the file size, file name and MIME type are also specified in the fourth, fifth and sixth parameters of the method.');
+        if (\is_string($messageMedia) && ($mime === null || $name === null)) {
+            throw new Exception('downloadToResponse only supports bot file IDs if the MIME type and the file name are also specified in the fifth and sixth parameters of the method.');
         }
 
         $messageMedia = $this->getDownloadInfo($messageMedia);

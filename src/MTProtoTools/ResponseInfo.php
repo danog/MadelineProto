@@ -145,7 +145,9 @@ final class ResponseInfo
         $this->headers['Content-Type'] = $mime;
         $this->headers['Cache-Control'] = 'max-age=31556926';
         $this->headers['Content-Transfer-Encoding'] = 'Binary';
-        $this->headers['Accept-Ranges'] = 'bytes';
+        if (isset($messageMedia['size'])) {
+            $this->headers['Accept-Ranges'] = 'bytes';
+        }
 
         if ($this->serve) {
             if ($seek_start === 0 && $seek_end === -1) {

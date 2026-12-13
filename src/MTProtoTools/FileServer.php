@@ -85,7 +85,7 @@ trait FileServer
 
         $API->downloadToBrowser(
             messageMedia: $_GET['f'],
-            size: (int) $_GET['s'],
+            size: isset($_GET['s']) ? (int) $_GET['s'] : null,
             name: $_GET['n'],
             mime: $_GET['m']
         );
@@ -130,12 +130,12 @@ trait FileServer
             $mime = $media->mimeType;
             $size = $media->size;
         } else {
-            if (\is_string($media) && ($size === null || $mime === null || $name === null)) {
-                throw new Exception('downloadToBrowser only supports bot file IDs if the file size, file name and MIME type are also specified in the third, fourth and fifth parameters of the method.');
+            if (\is_string($media) && ($mime === null || $name === null)) {
+                throw new Exception('getDownloadLink only supports bot file IDs if the file name and MIME type are also specified in the fourth and fifth parameters of the method.');
             }
 
             $messageMedia = $this->getDownloadInfo($media);
-            $size ??= $messageMedia['size'] ?? throw new Exception('The size of the file is unknown: pass it in the third parameter.');
+            $size ??= $messageMedia['size'] ?? null;
             $mime ??= $messageMedia['mime'];
             if (\is_string($media)) {
                 $f = $media;
