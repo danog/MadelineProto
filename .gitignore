@@ -99,6 +99,7 @@ madeline.php
 
 .env
 composer.lock
+!/vendor-bin/psalm/composer.lock
 b.php
 telegram-cli*
 tests/500mb
