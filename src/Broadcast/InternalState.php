@@ -40,7 +40,7 @@ use function Amp\Future\await;
 final class InternalState
 {
     use RestoresDeclaredProperties;
-    /** @var array<int> */
+    /** @var array<int, int> */
     private array $peers = [];
     private int $totalCount = 0;
     private int $successCount = 0;
