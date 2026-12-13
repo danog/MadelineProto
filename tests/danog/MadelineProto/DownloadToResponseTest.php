@@ -113,6 +113,18 @@ final class DownloadToResponseTest extends TestCase
         }
     }
 
+    /**
+     * Bot API file IDs may not say the type of the file (the ones of profile photos, for example).
+     */
+    public function testSpecifiedMimeTypeIsUsedIfUnknown(): void
+    {
+        $serve = fn (array $media): ?string => $this->downloader(['abcdef'])
+            ->downloadToResponse($media, $this->request(), mime: 'video/mp4', name: 'a')
+            ->getHeader('content-type');
+        self::assertSame('video/mp4', $serve(['mime' => '']));
+        self::assertSame('image/jpeg', $serve([]));
+    }
+
     public function testClosingResponseClosesDownloadStream(): void
     {
         $downloader = $this->downloader(['abc', 'def']);

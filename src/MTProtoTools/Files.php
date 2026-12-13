@@ -734,7 +734,7 @@ trait Files
         }
         $resumeKey = $this->getUniqueBotApiFileId($media);
         $media = ($this->getDownloadInfo($media));
-        if (!isset($media['size'], $media['mime'])) {
+        if (!isset($media['size']) || $media['mime'] === '') {
             throw new Exception('Wrong file provided!');
         }
         $size = $media['size'];
@@ -1103,7 +1103,7 @@ trait Files
      *      mime: string,
      *      size?: int,
      *      InputFileLocation: array,
-     *      key_fingerprint?: string,
+     *      key_fingerprint?: int,
      *      key?: string,
      *      iv?: string,
      *      thumb_size?: string,
@@ -1125,7 +1125,7 @@ trait Files
             $result['size'] = (int) $info['size'];
         }
         if (isset($info['key_fingerprint'])) {
-            $result['key_fingerprint'] = (string) $info['key_fingerprint'];
+            $result['key_fingerprint'] = (int) $info['key_fingerprint'];
         }
         if (isset($info['key'])) {
             $result['key'] = (string) $info['key'];

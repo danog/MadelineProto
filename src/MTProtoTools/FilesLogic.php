@@ -280,7 +280,10 @@ trait FilesLogic
 
         $messageMedia = $this->getDownloadInfo($messageMedia);
         $messageMedia['size'] ??= $size;
-        $messageMedia['mime'] ??= $mime;
+        if ($messageMedia['mime'] === '') {
+            // Unknown (a bot API file ID): the one specified by the caller
+            $messageMedia['mime'] = $mime ?? '';
+        }
         if ($name) {
             $messageMedia['name'] = $name;
         }

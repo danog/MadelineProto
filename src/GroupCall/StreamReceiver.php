@@ -800,6 +800,18 @@ final class StreamReceiver
     }
 
     /**
+     * The name of the recording of a publisher's video: a single path component, whatever its endpoint (which comes
+     * from the stream) is.
+     *
+     * @psalm-pure
+     * @psalm-taint-escape file
+     */
+    private static function getVideoFileName(string $endpoint): string
+    {
+        return 'video-'.preg_replace('/[^A-Za-z0-9_.-]/', '_', $endpoint).'.mkv';
+    }
+
+    /**
      * Record one publisher's video chunk into its own Matroska file, opened on its first chunk (and
      * reopened if the endpoint behind the channel changes).
      *
@@ -828,7 +840,7 @@ final class StreamReceiver
                 if ($track === null || (int) ($track['width'] ?? 0) <= 0) {
                     return;
                 }
-                $file = $dir.'/video-'.preg_replace('/[^A-Za-z0-9_.-]/', '_', $endpoint).'.mkv';
+                $file = $dir.'/'.self::getVideoFileName($endpoint);
                 $mkv = new MatroskaWriter(new LocalFile($file), RecordingFormat::Mkv->docType());
                 $mkv->setVideoTrack((string) $track['codec'], (int) $track['width'], (int) ($track['height'] ?? 0), (string) ($track['private'] ?? ''));
                 $mkv->start();

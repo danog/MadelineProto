@@ -19,6 +19,8 @@ declare(strict_types=1);
 namespace danog\MadelineProto\Test;
 
 use danog\MadelineProto\Psalm\MethodCallPlugin;
+use danog\MadelineProto\Settings\TLSchema;
+use danog\MadelineProto\TL\TL;
 use PHPUnit\Framework\TestCase;
 use Psalm\Config;
 use Psalm\Type\Atomic\TKeyedArray;
@@ -67,7 +69,7 @@ final class MethodCallPluginTest extends TestCase
         $resPq = MethodCallPlugin::resolveMethodReturnType('req_pq_multi');
         self::assertNotNull($resPq);
         self::assertStringContainsString("_: 'resPQ'", (string) $resPq);
-        self::assertStringContainsString('server_public_key_fingerprints: list<int>', (string) $resPq);
+        self::assertStringContainsString('server_public_key_fingerprints: list<string>', (string) $resPq);
 
         // Primitive bool return type
         $logout = MethodCallPlugin::resolveMethodReturnType('auth.logOut');
@@ -112,5 +114,44 @@ final class MethodCallPluginTest extends TestCase
         self::assertInstanceOf(TKeyedArray::class, $usersAtomic);
         self::assertArrayHasKey('id', $usersAtomic->properties);
         self::assertStringContainsString('list<', (string) $usersAtomic->properties['id']);
+    }
+
+    /**
+     * Code is written against these types: if they aren't the ones of the deserialized values, Psalm asks to remove
+     * casts that are needed, which broke the secret chats, the calls and the QR code login.
+     */
+    public function testReturnTypesMatchTheDeserializer(): void
+    {
+        $tl = new TL(null);
+        $tl->init(new TLSchema);
+        $deserialize = static fn (string $predicate, string $fields): array => $tl->deserialize(
+            $tl->getConstructors()->findByPredicate($predicate)['id'].$fields,
+            ['type' => '', 'connection' => null, 'encrypted' => true],
+        );
+        // A long, a long, 3 ints, 2 longs, bytes, a long.
+        $chat = $deserialize('encryptedChat', pack('VPVPP', 1, 2, 3, 4, 5)."\3abc".'12345678');
+        $dhConfig = $deserialize('messages.dhConfig', pack('V', 3)."\3ppp".pack('V', 7)."\3rrr");
+        $loginToken = $deserialize('auth.loginToken', pack('V', 3)."\3tok");
+        $resPq = $deserialize('resPQ', str_repeat('n', 32)."\3pq_".$tl->getConstructors()->findByPredicate('vector')['id'].pack('V', 1).'12345678');
+
+        foreach ([
+            ['messages.requestEncryption', $chat, ['id', 'access_hash', 'g_a_or_b', 'key_fingerprint']],
+            ['messages.getDhConfig', $dhConfig, ['g', 'p', 'version', 'random']],
+            ['auth.exportLoginToken', $loginToken, ['expires', 'token']],
+            ['req_pq_multi', $resPq, ['nonce', 'server_nonce', 'pq', 'server_public_key_fingerprints']],
+        ] as [$method, $value, $fields]) {
+            $shape = null;
+            foreach (MethodCallPlugin::resolveMethodReturnType($method)?->getAtomicTypes() ?? [] as $atomic) {
+                // Psalm may merge the constructors of a type into one shape
+                if ($atomic instanceof TKeyedArray && str_contains((string) $atomic->properties['_'], "'{$value['_']}'")) {
+                    $shape = $atomic;
+                }
+            }
+            self::assertNotNull($shape, "$method returns a {$value['_']}");
+            foreach ($fields as $field) {
+                $actual = \is_array($value[$field]) ? 'list<'.get_debug_type($value[$field][0]).'>' : get_debug_type($value[$field]);
+                self::assertSame($actual, (string) $shape->properties[$field], "{$value['_']}.$field");
+            }
+        }
     }
 }

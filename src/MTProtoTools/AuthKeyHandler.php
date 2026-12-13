@@ -44,7 +44,7 @@ trait AuthKeyHandler
             }
             return $this->dh_config;
         }
-        $p = new BigInteger($dh_config['p'], 256);
+        $p = new BigInteger((string) $dh_config['p'], 256);
         $g = new BigInteger($dh_config['g']);
         Crypt::checkPG($p, $g);
         return $this->dh_config = ['p' => $p, 'g' => $g, 'version' => $dh_config['version']] + $dh_config;

@@ -490,6 +490,15 @@ final class TL implements TLInterface
                 }
                 return Tools::packUnsignedInt($object);
             case 'strlong':
+                // The 8 bytes of the long, not a number: anything else would shift the fields that follow
+                if (\is_int($object)) {
+                    $object = Tools::packSignedLong($object);
+                } elseif ($object instanceof Bytes) {
+                    $object = (string) $object;
+                }
+                if (!\is_string($object) || \strlen($object) !== 8) {
+                    throw new Exception('A raw long ('.(string) ($type['name'] ?? $ctx).') must be an integer or 8 bytes');
+                }
                 return $object;
             case 'long':
                 if (\is_object($object)) {
