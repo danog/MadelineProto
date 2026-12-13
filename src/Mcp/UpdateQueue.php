@@ -47,9 +47,15 @@ final class UpdateQueue
         $file->close();
     }
 
+    /**
+     * Whether the updates are queued.
+     *
+     * Must not suspend: it's called for every update by MTProto::saveUpdate(), and the updates that come meanwhile
+     * would be handled first.
+     */
     public static function enabled(string $session): bool
     {
-        return exists(self::enabledPath($session));
+        return file_exists(self::enabledPath($session));
     }
 
     public static function push(string $session, array $update): void
