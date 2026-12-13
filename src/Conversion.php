@@ -117,9 +117,8 @@ final class Conversion
             $session = json_decode($session, true);
         }
         $dc = $session['dc'];
-        $key = hex2bin($session["dc$dc".'_auth_key']);
-
         Assert::integer($dc);
+        $key = hex2bin($session["dc$dc".'_auth_key']);
         Assert::string($key);
         return self::importAuthorization([$dc => $key], $dc, $new_session, $settings);
     }

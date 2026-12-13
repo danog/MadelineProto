@@ -1535,7 +1535,7 @@ trait UpdateHandler
     /**
      * Save update.
      *
-     * @param array $update Update to save
+     * @param array{_: string, ...} $update Update to save
      * @internal
      */
     public function saveUpdate(array $update): void

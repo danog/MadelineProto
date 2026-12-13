@@ -2538,7 +2538,11 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
     {
         return ['_' => 'inputDialogPeer', 'peer' => $this->getInputPeer($id)];
     }
-    /** @internal */
+    /**
+     * @internal
+     *
+     * @return array{_: string, has_password: bool, new_algo: array{_: string, ...}, current_algo?: array{_: string, ...}, ...}
+     */
     public function getPassword(): array
     {
         return $this->methodCallAsyncRead('account.getPassword', ['specialMethodType' => SpecialMethodType::USER_RELATED]);

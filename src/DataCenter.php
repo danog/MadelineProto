@@ -360,11 +360,14 @@ final class DataCenter
                     if (!isset($dcInfo['ip_address'])) {
                         continue;
                     }
+                    // A dcOption, or one of the defaults of MTProto::$dcList.
                     $address = $dcInfo['ip_address'];
+                    \assert(\is_string($address));
                     if ($ipv6 === 'ipv6') {
                         $address = "[$address]";
                     }
                     $port = $dcInfo['port'];
+                    \assert(\is_int($port));
                     foreach (array_unique([$port, 443, 80, 88, 5222]) as $port) {
                         $stream = end($combo)[0];
                         if ($stream === HttpsStream::class) {

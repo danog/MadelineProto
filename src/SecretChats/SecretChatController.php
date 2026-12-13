@@ -435,6 +435,8 @@ final class SecretChatController implements Stringable
     }
     private function handleDecryptedUpdate(array $update): void
     {
+        // An update built by transformDecryptedUpdate() from a deserialized constructor
+        \assert(\is_string($update['_']));
         $decryptedMessage = $update['message']['decrypted_message'];
         if ($decryptedMessage['_'] === 'decryptedMessage') {
             $this->API->saveUpdate($update);

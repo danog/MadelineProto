@@ -34,6 +34,11 @@ use AssertionError;
  * contain the values of the API (the channel ID of fileSourceChannelFull, the chat ID of fileSourceChatFull), except
  * for the fields documented as bot API peer IDs.
  *
+ * @psalm-import-type FileSource from FileRefMap
+ * @psalm-import-type IncomingTraverser from FileRefMap
+ * @psalm-import-type PathPart from FileRefMap
+ * @psalm-import-type Source from FileRefMap
+ *
  * @internal
  */
 final class FileRefTraversal
@@ -41,11 +46,11 @@ final class FileRefTraversal
     private const CHANNELS = ['channel', 'channelForbidden', 'channelFull', 'community', 'communityForbidden', 'communityFull'];
     private const CHATS = ['chat', 'chatForbidden', 'chatFull'];
 
-    /** @var list<array> The file sources pushed by the traversers on the current branch. */
+    /** @var list<FileSource> The file sources pushed by the traversers on the current branch. */
     private array $sourceStack = [];
     /** @var array<string, list<array|FileRefMethodCall>> The needed parents on the current branch, by predicate. */
     private array $parents = [];
-    /** @var list<array{fileId: array{_: string, id: int}, reference: string, sources: list<array>}> */
+    /** @var list<array{fileId: array{_: string, id: int}, reference: string, sources: list<FileSource>}> */
     private array $commits = [];
 
     private function __construct(
@@ -59,7 +64,7 @@ final class FileRefTraversal
      *
      * @param array $args The arguments of the call, as passed by the user
      *
-     * @return list<array{fileId: array{_: string, id: int}, reference: string, sources: list<array>}> The file
+     * @return list<array{fileId: array{_: string, id: int}, reference: string, sources: list<FileSource>}> The file
      *                                                                                                   references to store, with their sources.
      */
     public static function traverseMethodResult(FileRefMap $map, FileRefEnvironment $env, string $method, array $args, mixed $result): array
@@ -76,7 +81,7 @@ final class FileRefTraversal
     /**
      * Traverse an update.
      *
-     * @return list<array{fileId: array{_: string, id: int}, reference: string, sources: list<array>}>
+     * @return list<array{fileId: array{_: string, id: int}, reference: string, sources: list<FileSource>}>
      */
     public static function traverseUpdate(FileRefMap $map, FileRefEnvironment $env, array $update): array
     {
@@ -92,6 +97,8 @@ final class FileRefTraversal
 
     /**
      * Push the sources of a traverser and recurse into its children.
+     *
+     * @param IncomingTraverser $traverser
      */
     private function traverse(array $traverser, array|FileRefMethodCall $object, string $parentKey): void
     {
@@ -149,6 +156,9 @@ final class FileRefTraversal
         $this->traverse($traverser, $value, self::getParentKey($value['_'], true));
     }
 
+    /**
+     * @param IncomingTraverser $traverser
+     */
     private function commit(array $traverser, array $location): void
     {
         $pushed = $this->pushSources($traverser['push_sources'], $location);
@@ -167,6 +177,9 @@ final class FileRefTraversal
         $this->popSources($pushed);
     }
 
+    /**
+     * @param list<Source> $sources
+     */
     private function pushSources(array $sources, array|FileRefMethodCall $object): int
     {
         $pushed = 0;
@@ -189,6 +202,10 @@ final class FileRefTraversal
 
     /**
      * Populate a file source from the current object, null if it isn't valid here.
+     *
+     * @param Source $source
+     *
+     * @return ?FileSource
      */
     private function extractSource(array $source, array|FileRefMethodCall $object): ?array
     {
@@ -205,7 +222,7 @@ final class FileRefTraversal
                 return null;
             }
         }
-        $res = ['_' => $source['stored_constructor']];
+        $res = [];
         foreach ($source['stored_params'] as $extractor) {
             if ($extractor['from']['_'] === 'pathParent') {
                 if ($parent === null) {
@@ -231,11 +248,13 @@ final class FileRefTraversal
         foreach ($source['skipped_flags'] as $flag) {
             unset($res[$flag]);
         }
-        return $res;
+        return ['_' => $source['stored_constructor']] + $res;
     }
 
     /**
      * Follow a path from the object it starts from.
+     *
+     * @param list<PathPart> $parts
      */
     private function evaluatePath(array $parts, array|FileRefMethodCall $current): mixed
     {
@@ -289,6 +308,8 @@ final class FileRefTraversal
 
     /**
      * The value the serializer sends for an omitted argument of a scalar type, null for the others.
+     *
+     * @param PathPart $part
      */
     private static function getDefaultArgument(array $part): mixed
     {

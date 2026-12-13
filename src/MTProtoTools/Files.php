@@ -856,6 +856,9 @@ trait Files
         return $point;
     }
 
+    /**
+     * @param array{_: string, photo?: array, document?: array, ...} $media A MessageMedia constructor
+     */
     private function genAllFile($media)
     {
         $res = [$this->TL->getConstructors()->findByPredicate($media['_'])['type'] => $media];
@@ -1034,6 +1037,9 @@ trait Files
                 // no break
             case 'message':
                 $constructor = $constructor['media'];
+        }
+        if (!\is_array($constructor) || !\is_string($constructor['_'] ?? null)) {
+            throw new Exception('Could not get the file info: not a file ID, message, update or media constructor');
         }
         return $this->genAllFile($constructor);
     }

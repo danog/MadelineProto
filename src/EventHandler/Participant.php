@@ -33,6 +33,8 @@ use ReflectionProperty;
 abstract class Participant implements JsonSerializable
 {
     /**
+     * @param array{_: string, ...} $rawParticipant A ChannelParticipant
+     *
      * @psalm-pure
      */
     public static function fromRawParticipant(array $rawParticipant): self

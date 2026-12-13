@@ -130,20 +130,24 @@ trait AuthKeyHandler
                     $p = 0;
                     $q = 0;
                     try {
-                        $p = $method === 'madeline_crypto' ? Crypto::factorize($pq) : PrimeModule::$method($pq);
+                        // A factor, or false if the method couldn't find one.
+                        $factor = $method === 'madeline_crypto' ? Crypto::factorize($pq) : PrimeModule::$method($pq);
                     } catch (Throwable $e) {
                         $this->API->logger("While factorizing with $method: $e");
+                        continue;
+                    }
+                    if (!\is_int($factor) || $factor === 0) {
+                        continue;
                     }
 
-                    if ($p) {
-                        $q = $pq / $p;
-                        if ($p > $q) {
-                            [$p, $q] = [$q, $p];
-                        }
-                        if ($pq === $p*$q) {
-                            $ok = true;
-                            break;
-                        }
+                    $p = $factor;
+                    $q = intdiv($pq, $p);
+                    if ($p > $q) {
+                        [$p, $q] = [$q, $p];
+                    }
+                    if ($pq === $p*$q) {
+                        $ok = true;
+                        break;
                     }
                 }
                 if (!$ok) {

@@ -235,6 +235,7 @@ trait ResumableCalls
                         $message = " (message {$result->id} in chat {$result->chatId})";
                     } elseif (\is_array($result) && \in_array($result['_'] ?? null, ['updates', 'updateShortSentMessage', 'updatesCombined'], true)) {
                         try {
+                            /** @var array{id: int, ...} $sent A Message of an Updates constructor: message.id:int, messageService.id:int */
                             $sent = $this->extractMessage($result);
                             $message = " (message {$sent['id']} in chat {$this->getId($sent['peer_id'])})";
                         } catch (Throwable) {

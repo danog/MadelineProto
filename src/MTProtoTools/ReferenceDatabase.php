@@ -53,6 +53,8 @@ use WeakMap;
  *   refresh actions of their sources fetch them again, and the call is repeated with the new file references
  *   ({@see self::refreshMethodCall()}).
  *
+ * @psalm-import-type FileSource from FileRefMap
+ *
  * @internal
  */
 final class ReferenceDatabase implements TLCallback, FileRefEnvironment
@@ -78,7 +80,7 @@ final class ReferenceDatabase implements TLCallback, FileRefEnvironment
     /**
      * File source table: FileId key => file sources, at most one per type, from the least to the most recently seen.
      *
-     * @var DbArray<string, list<array>>
+     * @var DbArray<string, list<FileSource>>
      */
     #[OrmMappedArray(KeyType::STRING, ValueType::SCALAR)]
     private $sources;
@@ -91,7 +93,7 @@ final class ReferenceDatabase implements TLCallback, FileRefEnvironment
     /**
      * File sources not yet written to the database.
      *
-     * @var array<string, list<array>>
+     * @var array<string, list<FileSource>>
      */
     private array $pendingSources = [];
     private int $v = 0;
@@ -183,6 +185,8 @@ final class ReferenceDatabase implements TLCallback, FileRefEnvironment
     }
     /**
      * Store the file references and file sources found in an update.
+     *
+     * @param array{_: string, ...} $update
      */
     public function onUpdate(array $update): void
     {
@@ -200,7 +204,7 @@ final class ReferenceDatabase implements TLCallback, FileRefEnvironment
     /**
      * Store the commits of a traversal: visible at once, written to the database in the background.
      *
-     * @param list<array{fileId: array{_: string, id: int}, reference: string, sources: list<array>}> $commits
+     * @param list<array{fileId: array{_: string, id: int}, reference: string, sources: list<FileSource>}> $commits
      */
     private function store(array $commits): void
     {
@@ -220,9 +224,9 @@ final class ReferenceDatabase implements TLCallback, FileRefEnvironment
     /**
      * Merge file sources, keeping only the most recent one of each type, the most recent ones last.
      *
-     * @param list<array> $old
-     * @param list<array> $new
-     * @return list<array>
+     * @param list<FileSource> $old
+     * @param list<FileSource> $new
+     * @return list<FileSource>
      */
     private static function mergeSources(array $old, array $new): array
     {
@@ -282,7 +286,7 @@ final class ReferenceDatabase implements TLCallback, FileRefEnvironment
     /**
      * The file sources of a FileId, the most recently seen ones last.
      *
-     * @return list<array>
+     * @return list<FileSource>
      */
     private function getSources(string $key): array
     {

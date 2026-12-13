@@ -854,6 +854,7 @@ trait PeerHandler
             }
         }
         if (!isset($res['participants']) && $fullfetch && \in_array($res['type'], ['supergroup', 'channel'], true)) {
+            /** @var int $total_count channelFull.participants_count, admins_count, kicked_count and banned_count are flags.N?int */
             $total_count = ($res['participants_count'] ?? 0) + ($res['admins_count'] ?? 0) + ($res['kicked_count'] ?? 0) + ($res['banned_count'] ?? 0);
             $res['participants'] = [];
             $filters = ['channelParticipantsAdmins', 'channelParticipantsBots'];

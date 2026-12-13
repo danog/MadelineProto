@@ -22,6 +22,8 @@ final class ContextIterator implements IteratorAggregate
     }
 
     /**
+     * @return Traversable<int, ConnectionContext>
+     *
      * @psalm-mutation-free
      */
     #[\Override]
