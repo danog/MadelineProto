@@ -308,7 +308,8 @@ final class TL implements TLInterface
                 continue;
             }
             if (str_starts_with($line, 'vector#')) {
-                $TL_dict[$type][]= [
+                // vector is a constructor, wherever the schema lists it
+                $TL_dict['constructors'][] = [
                     "id" => "481674261",
                     "predicate" => "vector",
                     "params" => [],
@@ -350,15 +351,10 @@ final class TL implements TLInterface
                 $e = null;
                 $dparams = [];
             }
-            $key = \count($TL_dict[$type]);
-            $TL_dict[$type][$key]['id'] = (string) Tools::unpackSignedInt(strrev(hex2bin($id)));
-            $TL_dict[$type][$key][$type === 'constructors' ? 'predicate' : 'method'] = $name;
-            $TL_dict[$type][$key]['params'] = [];
-            $TL_dict[$type][$key]['type'] = preg_replace(['/.+\\s+=\\s+/', '/;/'], '', $line);
-            if ($layer !== null) {
-                $TL_dict[$type][$key]['layer'] = $layer;
-            }
-            if ($name !== 'vector' && $TL_dict[$type][$key]['type'] !== 'Vector t') {
+            $entryId = (string) Tools::unpackSignedInt(strrev(hex2bin($id)));
+            $entryType = preg_replace(['/.+\\s+=\\s+/', '/;/'], '', $line);
+            $params = [];
+            if ($name !== 'vector' && $entryType !== 'Vector t') {
                 foreach (explode(' ', preg_replace(['/^[^\\s]+\\s/', '/=\\s[^\\s]+/', '/\\s$/'], '', $line)) as $param) {
                     if ($param === '') {
                         continue;
@@ -370,8 +366,14 @@ final class TL implements TLInterface
                         continue;
                     }
                     $explode = explode(':', $param);
-                    $TL_dict[$type][$key]['params'][] = ['name' => $explode[0], 'type' => $explode[1]];
+                    $params[] = ['name' => $explode[0], 'type' => $explode[1]];
                 }
+            }
+            $entryLayer = $layer === null ? [] : ['layer' => $layer];
+            if ($type === 'constructors') {
+                $TL_dict['constructors'][] = ['id' => $entryId, 'predicate' => $name, 'params' => $params, 'type' => $entryType] + $entryLayer;
+            } else {
+                $TL_dict['methods'][] = ['id' => $entryId, 'method' => $name, 'params' => $params, 'type' => $entryType] + $entryLayer;
             }
         }
 

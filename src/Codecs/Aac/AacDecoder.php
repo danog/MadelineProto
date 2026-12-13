@@ -51,7 +51,7 @@ final class AacDecoder
     /** The channels of the stream's configuration (8 for 7.1): a frame can't have more. */
     private readonly int $streamChannels;
 
-    /** @var array<int, array<int, list<array{int, int}>>> Huffman decoding maps by codebook (0: scalefactors), by code length: code => symbol. */
+    /** @var array<int, array<int, array<int, int>>> Huffman decoding maps by codebook (0: scalefactors), by code length: code => symbol. */
     private static array $huffman = [];
     /** @var list<float> |q|^(4/3). */
     private static array $pow43 = [];
