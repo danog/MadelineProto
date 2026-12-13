@@ -46,6 +46,8 @@ final class WebContextRunner
      * @param int $endpoint The endpoint of the webserver the request was sent to, reported to the parent.
      *
      * @return bool Whether the context ran (false if the request is invalid, or was already served).
+     *
+     * @psalm-suppress InternalClass, InternalMethod The channel and the results of amphp/parallel's own contexts
      */
     public static function run(string $id, int $endpoint = 0): bool
     {
@@ -113,7 +115,7 @@ final class WebContextRunner
                 // Protect the current scope by requiring the script within another function,
                 // which has $argc and $argv like in the process runner.
                 $callable = (static function () use ($argc, $argv): callable {
-                    /** @psalm-suppress UnresolvableInclude */
+                    /** @psalm-suppress UnresolvableInclude, MixedReturnStatement */
                     return require $argv[0];
                 })();
             } catch (\TypeError $e) {

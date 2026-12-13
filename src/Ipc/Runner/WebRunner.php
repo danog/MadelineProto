@@ -166,7 +166,7 @@ final class WebRunner extends RunnerAbstract
         // The script the webserver runs: not the last frame of the backtrace, which has no file in a fiber resumed
         // by a shutdown function (where Revolt runs the event loop of a script that never awaited)
         $rootDir = $_SERVER['SCRIPT_FILENAME'] ?? '';
-        if (!\is_string($rootDir) || $rootDir === '') {
+        if ($rootDir === '') {
             $rootDir = get_included_files()[0] ?? '';
         }
         if (!$rootDir) {
@@ -226,6 +226,7 @@ final class WebRunner extends RunnerAbstract
     {
         // Reported as such, not as a failure to connect
         Tools::validateServerName($_SERVER['SERVER_NAME'] ?? '');
+        self::validateUri($uri);
         if ($blocking) {
             $sent = false;
             foreach (self::getSelfStartEndpoints() as [$proto, $port]) {
@@ -253,6 +254,16 @@ final class WebRunner extends RunnerAbstract
         }
     }
 
+    /**
+     * Refuse a URI that would inject headers in the request.
+     */
+    private static function validateUri(string $uri): void
+    {
+        if (preg_match('/[\r\n\0]/', $uri)) {
+            throw new AssertionError('Invalid self-start URI!');
+        }
+    }
+
     /** @var list<resource> Connections of the requests sent without the event loop, kept until exit. */
     private static array $blockingRequests = [];
 
@@ -277,9 +288,7 @@ final class WebRunner extends RunnerAbstract
     public static function sendSelfRequest(string $proto, int $port, string $uri, bool $blocking = false, float $timeout = 5, ?Cancellation $cancellation = null): bool
     {
         $serverName = Tools::validateServerName($_SERVER['SERVER_NAME'] ?? '');
-        if (preg_match('/[\r\n\0]/', $uri)) {
-            throw new AssertionError('Invalid self-start URI!');
-        }
+        self::validateUri($uri);
         if (preg_match('/^(\[[^\]]+\]|[^:]+):(\d+)$/', $serverName, $matches) === 1) {
             // SERVER_NAME already has a port: the one to connect to
             $host = $matches[1];

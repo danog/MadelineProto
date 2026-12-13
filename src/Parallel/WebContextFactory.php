@@ -259,6 +259,8 @@ final class WebContextFactory implements ContextFactory
      * directory of its own in /tmp. FIFOs (used on Linux only) have no such limit: they're used if /tmp can't be.
      *
      * @return array{IpcServer, ?string} The server, and the directory created for its socket.
+     *
+     * @psalm-suppress UndefinedConstant False positive: Psalm can't evaluate MAX_SOCKET_PATH, it depends on the OS
      */
     private static function listen(string $dir): array
     {
@@ -280,6 +282,7 @@ final class WebContextFactory implements ContextFactory
         }
         $umask = umask(0o077);
         try {
+            /** @psalm-suppress PossiblyInvalidArgument The types are flags */
             $server = new IpcServer(
                 $path,
                 \strlen($path) > self::MAX_SOCKET_PATH ? IpcServer::TYPE_FIFO : IpcServer::TYPE_UNIX | IpcServer::TYPE_FIFO,
@@ -301,10 +304,7 @@ final class WebContextFactory implements ContextFactory
     #[\Override]
     public function start(string|array $script, ?Cancellation $cancellation = null): WebContext
     {
-        $script = \is_array($script) ? array_values($script) : [$script];
-        if (!$script) {
-            throw new \ValueError('Empty script array provided to web context');
-        }
+        $script = (array) $script;
         if (PHP_OS_FAMILY === 'Windows') {
             // Owners and permissions can't be checked (IIS may use the temporary directory of the system)
             throw new ContextException('Web contexts are not supported on Windows');
@@ -487,8 +487,8 @@ final class WebContextFactory implements ContextFactory
                         $endpoint = $received['endpoint'] ?? null;
                         $served->complete(\is_int($endpoint) && isset($endpoints[$endpoint]) ? $endpoint : null);
                     }
-                    if (\count($channels) === 2) {
-                        $deferred->complete($channels);
+                    if (isset($channels['ipc'], $channels['result'])) {
+                        $deferred->complete(['ipc' => $channels['ipc'], 'result' => $channels['result']]);
                     }
                 });
             }

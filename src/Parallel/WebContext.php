@@ -68,6 +68,8 @@ final class WebContext extends AbstractContext
 
     /**
      * @return TResult
+     *
+     * @psalm-suppress InternalMethod, MixedReturnStatement As in the other contexts of amphp/parallel
      */
     #[\Override]
     public function join(?Cancellation $cancellation = null): mixed

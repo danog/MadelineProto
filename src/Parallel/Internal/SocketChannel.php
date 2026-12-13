@@ -111,6 +111,7 @@ final class SocketChannel implements Channel
             $this->close();
             throw new ChannelException('Unexpected message: '.flattenArgument($message));
         }
+        /** @psalm-suppress MixedReturnStatement */
         return $message->value;
     }
 
