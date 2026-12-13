@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "psalm": {
+      "source": {
+        "source": "github",
+        "repo": "psalm/agent-plugins"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "psalm@psalm": true
+  }
+}

@@ -17,8 +17,7 @@ php-rtc releases, the MadelineProto release flow, CI user sessions.
   Never "rerun until green", never call something a pre-existing flake, never release on that basis.
 - **No backward compatibility for unreleased work.** What's on `v8` is unreleased: change persisted formats
   freely, don't add migration or discard shims.
-- **Skip psalm unless asked** (on MadelineProto: ~3 min, mostly pre-existing errors). For php-rtc packages,
-  run psalm + phpunit locally per package before releasing.
+- For php-rtc packages, run psalm + phpunit locally per package before releasing.
 - **Don't commit one-off scripts** that don't run in CI and only exist to create secrets: keep them outside
   the repository and have the user run them.
 - **Push branches and open pull requests yourself**, without asking: against `v8`, with their `release:*` label.
