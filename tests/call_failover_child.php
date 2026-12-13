@@ -30,7 +30,8 @@ use danog\MadelineProto\LocalFile;
 use danog\MadelineProto\Logger;
 use danog\MadelineProto\Magic;
 use danog\MadelineProto\MTProto;
-use danog\MadelineProto\Settings;
+use danog\MadelineProto\Settings\Ipc as IpcSettings;
+use danog\MadelineProto\Settings\Logger as LoggerSettings;
 use danog\MadelineProto\Tgcalls\Controller;
 use danog\MadelineProto\Tgcalls\PrivateCallController;
 use danog\MadelineProto\VoIP\CallState;
@@ -46,10 +47,10 @@ Magic::start(light: false);
 // Not an IPC client: the call lives in this process, so its sockets can be reached.
 Magic::$isIpcWorker = true;
 
-$settings = new Settings;
-$settings->getAppInfo()->setApiId((int) getenv('API_ID'))->setApiHash((string) getenv('API_HASH'));
-$settings->getLogger()->setType(Logger::FILE_LOGGER)->setExtra($log)->setLevel(Logger::ULTRA_VERBOSE)->setMaxSize(100 * 1024 * 1024);
-$API = new API($session, $settings);
+// As the IPC workers, which only then load the session in their process. The other settings are the ones of the session,
+// see CallResumeTest::settings().
+$API = new API($session, new IpcSettings);
+$API->updateSettings((new LoggerSettings)->setType(Logger::FILE_LOGGER)->setExtra($log)->setLevel(Logger::ULTRA_VERBOSE)->setMaxSize(100 * 1024 * 1024));
 
 $state = [];
 $output = static function (array $data) use (&$state, $result): void {

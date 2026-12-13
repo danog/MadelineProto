@@ -24,7 +24,7 @@ use danog\DialogId\DialogId;
 use danog\MadelineProto\API;
 use danog\MadelineProto\LocalFile;
 use danog\MadelineProto\Logger;
-use danog\MadelineProto\Settings;
+use danog\MadelineProto\Settings\Logger as LoggerSettings;
 use PHPUnit\Framework\TestCase;
 
 use function Amp\ByteStream\buffer;
@@ -56,17 +56,18 @@ final class SecretChatResumeTest extends TestCase
     /** Offset of the next update of the peer. */
     private static int $updateOffset = 0;
 
-    private static function settings(string $log): Settings
+    /**
+     * Only the logger: a whole Settings object would replace the other settings of the sessions, which may be on the
+     * test servers (the ones of the CI are).
+     */
+    private static function settings(string $log): LoggerSettings
     {
-        $settings = new Settings;
-        $settings->getAppInfo()->setApiId((int) getenv('API_ID'))->setApiHash((string) getenv('API_HASH'));
-        $settings->getLogger()->setType(Logger::FILE_LOGGER)->setExtra($log)->setLevel(Logger::ULTRA_VERBOSE)->setMaxSize(100 * 1024 * 1024);
-        return $settings;
+        return (new LoggerSettings)->setType(Logger::FILE_LOGGER)->setExtra($log)->setLevel(Logger::ULTRA_VERBOSE)->setMaxSize(100 * 1024 * 1024);
     }
 
     public static function setUpBeforeClass(): void
     {
-        foreach (['API_ID', 'API_HASH', 'USER_SESSION', 'PEER_USER_SESSION'] as $var) {
+        foreach (['USER_SESSION', 'PEER_USER_SESSION'] as $var) {
             if (!getenv($var)) {
                 self::markTestSkipped("$var is not set");
             }
