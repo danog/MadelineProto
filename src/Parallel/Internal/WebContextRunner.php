@@ -124,6 +124,7 @@ final class WebContextRunner
                 throw new \Error(\sprintf("Script '%s' contains a parse error: %s", $argv[0], $e->getMessage()), 0, $e);
             }
 
+            /** @psalm-suppress MixedAssignment */
             $returnValue = $callable(new ContextChannel($channels['ipc']));
             $result = new ExitSuccess($returnValue instanceof Future ? $returnValue->await() : $returnValue);
         } catch (Throwable $e) {

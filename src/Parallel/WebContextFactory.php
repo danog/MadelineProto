@@ -132,6 +132,7 @@ final class WebContextFactory implements ContextFactory
     public static function isGlobalSet(string $function): bool
     {
         try {
+            /** @psalm-suppress MixedAssignment */
             $map = (new ReflectionFunction($function))->getStaticVariables()['map'] ?? null;
         } catch (ReflectionException) {
             return true;
@@ -484,6 +485,7 @@ final class WebContextFactory implements ContextFactory
                     }
                     $channels[$channel] = $socket;
                     if (!$served->isComplete()) {
+                        /** @psalm-suppress MixedAssignment */
                         $endpoint = $received['endpoint'] ?? null;
                         $served->complete(\is_int($endpoint) && isset($endpoints[$endpoint]) ? $endpoint : null);
                     }
