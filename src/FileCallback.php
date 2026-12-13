@@ -48,6 +48,30 @@ final class FileCallback implements FileCallbackInterface
         $this->callback = $callback;
     }
     /**
+     * Another file, with the progress callback of a file callback.
+     *
+     * @internal
+     *
+     * @template T
+     *
+     * @param T $file
+     *
+     * @return self<T>
+     *
+     * @psalm-mutation-free
+     */
+    public static function replaceFile(FileCallbackInterface $original, mixed $file): self
+    {
+        /**
+         * An object of the application, not a function name sent by Telegram, whose data is only deserialized to
+         * scalars, arrays and Bytes.
+         *
+         * @psalm-taint-escape callable
+         */
+        $callback = $original;
+        return new self($file, $callback);
+    }
+    /**
      * Get file.
      *
      * @return TT

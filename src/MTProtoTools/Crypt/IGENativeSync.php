@@ -31,7 +31,7 @@ final class IGENativeSync extends IGE
 {
     use ForbidSerialization;
 
-    protected function __construct(#[\SensitiveParameter] private readonly string $key, string $iv)
+    protected function __construct(#[\SensitiveParameter] private readonly string $key, #[\SensitiveParameter] string $iv)
     {
         if (\strlen($key) !== 32 || \strlen($iv) !== 32) {
             throw new ValueError('AES-256-IGE requires a 32-byte key and IV');

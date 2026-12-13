@@ -1764,12 +1764,10 @@ trait FilesAbstraction
                 $message['media']['key'] = $file['key'];
                 $message['media']['iv'] = $file['iv'];
                 $message['media']['size'] = $file['size'];
-            } elseif (\is_array($file)) {
-                $message['media']['key'] = $file['key'];
-                $message['media']['iv'] = $file['iv'];
-                $message['media']['size'] = $file['size'];
             } else {
-                $file = $this->uploadEncrypted($file, $fileName, $callback, $cancellation);
+                if (!\is_array($file)) {
+                    $file = $this->uploadEncrypted($file, $fileName, $callback, $cancellation);
+                }
                 $message['media']['key'] = $file['key'];
                 $message['media']['iv'] = $file['iv'];
                 $message['media']['size'] = $file['size'];
@@ -1868,8 +1866,8 @@ trait FilesAbstraction
                 default => 'inputMediaDocument',
             };
             $media['id'] = $reuseId;
-        } elseif (!\is_array($media['file'])) {
-            $media['file'] = $this->upload($media['file'], $fileName, $callback, cancellation: $cancellation);
+        } elseif (!\is_array($file)) {
+            $media['file'] = $this->upload($file, $fileName, $callback, cancellation: $cancellation);
         }
 
         $params = [
@@ -1960,7 +1958,10 @@ trait FilesAbstraction
         }
         return $stream;
     }
-    private function extractMime(bool $secret, Message|Media|LocalFile|RemoteUrl|BotApiFileId|ReadableStream &$file, ?string $fileName, ?callable $callback, ?Cancellation $cancellation): string
+    /**
+     * @param-out array $file The uploaded file (an InputFile constructor)
+     */
+    private function extractMime(bool $secret, Media|LocalFile|RemoteUrl|BotApiFileId|ReadableStream &$file, ?string $fileName, ?callable $callback, ?Cancellation $cancellation): string
     {
         $size = 0;
         $file = $this->openUploadSource($file, $cancellation, $size, $resumeKey);
@@ -1989,7 +1990,11 @@ trait FilesAbstraction
         $file['mime_type'] = $mime;
         return $mime;
     }
-    private function extractAudioInfo(bool $secret, Message|Media|LocalFile|RemoteUrl|BotApiFileId|ReadableStream &$file, ?string $fileName, ?callable $callback, ?Cancellation $cancellation, ?string &$mimeType, array &$attributes, mixed &$thumb): void
+    /**
+     * @param-out Media|LocalFile|RemoteUrl|BotApiFileId|ReadableStream|array $file The uploaded file (an InputFile
+     *                                                                              constructor), if it was read
+     */
+    private function extractAudioInfo(bool $secret, Media|LocalFile|RemoteUrl|BotApiFileId|ReadableStream &$file, ?string $fileName, ?callable $callback, ?Cancellation $cancellation, ?string &$mimeType, array &$attributes, mixed &$thumb): void
     {
         if (!Tools::canUseFFmpeg($cancellation)) {
             if ($secret) {
@@ -2073,7 +2078,11 @@ trait FilesAbstraction
         $file['mime_type'] = $mimeType;
     }
 
-    private function extractVideoInfo(bool $secret, string $thumbSeek, Message|Media|LocalFile|RemoteUrl|BotApiFileId|ReadableStream &$file, ?string $fileName, ?callable $callback, ?Cancellation $cancellation, ?string &$mimeType, array &$attributes, mixed &$thumb): void
+    /**
+     * @param-out Media|LocalFile|RemoteUrl|BotApiFileId|ReadableStream|array $file The uploaded file (an InputFile
+     *                                                                              constructor), if it was read
+     */
+    private function extractVideoInfo(bool $secret, string $thumbSeek, Media|LocalFile|RemoteUrl|BotApiFileId|ReadableStream &$file, ?string $fileName, ?callable $callback, ?Cancellation $cancellation, ?string &$mimeType, array &$attributes, mixed &$thumb): void
     {
         if (!Tools::canUseFFmpeg($cancellation)) {
             if ($secret) {

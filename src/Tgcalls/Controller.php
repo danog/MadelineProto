@@ -203,6 +203,7 @@ final class Controller implements VideoCodecObserver, SignalingServiceObserver, 
 
     public function __construct(
         private readonly PrivateCallController $call,
+        #[\SensitiveParameter]
         string $authKey,
         private readonly bool $outgoing,
         private readonly SignalingProtocolVersion $version,

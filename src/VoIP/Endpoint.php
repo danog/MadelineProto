@@ -56,6 +56,7 @@ final class Endpoint
         private readonly string $peerTag,
         private readonly bool $reflector,
         private readonly bool $creator,
+        #[\SensitiveParameter]
         private readonly string $authKey,
         private readonly MessageHandler $handler
     ) {

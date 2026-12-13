@@ -112,7 +112,7 @@ final class Client extends ClientAbstract
             }
             if ($arg instanceof Cancellation) {
                 $wrapper = Wrapper::create($arguments, $this->session, $this->logger);
-                $wrapper->wrap($arg);
+                $wrapper->wrapObject($arg);
                 unset($arg, $arguments);
                 $arguments = $wrapper;
             }
@@ -212,7 +212,7 @@ final class Client extends ClientAbstract
      *
      * Everything but raw streams is uploaded by the IPC server, which can resume interrupted uploads.
      *
-     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|ReadableStream|array|resource $file      File, URL or Telegram file to upload
+     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|Media|ReadableStream|array|resource $file      File, URL or Telegram file to upload
      * @param string                                                                       $fileName  File name
      * @param callable                                                                     $cb        Callback
      * @param boolean                                                                      $encrypted Whether to encrypt file for secret chats

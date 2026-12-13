@@ -158,11 +158,8 @@ final class DoHConnector implements SocketConnector
             return ResourceSocket::fromClientSocket($socket, $socketContext->getTlsContext());
         }
 
-        // This is reached if either all URIs failed or the maximum number of attempts is reached.
-        if ($e) {
-            throw $e;
-        }
-        throw new AssertionError("Unreachable!");
+        // All URIs failed (there's always at least one).
+        throw $e;
     }
 
     /**

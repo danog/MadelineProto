@@ -127,49 +127,77 @@ final class Wrapper extends ClientAbstract
     public function wrap(mixed &$callback, bool $wrapObjects = true): void
     {
         if (\is_object($callback) && $wrapObjects) {
-            if ($callback instanceof Cancellation) {
-                if ($callback->isRequested()) {
-                    // The IPC server only learns about cancellations asynchronously: don't even start the call.
-                    $this->disconnect();
-                    $callback->throwIfRequested();
-                }
-                $callback = new WrappedCancellation($callback);
-                $this->cancellations[] = $callback;
-            }
-            if ($callback instanceof FileCallbackInterface) {
-                $file = $callback->getFile();
-                if ($file instanceof ByteStreamReadableStream) {
-                    $this->wrap($file, true);
-                    $callback = new MadelineProtoFileCallback($file, $callback);
-                }
-            }
-            $ids = [];
-            foreach (get_class_methods($callback) as $method) {
-                $id = $this->id++;
-                $this->callbacks[$id] = [$callback, $method];
-                $ids[$method] = $id;
-            }
-            $class = null;
-            if ($callback instanceof ByteStreamReadableStream) {
-                $class = method_exists($callback, 'seek') ? SeekableReadableStream::class : ReadableStream::class;
-            } elseif ($callback instanceof ByteStreamWritableStream) {
-                $class = method_exists($callback, 'seek') ? SeekableWritableStream::class : WritableStream::class;
-            } elseif ($callback instanceof FileCallbackInterface) {
-                $class = FileCallback::class;
-            } elseif ($callback instanceof WrappedCancellation) {
-                $class = WrapperCancellation::class;
-            }
-            if (!$class) {
-                return;
-            }
-            $callback = [$class, $ids]; // Will be re-filled later
-            $this->callbackIds[] = &$callback;
+            $this->wrapObject($callback);
         } elseif (\is_callable($callback)) {
             $id = $this->id++;
             $this->callbacks[$id] = self::copy($callback);
             $callback = $id;
             $this->callbackIds[] = &$callback;
         }
+    }
+    /**
+     * Wrap the methods of an object.
+     *
+     * @param object $callback Object to wrap
+     *
+     * @param-out object|list{class-string, array<string, int>} $callback
+     */
+    public function wrapObject(object &$callback): void
+    {
+        if ($callback instanceof Cancellation) {
+            if ($callback->isRequested()) {
+                // The IPC server only learns about cancellations asynchronously: don't even start the call.
+                $this->disconnect();
+                $callback->throwIfRequested();
+            }
+            $callback = new WrappedCancellation($callback);
+            $this->cancellations[] = $callback;
+        }
+        if ($callback instanceof FileCallbackInterface) {
+            $file = $callback->getFile();
+            if ($file instanceof ByteStreamReadableStream) {
+                $this->wrapObject($file);
+                /**
+                 * Only a class name and the IDs of the methods of the stream, now.
+                 *
+                 * @psalm-taint-escape file
+                 * @psalm-taint-escape ssrf
+                 * @psalm-taint-escape callable
+                 * @psalm-taint-escape url_component
+                 * @psalm-taint-escape url_path
+                 */
+                $wrapped = $file;
+                $callback = MadelineProtoFileCallback::replaceFile($callback, $wrapped);
+            }
+        }
+        /**
+         * An object of the application, whose methods are called: not a function name sent by Telegram, whose data is
+         * only deserialized to scalars, arrays and Bytes.
+         *
+         * @psalm-taint-escape callable
+         */
+        $object = $callback;
+        $ids = [];
+        foreach (get_class_methods($object) as $method) {
+            $id = $this->id++;
+            $this->callbacks[$id] = [$object, $method];
+            $ids[$method] = $id;
+        }
+        $class = null;
+        if ($callback instanceof ByteStreamReadableStream) {
+            $class = method_exists($callback, 'seek') ? SeekableReadableStream::class : ReadableStream::class;
+        } elseif ($callback instanceof ByteStreamWritableStream) {
+            $class = method_exists($callback, 'seek') ? SeekableWritableStream::class : WritableStream::class;
+        } elseif ($callback instanceof FileCallbackInterface) {
+            $class = FileCallback::class;
+        } elseif ($callback instanceof WrappedCancellation) {
+            $class = WrapperCancellation::class;
+        }
+        if (!$class) {
+            return;
+        }
+        $callback = [$class, $ids]; // Will be re-filled later
+        $this->callbackIds[] = &$callback;
     }
     /**
      * Get copy of data.

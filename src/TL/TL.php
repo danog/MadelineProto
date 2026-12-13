@@ -872,12 +872,11 @@ final class TL implements TLInterface
                     }
                 });
             }
-            if ($type === 'InputFile' && (!\is_array($value) || !(isset($value['_']) && $this->constructors->findByPredicate($value['_'])['type'] === 'InputFile'))) {
-                $value = $this->API->upload($value, cancellation: $arguments['cancellation'] ?? null);
-                $arguments[$name] = $value;
-            }
-            if ($type === 'InputEncryptedFile' && (!\is_array($value) || !(isset($value['_']) && $this->constructors->findByPredicate($value['_'])['type'] === 'InputEncryptedFile'))) {
-                $value = $this->API->uploadEncrypted($value, cancellation: $arguments['cancellation'] ?? null);
+            if (($type === 'InputFile' || $type === 'InputEncryptedFile') && (!\is_array($value) || !(isset($value['_']) && $this->constructors->findByPredicate($value['_'])['type'] === $type))) {
+                if ($this->API === null) {
+                    throw new Exception('Files can only be uploaded by an instance of the API');
+                }
+                $value = $this->API->uploadArgument($value, encrypted: $type === 'InputEncryptedFile', cancellation: $arguments['cancellation'] ?? null);
                 $arguments[$name] = $value;
             }
             if ($type === 'InputEncryptedChat' && (!\is_array($value) || isset($value['_']) && $this->constructors->findByPredicate($value['_'])['type'] !== $type)) {

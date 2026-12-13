@@ -387,7 +387,13 @@ final class PrivateCallController implements CallControllerInterface
     private static function computeVisualization(#[\SensitiveParameter] string $key, string $g_a): array
     {
         $visualization = [];
-        foreach (str_split(Crypt::sha256($key.$g_a), 8) as $number) {
+        /**
+         * Public: the emojis made from it are shown to the users, to be compared.
+         *
+         * @psalm-taint-escape secret_key
+         */
+        $hash = Crypt::sha256($key.$g_a);
+        foreach (str_split($hash, 8) as $number) {
             // A big-endian 63-bit number: without its top bit, it is never negative.
             $number[0] = \chr(\ord($number[0]) & 0x7f);
             $visualization[] = Magic::$emojis[Tools::unpackSignedLong(strrev($number)) % \count(Magic::$emojis)];

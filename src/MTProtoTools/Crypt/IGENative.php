@@ -25,7 +25,7 @@ final class IGENative extends IGE
 
     private readonly LocalMutex $mutex;
 
-    protected function __construct(private readonly string $key, private string $iv)
+    protected function __construct(#[\SensitiveParameter] private readonly string $key, #[\SensitiveParameter] private string $iv)
     {
         if (\strlen($key) !== 32 || \strlen($iv) !== 32) {
             throw new ValueError('AES-256-IGE requires a 32-byte key and IV');

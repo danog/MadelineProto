@@ -495,9 +495,9 @@ final class Connection
                     )
                 ) {
                     if ($arguments['invoice_media']['file'] instanceof FileCallbackInterface) {
-                        $arguments['invoice_media']['file'] = new FileCallback(
-                            new ReadableBuffer(buffer($arguments['invoice_media']['file']->getFile(), $arguments['cancellation'] ?? null)),
-                            $arguments['invoice_media']['file']
+                        $arguments['invoice_media']['file'] = FileCallback::replaceFile(
+                            $arguments['invoice_media']['file'],
+                            new ReadableBuffer(buffer($arguments['invoice_media']['file']->getFile(), $arguments['cancellation'] ?? null))
                         );
                     } else {
                         $arguments['invoice_media']['file'] = new ReadableBuffer(buffer($arguments['invoice_media']['file'], $arguments['cancellation'] ?? null));
@@ -530,9 +530,9 @@ final class Connection
                     )
                 ) {
                     if ($arguments['media']['file'] instanceof FileCallbackInterface) {
-                        $arguments['media']['file'] = new FileCallback(
-                            new ReadableBuffer(buffer($arguments['media']['file']->getFile(), $arguments['cancellation'] ?? null)),
-                            $arguments['media']['file']
+                        $arguments['media']['file'] = FileCallback::replaceFile(
+                            $arguments['media']['file'],
+                            new ReadableBuffer(buffer($arguments['media']['file']->getFile(), $arguments['cancellation'] ?? null))
                         );
                     } else {
                         $arguments['media']['file'] = new ReadableBuffer(buffer($arguments['media']['file'], $arguments['cancellation'] ?? null));
@@ -565,7 +565,7 @@ final class Connection
                     )
                     && $this->API->getSettings()->getFiles()->getAllowAutomaticUpload()
                 ) {
-                    $arguments['file'] = ($this->API->uploadEncrypted($arguments['file'], cancellation: $arguments['cancellation'] ?? null));
+                    $arguments['file'] = $this->API->uploadArgument($arguments['file'], encrypted: true, cancellation: $arguments['cancellation'] ?? null);
                 }
                 if (isset($arguments['file']['key'])) {
                     $arguments['message']['media']['key'] = $arguments['file']['key'];
