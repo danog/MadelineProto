@@ -453,17 +453,19 @@ final class SecretChatController implements Stringable
                     $this->completeRekey($action);
                     return;
                 case 'decryptedMessageActionNotifyLayer':
-                    if ($action['layer'] > $this->remoteLayer) {
-                        $this->API->logger("Applying layer {$action['layer']} notification in $this");
-                        $this->remoteLayer = $action['layer'];
-                        if ($action['layer'] >= 46 && time() - $this->public->created > 15) {
+                    /** @var int $layer decryptedMessageActionNotifyLayer.layer:int, deserialized according to the schema */
+                    $layer = $action['layer'];
+                    if ($layer > $this->remoteLayer) {
+                        $this->API->logger("Applying layer $layer notification in $this");
+                        $this->remoteLayer = $layer;
+                        if ($layer >= 46 && time() - $this->public->created > 15) {
                             $this->notifyLayer();
                         }
-                        if ($action['layer'] >= 73) {
+                        if ($layer >= 73) {
                             $this->mtproto = 2;
                         }
                     } else {
-                        $this->API->logger("Ignoring layer {$action['layer']} notification in $this");
+                        $this->API->logger("Ignoring layer $layer notification in $this");
                     }
                     return;
                 case 'decryptedMessageActionSetMessageTTL':
@@ -656,6 +658,7 @@ final class SecretChatController implements Stringable
 
     private function checkSecretOutSeqNo(array $message): \Generator
     {
+        /** @var int $seqno decryptedMessageLayer.out_seq_no:int, deserialized according to the schema */
         $seqno = $message['message']['decrypted_message']['out_seq_no'];
         $seqno = ($seqno - $this->in_seq_no_base) >> 1;
         $C_plus_one = $this->in_seq_no;

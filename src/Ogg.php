@@ -342,6 +342,8 @@ final class Ogg
                             $ignore = true;
                             continue;
                         }
+                        // Too short a header makes unpack() warn, which throws (Exception::exceptionErrorHandler)
+                        /** @var array{version: int, channel_count: int, pre_skip: int, sample_rate: int, output_gain: int, channel_mapping_family: int} $opus_head */
                         $opus_head = unpack('Cversion/Cchannel_count/vpre_skip/Vsample_rate/voutput_gain/Cchannel_mapping_family/', substr($content, 8));
                         if ($opus_head['channel_mapping_family']) {
                             $opus_head['channel_mapping'] = unpack('Cstream_count/Ccoupled_count/C*channel_mapping', substr($content, 19));

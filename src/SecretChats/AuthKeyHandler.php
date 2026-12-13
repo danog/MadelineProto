@@ -200,7 +200,11 @@ trait AuthKeyHandler
     public function getSecretChatController(array|int $chat): SecretChatController
     {
         if (\is_array($chat)) {
-            switch ($chat['_']) {
+            $type = $chat['_'] ?? null;
+            if (!\is_string($type)) {
+                throw new AssertionError("The secret chat must be a secret chat ID or a constructor, got an array without a constructor name!");
+            }
+            switch ($type) {
                 case 'updateEncryption':
                     $chat = $chat['chat']['id'];
                     break;
@@ -215,7 +219,7 @@ trait AuthKeyHandler
                     $chat = $chat['chat_id'];
                     break;
                 default:
-                    throw new AssertionError("Unknown update type {$chat['_']} provided!");
+                    throw new AssertionError("Unknown update type $type provided!");
             }
         } elseif (DialogId::isSecretChat($chat)) {
             $chat = DialogId::toSecretChatId($chat);

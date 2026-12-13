@@ -164,11 +164,13 @@ trait AuthKeyHandler
      */
     public function postponeCallUpdate(array $update): bool
     {
-        $id = $update['phone_call']['id'];
+        /** @var array{_: string, id: int, ...} $phoneCall updatePhoneCall.phone_call:PhoneCall, deserialized according to the schema */
+        $phoneCall = $update['phone_call'];
+        $id = $phoneCall['id'];
         if (isset($this->postponedCallUpdates[$id])
-            || ($this->pendingCalls && !isset($this->calls[$id]) && $update['phone_call']['_'] !== 'phoneCallRequested')
+            || ($this->pendingCalls && !isset($this->calls[$id]) && $phoneCall['_'] !== 'phoneCallRequested')
         ) {
-            $this->logger->logger("Postponing {$update['phone_call']['_']} of untracked call $id until phone.requestCall returns", Logger::VERBOSE);
+            $this->logger->logger("Postponing {$phoneCall['_']} of untracked call $id until phone.requestCall returns", Logger::VERBOSE);
             $this->postponedCallUpdates[$id][] = $update;
             return true;
         }

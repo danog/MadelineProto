@@ -85,6 +85,9 @@ final class InputConverter
             if (\is_array($file) && !isset($file['_']) && isset($file['id']) && array_is_list($media)) {
                 // Bot API InputRichMessageMedia
                 $id = $file['id'];
+                if (!\is_string($id) && !\is_int($id)) {
+                    throw new Exception('The id of a rich message file must be a string, got '.get_debug_type($id));
+                }
                 $file = $file['media'] ?? null;
             }
             if (\is_array($file) && !isset($file['_'])) {
@@ -287,6 +290,9 @@ final class InputConverter
             return $block;
         }
         $type = $block['type'] ?? throw new Exception('The type of the rich block must be specified');
+        if (!\is_string($type)) {
+            throw new Exception('The type of the rich block must be a string, got '.get_debug_type($type));
+        }
         return match ($type) {
             'heading' => self::heading($block['size'] ?? null, $this->text($block['text'] ?? null)),
             'paragraph' => ['_' => 'pageBlockParagraph', 'text' => $this->text($block['text'] ?? null)],
@@ -341,7 +347,7 @@ final class InputConverter
      */
     private static function assertNoRawMedia(array $block): void
     {
-        if (\in_array($block['_'] ?? null, ['pageBlockPhoto', 'pageBlockVideo', 'pageBlockAudio', 'pageBlockDocument', 'textImage'], true)) {
+        if (isset($block['_']) && \is_string($block['_']) && \in_array($block['_'], ['pageBlockPhoto', 'pageBlockVideo', 'pageBlockAudio', 'pageBlockDocument', 'textImage'], true)) {
             throw new Exception("Raw {$block['_']} constructors can only be sent in a raw inputRichMessage, with their media in its photos and documents: use Bot API media blocks instead");
         }
         foreach ($block as $value) {
@@ -371,7 +377,9 @@ final class InputConverter
     {
         $media = $block[$type] ?? throw new Exception("The $type of the $type block must be specified");
         if (\is_array($media) && !isset($media['_']) && isset($media['type']) && $media['type'] !== $type) {
-            throw new Exception("Unexpected media type \"{$media['type']}\" for block \"$type\"");
+            throw new Exception(\is_string($media['type'])
+                ? "Unexpected media type \"{$media['type']}\" for block \"$type\""
+                : "The type of the media of the $type block must be a string, got ".get_debug_type($media['type']));
         }
         $input = ($this->resolveMedia)($type, $media);
         if ($type === 'photo') {
@@ -747,6 +755,9 @@ final class InputConverter
             return ['_' => 'textConcat', 'texts' => array_map($this->text(...), $text)];
         }
         $type = $text['type'] ?? throw new Exception('The type of the rich text must be specified');
+        if (!\is_string($type)) {
+            throw new Exception('The type of the rich text must be a string, got '.get_debug_type($type));
+        }
         $inner = fn (): array => $this->text($text['text'] ?? null);
         return match ($type) {
             'bold' => ['_' => 'textBold', 'text' => $inner()],
