@@ -26,11 +26,13 @@ use Amp\TimeoutCancellation;
 use Amp\TimeoutException;
 use danog\AsyncOrm\Driver\MemoryArray;
 use danog\MadelineProto\Ipc\Client;
+use danog\MadelineProto\Ipc\Connector;
 use danog\MadelineProto\Ipc\ExitFailure;
 use danog\MadelineProto\Ipc\Wrapper;
 use danog\MadelineProto\Logger;
 use danog\MadelineProto\MTProto;
 use danog\MadelineProto\SessionPaths;
+use danog\MadelineProto\Settings\Ipc;
 use danog\MadelineProto\Settings\Logger as SettingsLogger;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -122,7 +124,7 @@ final class GetUpdatesCancellationTest extends TestCase
 
         [$a, $b] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
         $server = new ChannelledSocket(new ReadableResourceStream($b), new WritableResourceStream($b));
-        $client = new Client(new ChannelledSocket(new ReadableResourceStream($a), new WritableResourceStream($a)), $session, $logger);
+        $client = new Client(new ChannelledSocket(new ReadableResourceStream($a), new WritableResourceStream($a)), Connector::fromSettings($session, new Ipc), $logger);
 
         // What Server and ServerCallback do with a call: the client connects to the callback server first.
         $callback = async(static function () use ($callbackServer): ChannelledSocket {
