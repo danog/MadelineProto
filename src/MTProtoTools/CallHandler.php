@@ -51,7 +51,7 @@ trait CallHandler
             'method',
             $method,
             $args,
-            fn (array $args) => ($this->datacenter->waitGetConnection($datacenter ?? $this->datacenter->currentDatacenter, self::getSessionAffinity($args)))->methodCallAsyncRead($method, $args),
+            fn (array $args): mixed => ($this->datacenter->waitGetConnection($datacenter ?? $this->datacenter->currentDatacenter, self::getSessionAffinity($args)))->methodCallAsyncRead($method, $args),
         );
     }
     /**
@@ -72,10 +72,13 @@ trait CallHandler
      *
      * Best effort: the same peer given in different forms (a username and an ID, say) may use different sessions.
      *
+     * @param array{peer?: mixed, ...} $args
+     *
      * @psalm-pure
      */
     private static function getSessionAffinity(array $args): ?string
     {
+        /** @var int|string|object|array{user_id?: int|string, chat_id?: int|string, channel_id?: int|string, ...}|null */
         $peer = $args['peer'] ?? null;
         if (\is_array($peer)) {
             $peer = $peer['user_id'] ?? $peer['chat_id'] ?? $peer['channel_id'] ?? null;

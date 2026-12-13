@@ -2453,7 +2453,7 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
     /**
      * @internal
      *
-     * @psalm-external-mutation-free
+     * @param array{tmp_sessions?: int, ...} $config
      */
     public function populateConfig(array $config, ?Connection $connection = null): void
     {
@@ -2464,7 +2464,11 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
             $this->datacenter->setMainSessionCount($config['tmp_sessions'] ?? null);
         }
     }
-    /** @internal */
+    /**
+     * @internal
+     *
+     * @param array{tmp_sessions?: int, ...} $authorization
+     */
     public function handleAuthorization(array $authorization, Connection $connection): void
     {
         $this->datacenter->setMainSessionCount($authorization['tmp_sessions'] ?? null);
