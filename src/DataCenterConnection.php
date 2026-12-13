@@ -121,6 +121,7 @@ final class DataCenterConnection implements SimpleSubscriber
     /**
      * Backed up messages.
      *
+     * @var array<MTProtoOutgoingMessage>
      */
     private array $backup = [];
     /**
@@ -161,7 +162,7 @@ final class DataCenterConnection implements SimpleSubscriber
             $this->API->isCdn($this->datacenter),
             $this->datacenter,
             $this->API->loginState,
-            $firstSession?->auth ?? ($media ? $this->API->datacenter->getDataCenterConnection(-$this->datacenter)->auth : null)
+            $firstSession->auth ?? ($media ? $this->API->datacenter->getDataCenterConnection(-$this->datacenter)->auth : null)
         );
         $this->auth->connectionState->subscribe($this);
     }
@@ -483,6 +484,7 @@ final class DataCenterConnection implements SimpleSubscriber
         }
         $this->API->logger("Sending $message of the closed session to DC {$this->getLabel()} through the first one");
         $firstSession = $this->firstSession;
+        Assert::notNull($firstSession);
         EventLoop::queue(static function () use ($firstSession, $message): void {
             $firstSession->waitGetConnection()->sendMessage($message);
         });

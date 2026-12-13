@@ -48,6 +48,7 @@ final class NewAuthKey implements SimpleSubscriber
     private ?int $authedDcId;
 
     /**
+     * @param Publisher<LoginState> $loginState
      * @param ?self $mainKey The key of the main DC, for a key derived from it (a media DC, or a parallel session of
      *                       the main DC, see DataCenterConnection::setSessionCount): it uses the same permanent key,
      *                       copied once the main key is authorized, with its own temporary key bound to it.

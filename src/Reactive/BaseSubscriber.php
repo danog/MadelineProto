@@ -21,7 +21,7 @@ namespace danog\MadelineProto\Reactive;
 /**
  * @internal
  *
- * @template T
+ * @template-contravariant T
  * @psalm-mutable
  */
 interface BaseSubscriber

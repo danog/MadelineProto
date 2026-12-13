@@ -163,7 +163,7 @@ final class DataCenter implements SimpleSubscriber
     private function applySessionCounts(): void
     {
         foreach ($this->list as $dc => $socket) {
-            if (\is_int($dc) && !$socket->auth->isMedia && !$socket->auth->isCdn) {
+            if (!$socket->auth->isMedia && !$socket->auth->isCdn) {
                 $socket->setSessionCount($this->getSessionCount($dc));
             }
         }
