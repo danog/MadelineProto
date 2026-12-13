@@ -126,6 +126,8 @@ final class Connection extends SettingsAbstract
 
     /**
      * Initial DC list, see setDcList().
+     *
+     * @var array{ipv4: array<int, array{ip_address: string, port: int, tcpo_only: bool}>, ipv6: array<int, array{ip_address: string, port: int, tcpo_only: bool}>}
      */
     protected array $dcList = [
         'ipv4' => [
@@ -145,6 +147,8 @@ final class Connection extends SettingsAbstract
     ];
     /**
      * Initial test DC list, see setTestDcList().
+     *
+     * @var array{ipv4: array<int, array{ip_address: string, port: int, tcpo_only: bool}>, ipv6: array<int, array{ip_address: string, port: int, tcpo_only: bool}>}
      */
     protected array $testDcList = [
         'ipv4' => [
@@ -699,8 +703,6 @@ final class Connection extends SettingsAbstract
      * Before logging in, MadelineProto uses the first DC of the list (of the IP version chosen with setIpv6()).
      *
      * @param array<'ipv4'|'ipv6', array<int, array{ip_address: string, port: int, tcpo_only?: bool}>> $dcList DC list, the DC IDs must be between 1 and 10000.
-     *
-     * @psalm-external-mutation-free
      */
     public function setDcList(array $dcList): self
     {
@@ -725,8 +727,6 @@ final class Connection extends SettingsAbstract
      * MadelineProto numbers the test DCs from 10001 (DC 2 is 10002): in test mode, it adds 10000 to the IDs of the DCs returned by help.getConfig.
      *
      * @param array<'ipv4'|'ipv6', array<int, array{ip_address: string, port: int, tcpo_only?: bool}>> $testDcList Test DC list, the DC IDs must be above 10000.
-     *
-     * @psalm-external-mutation-free
      */
     public function setTestDcList(array $testDcList): self
     {
@@ -746,13 +746,15 @@ final class Connection extends SettingsAbstract
     {
         $list = $this->testMode ? $this->testDcList : $this->dcList;
         [$preferred, $other] = $this->ipv6 ? ['ipv6', 'ipv4'] : ['ipv4', 'ipv6'];
-        return array_key_first($list[$preferred] ?: $list[$other]);
+        $dc = array_key_first($list[$preferred] ?: $list[$other]);
+        \assert($dc !== null, 'The lists have at least one DC, see normalizeDcList()');
+        return $dc;
     }
 
     /**
      * Validate a DC list, adding the default values.
      *
-     * @psalm-pure
+     * @return array{ipv4: array<int, array{ip_address: string, port: int, tcpo_only: bool}>, ipv6: array<int, array{ip_address: string, port: int, tcpo_only: bool}>}
      */
     private static function normalizeDcList(array $dcList, bool $test): array
     {
@@ -760,13 +762,13 @@ final class Connection extends SettingsAbstract
         if ($unknown = array_diff(array_keys($dcList), ['ipv4', 'ipv6'])) {
             throw new Exception("Unknown keys in the $kind: ".implode(', ', $unknown).', only ipv4 and ipv6 are allowed!');
         }
-        $result = [];
+        $result = ['ipv4' => [], 'ipv6' => []];
         foreach (['ipv4', 'ipv6'] as $version) {
-            $result[$version] = [];
-            if (!\is_array($dcList[$version] ?? [])) {
+            $list = $dcList[$version] ?? [];
+            if (!\is_array($list)) {
                 throw new Exception("The $version list of the $kind must be an array!");
             }
-            foreach ($dcList[$version] ?? [] as $id => $dc) {
+            foreach ($list as $id => $dc) {
                 if (!\is_int($id) || $id === 0 || ($test ? abs($id) <= 10000 : abs($id) > 10000)) {
                     throw new Exception("Invalid DC ID $id in the $version list of the $kind: ".($test ? 'test DC IDs must be above 10000 (below -10000 for media DCs)' : 'DC IDs must be between 1 and 10000 (-1 and -10000 for media DCs)').'!');
                 }
