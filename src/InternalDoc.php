@@ -3110,7 +3110,7 @@ abstract class InternalDoc
     /**
      * Upload file.
      *
-     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|ReadableStream|array|resource $file      File, URL or Telegram file to upload
+     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|Media|ReadableStream|array|resource $file      File, URL or Telegram file to upload
      * @param string                                                                       $fileName  File name
      * @param callable                                                                     $cb        Callback
      * @param boolean                                                                      $encrypted Whether to encrypt file for secret chats
@@ -3213,7 +3213,7 @@ abstract class InternalDoc
     /**
      * Upload file to secret chat.
      *
-     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|ReadableStream|array|resource $file      File, URL or Telegram file to upload
+     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|Media|ReadableStream|array|resource $file      File, URL or Telegram file to upload
      * @param string                             $fileName File name
      * @param callable                           $cb       Callback
      *

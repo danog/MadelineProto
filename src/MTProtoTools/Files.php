@@ -623,7 +623,7 @@ trait Files
      *
      * @param array<int, string> $igeStates Encryption state after each part
      */
-    private function markPartUploaded(string $stateKey, int $part, array &$igeStates): void
+    private function markPartUploaded(string $stateKey, int $part, #[\SensitiveParameter] array &$igeStates): void
     {
         if (!isset($this->resumableUploads[$stateKey])) {
             return;
@@ -1464,8 +1464,16 @@ trait Files
         if (!file_exists($file)) {
             touch($file);
         }
-        $file = realpath($file);
-        Assert::notEmpty($file);
+        /**
+         * The path of an existing file, not a URL.
+         *
+         * @psalm-taint-escape ssrf
+         * @psalm-taint-escape url_component
+         * @psalm-taint-escape url_path
+         */
+        $path = realpath($file);
+        Assert::notEmpty($path);
+        $file = $path;
         $messageMedia = ($this->getDownloadInfo($messageMedia));
         $size = getSize($file);
         $stream = openFile($file, 'cb');

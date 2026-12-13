@@ -366,17 +366,16 @@ trait UpdateHandler
 
             Assert::nullOrPositiveInteger($limit);
 
-            if ($timeout === INF) {
-                $timeout = null;
-            } elseif ($timeout !== null) {
+            $timedOut = null;
+            if ($timeout !== null && $timeout !== INF) {
                 self::$getUpdatesTimeout ??= new TimeoutException("Operation timed out");
                 $deferred = new DeferredCancellation;
                 $id = EventLoop::delay($timeout, static fn () => $deferred->cancel(self::$getUpdatesTimeout));
-                $timeout = $deferred->getCancellation();
+                $timedOut = $deferred->getCancellation();
             }
-            $wait = $timeout !== null && $cancellation !== null
-                ? new CompositeCancellation($timeout, $cancellation)
-                : $timeout ?? $cancellation;
+            $wait = $timedOut !== null && $cancellation !== null
+                ? new CompositeCancellation($timedOut, $cancellation)
+                : $timedOut ?? $cancellation;
 
             do {
                 if (!$this->getUpdatesQueue->count()) {
@@ -386,7 +385,7 @@ trait UpdateHandler
                     } catch (CancelledException $e) {
                         // Only our own timeout returns what was received so far: a cancellation of the caller
                         // (even one by a TimeoutCancellation of its own) is thrown.
-                        if ($cancellation?->isRequested() || !$timeout?->isRequested()) {
+                        if ($cancellation?->isRequested() || !$timedOut?->isRequested()) {
                             throw $e;
                         }
                     }
@@ -408,11 +407,11 @@ trait UpdateHandler
                     ksort($updates);
                     return array_values($updates);
                 }
-            } while (!$timeout?->isRequested());
+            } while (!$timedOut?->isRequested());
             return [];
         } finally {
             $this->usingGetUpdates = false;
-            if ($id !== null && !$timeout->isRequested()) {
+            if ($id !== null) {
                 EventLoop::cancel($id);
             }
         }

@@ -99,6 +99,7 @@ final class EncryptedConnection
      * @psalm-mutation-free
      */
     public function __construct(
+        #[\SensitiveParameter]
         private readonly string $authKey,
         private readonly bool $outgoing,
         private readonly SignalingServiceObserver $owner,

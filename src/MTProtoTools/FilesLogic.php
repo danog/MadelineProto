@@ -325,7 +325,7 @@ trait FilesLogic
     /**
      * Upload file to secret chat.
      *
-     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|ReadableStream|array|resource $file      File, URL or Telegram file to upload
+     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|Media|ReadableStream|array|resource $file      File, URL or Telegram file to upload
      * @param string                             $fileName File name
      * @param callable                           $cb       Callback
      *
@@ -337,6 +337,34 @@ trait FilesLogic
     }
 
     /**
+     * Upload a file passed in the arguments of a raw method call.
+     *
+     * @internal
+     *
+     * @param mixed $file See upload(), which rejects anything else
+     *
+     * @return array InputFile constructor
+     */
+    public function uploadArgument(mixed $file, bool $encrypted = false, ?Cancellation $cancellation = null): array
+    {
+        /**
+         * The arguments also hold data received from Telegram, but none that upload() takes a path, a URL or a callback
+         * from: that's only done for LocalFile, RemoteUrl and FileCallbackInterface objects, created by the
+         * application, while Telegram's data is deserialized to scalars, arrays and Bytes.
+         *
+         * @var FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|Media|ReadableStream|array|resource $source
+         *
+         * @psalm-taint-escape file
+         * @psalm-taint-escape ssrf
+         * @psalm-taint-escape callable
+         * @psalm-taint-escape url_component
+         * @psalm-taint-escape url_path
+         */
+        $source = $file;
+        return $this->upload($source, encrypted: $encrypted, cancellation: $cancellation);
+    }
+
+    /**
      * @internal
      */
     public function processMedia(array &$media, ?Cancellation $cancellation, bool $upload = false): void
@@ -344,10 +372,7 @@ trait FilesLogic
         if ($media['_'] === 'inputMediaPhotoExternal') {
             $media['_'] = 'inputMediaUploadedPhoto';
             if ($media['url'] instanceof FileCallbackInterface) {
-                $media['file'] = new FileCallback(
-                    new RemoteUrl($media['url']->getFile()),
-                    $media['url']
-                );
+                $media['file'] = FileCallback::replaceFile($media['url'], new RemoteUrl($media['url']->getFile()));
             } else {
                 $media['file'] = new RemoteUrl($media['url']);
             }
@@ -355,10 +380,7 @@ trait FilesLogic
         } elseif ($media['_'] === 'inputMediaDocumentExternal') {
             $media['_'] = 'inputMediaUploadedDocument';
             if ($media['url'] instanceof FileCallbackInterface) {
-                $media['file'] = new FileCallback(
-                    new RemoteUrl($url = $media['url']->getFile()),
-                    $media['url']
-                );
+                $media['file'] = FileCallback::replaceFile($media['url'], new RemoteUrl($url = $media['url']->getFile()));
             } else {
                 $media['file'] = new RemoteUrl($url = $media['url']);
             }
@@ -369,16 +391,16 @@ trait FilesLogic
             );
         }
         if ($upload && isset($media['file']) && !\is_array($media['file'])) {
-            $media['file'] = $this->upload($media['file'], cancellation: $cancellation);
+            $media['file'] = $this->uploadArgument($media['file'], cancellation: $cancellation);
         }
         if ($upload && isset($media['thumb']) && !\is_array($media['thumb'])) {
-            $media['thumb'] = $this->upload($media['thumb'], cancellation: $cancellation);
+            $media['thumb'] = $this->uploadArgument($media['thumb'], cancellation: $cancellation);
         }
     }
     /**
      * Upload file.
      *
-     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|ReadableStream|array|resource $file      File, URL or Telegram file to upload
+     * @param FileCallbackInterface|LocalFile|RemoteUrl|BotApiFileId|Media|ReadableStream|array|resource $file      File, URL or Telegram file to upload
      * @param string                                                                       $fileName  File name
      * @param callable                                                                     $cb        Callback
      * @param boolean                                                                      $encrypted Whether to encrypt file for secret chats

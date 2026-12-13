@@ -71,7 +71,7 @@ final class Crypt
      *
      * @psalm-taint-specialize
      */
-    public static function sha1(string $data): string
+    public static function sha1(#[\SensitiveParameter] string $data): string
     {
         /** @psalm-suppress WeakHash Required by Telegram MTProto protocol */
         return self::native() ? NativeHash::digest('sha1', $data) : sha1($data, true);
@@ -147,7 +147,7 @@ final class Crypt
      *
      * @psalm-taint-specialize
      */
-    public static function sha256(string $data): string
+    public static function sha256(#[\SensitiveParameter] string $data): string
     {
         if (self::native()) {
             return NativeHash::digest('sha256', $data);
@@ -294,7 +294,7 @@ final class Crypt
      * @psalm-taint-specialize
      * @psalm-taint-escape secret_key
      */
-    public static function ctrEncrypt(string $message, #[\SensitiveParameter] string $key, string $iv): string
+    public static function ctrEncrypt(string $message, #[\SensitiveParameter] string $key, #[\SensitiveParameter] string $iv): string
     {
         if (self::native()) {
             return NativeAesCtr::once($key, $iv, $message);
@@ -319,7 +319,7 @@ final class Crypt
      * @psalm-taint-specialize
      * @psalm-taint-escape secret_key
      */
-    public static function igeEncrypt(string $plaintext, #[\SensitiveParameter] string $key, string $iv): string
+    public static function igeEncrypt(string $plaintext, #[\SensitiveParameter] string $key, #[\SensitiveParameter] string $iv): string
     {
         if (\strlen($plaintext) <= self::NATIVE_SYNC_MAX && self::native()) {
             return NativeAesIge::encrypt($key, $iv, $plaintext);
@@ -336,7 +336,7 @@ final class Crypt
      * @psalm-taint-specialize
      * @psalm-taint-escape secret_key
      */
-    public static function igeDecrypt(string $ciphertext, #[\SensitiveParameter] string $key, string $iv): string
+    public static function igeDecrypt(string $ciphertext, #[\SensitiveParameter] string $key, #[\SensitiveParameter] string $iv): string
     {
         if (\strlen($ciphertext) <= self::NATIVE_SYNC_MAX && self::native()) {
             return NativeAesIge::decrypt($key, $iv, $ciphertext);

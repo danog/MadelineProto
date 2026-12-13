@@ -48,7 +48,7 @@ final class IGEPhp extends IGE
      */
     private ?array $decryptKeys = null;
 
-    protected function __construct(#[\SensitiveParameter] private readonly string $key, string $iv)
+    protected function __construct(#[\SensitiveParameter] private readonly string $key, #[\SensitiveParameter] string $iv)
     {
         if (\strlen($key) !== 32 || \strlen($iv) !== 32) {
             throw new ValueError('AES-256-IGE requires a 32-byte key and IV');
@@ -155,7 +155,7 @@ final class IGEPhp extends IGE
      * @param array{array<int, int>, array<int, int>, array<int, int>, array<int, int>} $invMixColumns
      * @return list<int>
      */
-    private static function decryptKeys(array $keys, array $invMixColumns): array
+    private static function decryptKeys(#[\SensitiveParameter] array $keys, array $invMixColumns): array
     {
         [$m0, $m1, $m2, $m3] = $invMixColumns;
         $result = [$keys[0], $keys[1], $keys[2], $keys[3], $keys[56], $keys[57], $keys[58], $keys[59]];
@@ -176,7 +176,7 @@ final class IGEPhp extends IGE
      * @param list<int> $keys
      * @param array{array<int, int>, array<int, int>, array<int, int>, array<int, int>, array<int, int>} $tables
      */
-    private static function encryptBlocks(string $text, array $keys, string $iv1, string $iv2, array $tables): string
+    private static function encryptBlocks(string $text, #[\SensitiveParameter] array $keys, #[\SensitiveParameter] string $iv1, #[\SensitiveParameter] string $iv2, array $tables): string
     {
         [$t0, $t1, $t2, $t3, $sbox] = $tables;
         $k0 = $keys[56];
@@ -332,7 +332,7 @@ final class IGEPhp extends IGE
      * @param list<int> $keys
      * @param array{array<int, int>, array<int, int>, array<int, int>, array<int, int>, array<int, int>} $tables
      */
-    private static function decryptBlocks(string $text, array $keys, string $iv1, string $iv2, array $tables): string
+    private static function decryptBlocks(string $text, #[\SensitiveParameter] array $keys, #[\SensitiveParameter] string $iv1, #[\SensitiveParameter] string $iv2, array $tables): string
     {
         [$t0, $t1, $t2, $t3, $sbox] = $tables;
         $k0 = $keys[0];

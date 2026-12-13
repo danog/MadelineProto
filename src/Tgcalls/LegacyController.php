@@ -72,6 +72,7 @@ final class LegacyController
 
     public function __construct(
         private readonly PrivateCallController $call,
+        #[\SensitiveParameter]
         private readonly string $authKey,
         private readonly bool $outgoing,
         private readonly DjLoop $dj,
