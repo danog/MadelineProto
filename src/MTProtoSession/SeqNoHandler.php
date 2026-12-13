@@ -50,13 +50,12 @@ trait SeqNoHandler
      * server created before it, and the server can send a message before a container it created earlier (a
      * standalone rpc_result followed by a container with the rpc_result and msgs_ack that precede it). Neither
      * TDLib nor tdesktop check more than the parity.
-     *
-     * @psalm-external-mutation-free
      */
     public function checkInSeqNo(MTProtoIncomingMessage $message): void
     {
-        if ($message->hasSeqNo() && ($message->getSeqNo() & 1) !== ($message->contentRelated ? 1 : 0)) {
-            $this->API->logger("The seqno {$message->getSeqNo()} of $message has the wrong parity", Logger::WARNING);
+        $seqNo = $message->getSeqNo();
+        if ($seqNo !== null && ($seqNo & 1) !== ($message->contentRelated ? 1 : 0)) {
+            $this->API->logger("The seqno $seqNo of $message has the wrong parity", Logger::WARNING);
         }
     }
 }
