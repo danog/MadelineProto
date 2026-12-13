@@ -1120,7 +1120,7 @@ abstract class Tools extends AsyncTools
             if (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
                 return $serverName;
             }
-            if (!isset($parts[1]) || !ctype_digit($parts[1]) || (int) $parts[1] < 1 || (int) $parts[1] > 65535) {
+            if (!ctype_digit($parts[1]) || (int) $parts[1] < 1 || (int) $parts[1] > 65535) {
                 throw new \AssertionError('Invalid server name!');
             }
             $host = $parts[0];
