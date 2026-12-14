@@ -20,6 +20,12 @@ declare(strict_types=1);
 
 namespace danog\MadelineProto\MTProto;
 
+/**
+ * Calls of MadelineProto's own session mechanics.
+ *
+ * Calls with a special method type are made as the account the session is authorized as: when logged in through a
+ * business connection, they're the bot's, and are never sent through the connection.
+ */
 enum SpecialMethodType
 {
     case UNAUTHED_METHOD;
@@ -31,4 +37,6 @@ enum SpecialMethodType
      * window (DataCenterConnection::waitGetFileConnection()), as each chunk is due now.
      */
     case GROUP_CALL_FILE_RELATED;
+    /** Session mechanics with no special handling: peer database, config, update state. */
+    case SESSION_RELATED;
 }

@@ -36,6 +36,7 @@ use danog\MadelineProto\Exception;
 use danog\MadelineProto\LegacyMigrator;
 use danog\MadelineProto\Logger;
 use danog\MadelineProto\MTProto;
+use danog\MadelineProto\MTProto\SpecialMethodType;
 use danog\MadelineProto\PeerNotInDbException;
 use danog\MadelineProto\RPCError\UsernameNotOccupiedError;
 use danog\MadelineProto\RPCErrorException;
@@ -243,7 +244,7 @@ final class PeerDatabase implements TLCallback
             if ($r = Tools::parseLink($id)) {
                 [$invite, $content] = $r;
                 if ($invite) {
-                    $invite = $this->API->methodCallAsyncRead('messages.checkChatInvite', ['hash' => $content]);
+                    $invite = $this->API->methodCallAsyncRead('messages.checkChatInvite', ['hash' => $content, 'specialMethodType' => SpecialMethodType::SESSION_RELATED]);
                     if (!isset($invite['chat'])) {
                         throw new Exception('You have not joined this chat');
                     }
@@ -255,9 +256,9 @@ final class PeerDatabase implements TLCallback
             if (\is_string($id)) {
                 $id = strtolower(str_replace('@', '', $id));
                 if ($id === 'me') {
-                    $id = $this->API->authorization['user']['id'];
+                    $id = $this->API->getSelfId();
                 } elseif ($id === 'support') {
-                    $id = $this->API->methodCallAsyncRead('help.getSupport', [])['user'];
+                    $id = $this->API->methodCallAsyncRead('help.getSupport', ['specialMethodType' => SpecialMethodType::SESSION_RELATED])['user'];
                 } else {
                     $id = $this->resolveUsername($id);
                     if ($id === null) {
@@ -375,7 +376,7 @@ final class PeerDatabase implements TLCallback
         $result = null;
         try {
             $result = $this->API->getIdInternal(
-                ($this->API->methodCallAsyncRead('contacts.resolveUsername', ['username' => $username]))['peer'],
+                ($this->API->methodCallAsyncRead('contacts.resolveUsername', ['username' => $username, 'specialMethodType' => SpecialMethodType::SESSION_RELATED]))['peer'],
             );
         } catch (UsernameNotOccupiedError) {
         } catch (Throwable $e) {
@@ -414,6 +415,10 @@ final class PeerDatabase implements TLCallback
         if ($user['id'] === ($this->API->authorization['user']['id'] ?? null)) {
             $this->API->authorization['user'] = $user;
         }
+        // Not min users: the results of calls made through the business connection contain the user as a min user.
+        if ($user['id'] === $this->API->businessConnection?->userId && !($user['min'] ?? false)) {
+            $this->API->businessConnection->setUser($user);
+        }
         if (($this->pendingDb[$user['id']] ?? null) == $user) {
             return;
         }
@@ -444,7 +449,7 @@ final class PeerDatabase implements TLCallback
                             '_' => 'inputUser',
                             'user_id' => $user['id'],
                             'access_hash' => 0,
-                        ]]]);
+                        ]], 'specialMethodType' => SpecialMethodType::SESSION_RELATED]);
                         return;
                     } catch (RPCErrorException $e) {
                         $this->API->logger("An error occurred while trying to fetch the missing access_hash for user $id: {$e->getMessage()}", Logger::FATAL_ERROR);
@@ -635,7 +640,7 @@ final class PeerDatabase implements TLCallback
                             '_' => 'inputChannel',
                             'channel_id' => DialogId::toMTProtoId($chat['id']),
                             'access_hash' => 0,
-                        ]]]);
+                        ]], 'specialMethodType' => SpecialMethodType::SESSION_RELATED]);
                         return;
                     } catch (RPCErrorException $e) {
                         $this->API->logger("An error occurred while trying to fetch the missing access_hash for channel {$bot_api_id}: {$e->getMessage()}", Logger::FATAL_ERROR);
