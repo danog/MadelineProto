@@ -29,10 +29,9 @@ use Amp\Future;
 use Amp\Ipc\Sync\ChannelledSocket;
 use Amp\TimeoutException;
 use AssertionError;
+use danog\AsyncOrm\DbArray;
 use danog\AsyncOrm\DbArrayBuilder;
 use danog\AsyncOrm\Driver\DriverArray;
-use danog\AsyncOrm\KeyType;
-use danog\AsyncOrm\ValueType;
 use danog\MadelineProto\Ipc\AlreadyServedException;
 use danog\MadelineProto\Ipc\Server;
 use danog\MadelineProto\Settings\Database\DriverDatabaseAbstract;
@@ -341,31 +340,32 @@ abstract class Serialization
                 && $prefix = $settings->getEphemeralFilesystemPrefix()
             )
         ) {
-            $tableName = null;
-            $array = null;
+            // Where the session row is.
+            $location = null;
             if ($prefix !== null) {
-                $tableName = "{$prefix}_MTProto_session";
+                \assert($settings instanceof DriverDatabaseAbstract);
+                $location = MTProto::sessionRow("{$prefix}_MTProto_session", $settings->getOrmSettings());
             } elseif ($unserialized instanceof DriverArray) {
                 $unserialized = (array) $unserialized;
-                $tableName = $unserialized["\0*\0table"];
                 $settings = $unserialized["\0*\0dbSettings"];
+                if ($settings instanceof DriverDatabaseAbstract) {
+                    $location = MTProto::sessionRow((string) $unserialized["\0*\0table"], $settings->getOrmSettings());
+                }
             } else {
                 \assert($unserialized instanceof DbArrayBuilder);
-                $array = $unserialized->build();
+                $location = $unserialized;
             }
-            if ($tableName !== null && $settings instanceof DriverDatabaseAbstract) {
-                Logger::log('Extracting session from database...');
-                $array = (new DbArrayBuilder(
-                    $tableName,
-                    $settings->getOrmSettings(),
-                    KeyType::STRING,
-                    ValueType::SCALAR,
-                ))->build();
-            }
-            \assert($array !== null);
-            $unserialized = $array->get('data');
+            \assert($location !== null);
+            Logger::log('Extracting session from database...');
+            /** @var DbArray<string, mixed> */
+            $row = $location->build();
+            $unserialized = $row->get('data');
             if (!$unserialized && $exists) {
                 throw new Exception('Could not extract session from database!');
+            }
+            // The session row to delete once the session is saved elsewhere, see MTProto::sessionSaved().
+            if ($unserialized instanceof APIWrapper && ($API = $unserialized->getAPI()) instanceof MTProto) {
+                $API->setSessionLocation($location);
             }
         }
         \assert($unserialized instanceof APIWrapper || $unserialized === null);
