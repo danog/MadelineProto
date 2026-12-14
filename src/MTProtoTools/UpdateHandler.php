@@ -141,6 +141,7 @@ use danog\MadelineProto\LocalFile;
 use danog\MadelineProto\Logger;
 use danog\MadelineProto\Loop\Update\FeedLoop;
 use danog\MadelineProto\Loop\Update\UpdateLoop;
+use danog\MadelineProto\Mcp\UpdateQueue;
 use danog\MadelineProto\MTProto\SpecialMethodType;
 use danog\MadelineProto\ParseMode;
 use danog\MadelineProto\PeerNotInDbException;
@@ -1543,6 +1544,16 @@ trait UpdateHandler
         if ($this->referenceDatabase !== null && $this->settings->getDb()->getEnableFileReferenceDb()) {
             // Extracted, deduplicated and reordered by the update system, short updates converted to updates.
             $this->referenceDatabase->onUpdate($update);
+        }
+        $session = $this->getSessionName();
+        if (UpdateQueue::enabled($session)) {
+            EventLoop::queue(function () use ($session, $update): void {
+                try {
+                    UpdateQueue::push($session, $update);
+                } catch (Throwable $e) {
+                    $this->logger->logger("Could not push MCP update: $e", Logger::WARNING);
+                }
+            });
         }
         if ($update['_'] === 'updateConfig') {
             $this->config['expires'] = 0;
