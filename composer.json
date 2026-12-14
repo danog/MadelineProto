@@ -126,6 +126,9 @@
             "src/polyfill.php"
         ]
     },
+    "bin": [
+        "bin/madeline-server"
+    ],
     "autoload-dev": {
         "psr-4": {
             "danog\\MadelineProto\\Test\\": "tests/danog/MadelineProto",

@@ -30,6 +30,7 @@ use Amp\TimeoutException;
 use danog\MadelineProto\ApiWrappers\Start;
 use danog\MadelineProto\Ipc\AlreadyServedException;
 use danog\MadelineProto\Ipc\Client;
+use danog\MadelineProto\Ipc\Connector;
 use danog\MadelineProto\Ipc\Server;
 use danog\MadelineProto\Settings\Ipc as SettingsIpc;
 use danog\MadelineProto\Settings\Logger as SettingsLogger;
@@ -54,7 +55,7 @@ final class API extends AbstractAPI
      *
      * @var string
      */
-    public const RELEASE = '8.24.2';
+    public const RELEASE = '8.25.0';
     /**
      * We're not logged in.
      *
@@ -188,7 +189,8 @@ final class API extends AbstractAPI
                 die;
             }
         }
-        $this->session = new SessionPaths($session);
+        // The session of a remote IPC server is stored remotely: the session name only identifies the client.
+        $this->session = new SessionPaths($session, create: Connector::getIpcSettings($settings)->getEndpoint() === null);
         $this->wrapper = new APIWrapper($this->session);
         $this->initNamespaces();
         $this->exportNamespaces();
@@ -242,7 +244,7 @@ final class API extends AbstractAPI
     #[\Override]
     protected function reconnectFull(): bool
     {
-        if ($this->wrapper->getAPI() instanceof Client) {
+        if (($client = $this->wrapper->getAPI()) instanceof Client) {
             $this->wrapper->logger('Restarting to full instance...');
             try {
                 if (!isset($_GET['MadelineSelfRestart']) && (($this->hasEventHandler()) || !($this->isIpcWorker()))) {
@@ -250,8 +252,11 @@ final class API extends AbstractAPI
                     Tools::closeConnection($this->getWebMessage(Lang::$current_lang['botAlreadyRunning']));
                     return false;
                 }
-                $this->wrapper->logger('Restarting to full instance: stopping IPC server...');
-                $this->wrapper->getAPI()->stopIpcServer();
+                $standalone = !$client->getConnector()->autostart;
+                if (!$standalone) {
+                    $this->wrapper->logger('Restarting to full instance: stopping IPC server...');
+                    $this->wrapper->getAPI()->stopIpcServer();
+                }
             } catch (SecurityException|SignalException $e) {
                 throw $e;
             } catch (Throwable $e) {
@@ -262,6 +267,9 @@ final class API extends AbstractAPI
                     }
                 }
                 $this->wrapper->logger("Restarting to full instance: error $e");
+            }
+            if ($standalone ?? false) {
+                throw new Exception('The IPC server of this session is not started automatically (see Settings\\Ipc::setAutostart and setEndpoint), so only the IPC server can load the session: start the event handler there.');
             }
             $this->wrapper->logger('Restarting to full instance: reconnecting...');
             $cancel = new DeferredFuture;
@@ -306,6 +314,19 @@ final class API extends AbstractAPI
      */
     protected function connectToMadelineProto(SettingsAbstract $settings, bool $forceFull = false, bool $tryReconnect = true): bool
     {
+        $connector = Connector::fromSettings($this->session, $settings);
+        if (!$connector->autostart && !$forceFull && !Magic::$isIpcWorker) {
+            // Never load the session in-process, nor start the IPC server: only connect to it.
+            // The phars aren't synced, unlike below: the server may be on another machine or in another container, where
+            // our paths mean something else, and it's updated by whoever runs it.
+            if (!$connector->isRemote()) {
+                Server::warnIfOverTcp($this->session);
+            }
+            $server = $connector->connectWaiting();
+            \assert(Logger::$default !== null);
+            $this->wrapper->setAPI(new Client($server, $connector, Logger::$default));
+            return true;
+        }
         if ($settings instanceof SettingsIpc) {
             $forceFull = $forceFull || $settings->getSlow();
         } elseif ($settings instanceof Settings) {
@@ -361,7 +382,7 @@ final class API extends AbstractAPI
             }
             // Success, IPC client
             Server::warnIfOverTcp($this->session);
-            $this->wrapper->setAPI($client = new Client($unserialized, $this->session, Logger::$default));
+            $this->wrapper->setAPI($client = new Client($unserialized, $connector, Logger::$default));
             if (\defined('MADELINE_PHAR') && \defined('MADELINE_PHAR_VERSION') && \defined('MADELINE_PHP')) {
                 // Short-lived clients (like dl.php) exit before completing the update check, and their phars may be
                 // in another directory than the worker's: the worker brings both to the newest release.

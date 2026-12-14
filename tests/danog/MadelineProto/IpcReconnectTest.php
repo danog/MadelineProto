@@ -21,9 +21,11 @@ namespace danog\MadelineProto\Test;
 use Amp\Ipc\Sync\ChannelException;
 use ArrayObject;
 use danog\MadelineProto\Ipc\Client;
+use danog\MadelineProto\Ipc\Connector;
 use danog\MadelineProto\Logger;
 use danog\MadelineProto\Magic;
 use danog\MadelineProto\SessionPaths;
+use danog\MadelineProto\Settings\Ipc;
 use danog\MadelineProto\Settings\Logger as SettingsLogger;
 use danog\MadelineProto\Tools;
 use PHPUnit\Framework\TestCase;
@@ -97,7 +99,7 @@ final class IpcReconnectTest extends TestCase
 
         $logger = new Logger((new SettingsLogger)->setType(Logger::CALLABLE_LOGGER)->setExtra(static function (): void {
         })->setLevel(Logger::ULTRA_VERBOSE));
-        $client = new Client(connect($paths->getIpcPath()), $paths, $logger);
+        $client = new Client(connect($paths->getIpcPath()), Connector::fromSettings($paths, new Ipc), $logger);
         $call = async($client->__call(...), 'getSelf', []);
         $call->ignore();
 
@@ -142,7 +144,7 @@ final class IpcReconnectTest extends TestCase
         });
         $logs = $this->captureLogs();
 
-        $client = new Client(connect($paths->getIpcPath()), $paths, Logger::$default);
+        $client = new Client(connect($paths->getIpcPath()), Connector::fromSettings($paths, new Ipc), Logger::$default);
         $start = microtime(true);
         try {
             async($client->__call(...), 'getSelf', [])->await(Tools::getTimeoutCancellation(30.0));
@@ -185,7 +187,7 @@ final class IpcReconnectTest extends TestCase
         $logs = $this->captureLogs();
 
         $server = listen($paths->getIpcPath());
-        $client = new Client(connect($paths->getIpcPath()), $paths, Logger::$default);
+        $client = new Client(connect($paths->getIpcPath()), Connector::fromSettings($paths, new Ipc), Logger::$default);
         $socket = $server->accept();
         // The holder restarts its server
         $server->close();
@@ -222,7 +224,7 @@ final class IpcReconnectTest extends TestCase
         $this->captureLogs();
 
         $server = listen($paths->getIpcPath());
-        $client = new Client(connect($paths->getIpcPath()), $paths, Logger::$default);
+        $client = new Client(connect($paths->getIpcPath()), Connector::fromSettings($paths, new Ipc), Logger::$default);
         $server->accept()->disconnect();
         $server->close();
         $call = async($client->__call(...), 'getSelf', []);
