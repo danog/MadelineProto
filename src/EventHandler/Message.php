@@ -163,7 +163,16 @@ abstract class Message extends AbstractMessage
         parent::__construct($API, $rawMessage, $info);
         if (isset($rawMessage['decrypted_message'])) {
             $this->protected = true;
+            /** @var array{message: string, media?: array{caption?: string, ...<array-key, mixed>}, ...<array-key, mixed>} */
             $rawMessage = $rawMessage['decrypted_message'];
+            // Like TDLib, show the media caption after the message text (official clients send media
+            // with an empty message, the caption in the media and its entities in the message).
+            $caption = $rawMessage['media']['caption'] ?? '';
+            if ($caption !== '') {
+                $rawMessage['message'] = $rawMessage['message'] === ''
+                    ? $caption
+                    : $rawMessage['message']."\n\n".$caption;
+            }
         } else {
             $this->protected = $rawMessage['noforwards'];
         }
