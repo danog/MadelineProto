@@ -27,6 +27,7 @@ use danog\MadelineProto\Ipc\IpcState;
 use danog\MadelineProto\Ipc\Server;
 use danog\MadelineProto\Logger;
 use danog\MadelineProto\Magic;
+use danog\MadelineProto\Parallel\Internal\WebContextRunner;
 use danog\MadelineProto\SecurityException;
 use danog\MadelineProto\SessionPaths;
 use danog\MadelineProto\Settings\Ipc;
@@ -92,7 +93,15 @@ use Webmozart\Assert\Assert;
 
         include $autoloadPath;
     }
-    if (MADELINE_WORKER_TYPE === 'madeline-ipc') {
+    if (MADELINE_WORKER_TYPE === 'madeline-parallel') {
+        // A context of amphp/parallel started by WebContextFactory
+        // The arguments come from the query string: anyone can request this script
+        /** @psalm-suppress MixedAssignment */
+        $id = MADELINE_WORKER_ARGS[0];
+        /** @psalm-suppress MixedAssignment */
+        $endpoint = MADELINE_WORKER_ARGS[1] ?? 0;
+        WebContextRunner::run(\is_string($id) ? $id : '', is_numeric($endpoint) ? (int) $endpoint : 0);
+    } elseif (MADELINE_WORKER_TYPE === 'madeline-ipc') {
         $session = MADELINE_WORKER_ARGS[0];
         if (!\is_string($session) || $session === '' || str_contains($session, "\0") || str_contains($session, '://') || !file_exists($session)) {
             trigger_error('IPC session does not exist!', E_USER_ERROR);
