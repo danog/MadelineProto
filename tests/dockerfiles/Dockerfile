@@ -17,7 +17,7 @@
 # danog/MadelineCrypto, pinned: built in crypto-build, checked in the final image.
 ARG MADELINE_CRYPTO_VERSION=0.6.3
 
-FROM php:8.6.0-fpm-trixie AS php-runtime
+FROM php:8.6.1-fpm-trixie AS php-runtime
 
 # The extensions of PHP the image adds to docker-library's (mbstring included: docker-library's 8.6 has none), with
 # the development packages they're built with removed afterwards, as docker-library does.
