@@ -319,6 +319,35 @@ final class GroupCallMembershipTest extends TestCase
     }
 
     /**
+     * Rejoins that keep failing for a day (e.g. INTERDC_2_CALL_RICH_ERROR, for a call on a broken DC) aren't
+     * retried forever: the call is left.
+     */
+    public function testRejoinsFailingForADayLeaveTheCall(): void
+    {
+        $API = $this->client();
+        $controller = $this->joinedCall($API);
+        $watcher = new ReflectionProperty($controller, 'rejoinWatcher');
+        $since = new ReflectionProperty($controller, 'rejoinFailingSince');
+        $this->answer = static fn (string $method) => match ($method) {
+            'phone.checkGroupCall' => [],
+            'phone.joinGroupCall' => throw RPCErrorException::make('INTERDC_2_CALL_RICH_ERROR', 500, ''),
+        };
+
+        self::check($controller);
+
+        $this->assertSame(GroupCallState::NOT_JOINED, $controller->getCallState());
+        $this->assertNotNull($watcher->getValue($controller), 'Retried at first');
+        $this->assertNotNull($since->getValue($controller));
+
+        $since->setValue($controller, time() - 86400);
+        (fn () => $this->retryRejoin())->call($controller);
+
+        $this->assertSame(GroupCallState::LEFT, $controller->getCallState());
+        $this->assertNull($watcher->getValue($controller));
+        $this->assertSame([], $API->getAllGroupCalls());
+    }
+
+    /**
      * A rejoin refused for another reason (we may not be in the call anymore, e.g. we were banned from its chat)
      * leaves the call, instead of keeping it tracked but not joined.
      */
