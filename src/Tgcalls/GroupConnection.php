@@ -289,8 +289,11 @@ final class GroupConnection implements VideoCodecObserver, PeerConnectionTrackLi
     public function __unserialize(array $data): void
     {
         $this->restoreDeclaredProperties($data);
-        // As the outgoing video does, start over transmitting until the SFU reports again.
-        $this->senderConstraint = self::HEIGHT_FULL;
+        // The last constraint the SFU reported is kept: the peer connection, with its data channel, resumes
+        // where it was, and the SFU reports only changes (one it sent while we were down is retransmitted by
+        // SCTP). Transmitting until it reports again would send the video for nothing until the channel
+        // reopens, maybe hours later. A channel that does reopen starts over, see onDataChannelOpen().
+        // A lowering still pending is dropped with its timer.
         $this->senderConstraintTimer = null;
     }
 

@@ -126,12 +126,8 @@ final class VideoPlaybackTrack extends MediaStreamTrack
         $this->startedAtNs = null;
         $this->nextDueNs = null;
         $this->producing = false;
-        // The SFU reports only changes of who is watching, and one may have been missed while we
-        // were down: transmit until it reports again, as at the start of a call.
-        if ($this->unwanted) {
-            $this->unwanted = false;
-            $this->needKeyframe = true;
-        }
+        // Whether anyone watches is kept, as GroupConnection keeps the SFU's constraint (see
+        // GroupConnection::__unserialize()): the SFU reports only changes, so we wouldn't stop again.
     }
 
     /**
