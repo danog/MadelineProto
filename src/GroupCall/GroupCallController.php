@@ -78,6 +78,11 @@ final class GroupCallController implements CallControllerInterface, GroupConnect
     /** How long a failed rejoin waits before trying again, at first and at most (doubling in between). */
     private const REJOIN_RETRY_MIN = 5.0;
     private const REJOIN_RETRY_MAX = 60.0;
+    /**
+     * After how long, in seconds, of rejoins failing in a row we give up and leave the call: an error that
+     * lasts a day (INTERDC_*_CALL_RICH_ERROR, for a call on a broken DC) isn't one that may not last.
+     */
+    private const REJOIN_GIVE_UP = 86400;
     /** How long we wait for a missing `version` before refetching the whole call. */
     private const VERSION_GAP_TIMEOUT = 1.0;
     /** How many participants are fetched per page, and at most, when (re)loading the participant list. */
@@ -129,6 +134,8 @@ final class GroupCallController implements CallControllerInterface, GroupConnect
     private bool $rejoining = false;
     /** How many rejoins failed in a row. */
     private int $rejoinFailures = 0;
+    /** When (UNIX time) the first of the rejoins that failed in a row failed, see {@see self::REJOIN_GIVE_UP}. */
+    private ?int $rejoinFailingSince = null;
     /** The timer of the next rejoin attempt. */
     private ?string $rejoinWatcher = null;
     private ?string $gapWatcher = null;
@@ -375,6 +382,7 @@ final class GroupCallController implements CallControllerInterface, GroupConnect
             $this->callState = GroupCallState::JOINED;
             $this->rejoining = false;
             $this->rejoinFailures = 0;
+            $this->rejoinFailingSince = null;
             $this->cancelRejoin();
             $this->log("Joined $this!", Logger::NOTICE);
             $this->startChecking();
@@ -851,8 +859,9 @@ final class GroupCallController implements CallControllerInterface, GroupConnect
      *
      * A rejoin that fails for a reason that may not last (a timeout, a network or server error, a flood
      * wait) is retried with a backoff until it succeeds, or the call ends or is left: giving up would
-     * leave us out of the call for good, tracked but not joined, and forgotten on the next restart. Other
-     * errors (we may not join the call anymore, e.g. we were banned) leave it.
+     * leave us out of the call for good, tracked but not joined, and forgotten on the next restart. Only
+     * after a day of failures ({@see self::REJOIN_GIVE_UP}) do we leave it. Other errors (we may not join
+     * the call anymore, e.g. we were banned) leave it at once.
      *
      * @internal
      */
@@ -889,6 +898,12 @@ final class GroupCallController implements CallControllerInterface, GroupConnect
         }
         if ($this->callState !== GroupCallState::NOT_JOINED || !$this->rejoining) {
             // Joined or left meanwhile.
+            return;
+        }
+        $this->rejoinFailingSince ??= time();
+        if (time() - $this->rejoinFailingSince >= self::REJOIN_GIVE_UP) {
+            $this->log("Could not rejoin $this for ".(time() - $this->rejoinFailingSince)." seconds ({$this->rejoinFailures} attempts), leaving it: $error", Logger::ERROR);
+            $this->cleanup();
             return;
         }
         $delay = min(self::REJOIN_RETRY_MAX, self::REJOIN_RETRY_MIN * 2 ** $this->rejoinFailures);

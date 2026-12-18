@@ -312,6 +312,8 @@ final class RtmpStreamTest extends TestCase
         yield 'no key' => ['rtmps://dc4-1.rtmp.t.me/s/'];
         yield 'no application' => ['rtmps://dc4-1.rtmp.t.me/key'];
         yield 'no path' => ['rtmps://dc4-1.rtmp.t.me'];
+        yield 'a file URL glued to the key' => ['rtmps://dc4-1.rtmp.t.me/s/123456:AbCdEfhttps://www.youtube.com/watch?v=abc'];
+        yield 'a file URL instead of the key' => ['rtmps://dc4-1.rtmp.t.me/s/https://www.youtube.com/watch?v=abc'];
     }
 
     /**

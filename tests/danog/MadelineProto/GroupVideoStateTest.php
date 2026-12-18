@@ -181,6 +181,33 @@ final class GroupVideoStateTest extends TestCase
         $connection->close();
     }
 
+    /**
+     * After a restart the peer connection and its data channel resume where they were, and the SFU reports only
+     * changes: a video nobody watched stays untransmitted, instead of being sent until the channel reopens.
+     */
+    public function testAnUnwantedVideoStaysUnwantedAcrossARestart(): void
+    {
+        $owner = self::owner();
+        $connection = new GroupConnection($owner, new DjLoop($owner));
+        $connection->onDataChannelMessage(self::constraint(0));
+        delay(2.5);
+        $this->assertTrue($connection->isVideoUnwanted());
+
+        $restored = (new \ReflectionClass(GroupConnection::class))->newInstanceWithoutConstructor();
+        $restored->__unserialize($connection->__serialize());
+        $this->assertSame(0, (new \ReflectionProperty(GroupConnection::class, 'senderConstraint'))->getValue($restored));
+
+        $track = (new \ReflectionProperty(GroupConnection::class, 'outgoingVideo'))->getValue($connection);
+        $restoredTrack = (new \ReflectionClass($track))->newInstanceWithoutConstructor();
+        $restoredTrack->__unserialize($track->__serialize());
+        $this->assertTrue($restoredTrack->isUnwanted());
+
+        // A channel that reopens still starts over.
+        $connection->onDataChannelOpen();
+        $this->assertFalse($connection->isVideoUnwanted());
+        $connection->close();
+    }
+
     public function testALoweringUndoneInTimeIsDropped(): void
     {
         $owner = self::owner();
