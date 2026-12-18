@@ -1324,6 +1324,11 @@ trait Handler
         if ($key === '') {
             throw new AssertionError("No stream key given for $url");
         }
+        // Another URL glued to the stream key (a file to play, pasted without a space), or given instead of it:
+        // split at its last slash, it would have us publish, for nothing, to a stream that doesn't exist.
+        if (substr_count($url, '://') > 1 || str_contains($key, '://')) {
+            throw new AssertionError('Another URL follows the RTMP URL, instead of a stream key: separate them, e.g. rtmps://dc4-1.rtmp.t.me/s/123456:AbCdEf');
+        }
         // At once, to tell the caller; checked again at each connection, see RtmpClient::publish().
         RtmpClient::checkServer($parts['host'], $servers);
         $this->forgetClosedRtmpStreams();
