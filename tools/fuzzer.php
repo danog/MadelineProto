@@ -4,6 +4,7 @@ use Amp\CancelledException;
 use Amp\Http\Client\HttpClientBuilder;
 use Amp\Http\Client\Request;
 use danog\MadelineProto\API;
+use danog\MadelineProto\Lang;
 use danog\MadelineProto\Logger;
 use danog\MadelineProto\Magic;
 use danog\MadelineProto\PTSException;
@@ -11,6 +12,7 @@ use danog\MadelineProto\RPCError\BusinessConnectionNotAllowedError;
 use danog\MadelineProto\RPCErrorException;
 use danog\MadelineProto\Settings\Logger as SettingsLogger;
 use danog\MadelineProto\Settings\TLSchema;
+use danog\MadelineProto\TL\Exception as TLException;
 use danog\MadelineProto\TL\TL;
 use danog\MadelineProto\Tools;
 use Revolt\EventLoop;
@@ -214,9 +216,26 @@ $toggleBusiness = static function (bool $enable) use ($user, $bot, $layer, &$cId
 
 $toggleBusiness(true);
 
-function call(API $API, string $method, array $args = []): void
+function isUnknownConstructorException(TLException $e): bool
 {
-    Tools::getVar($API, 'wrapper')->getAPI()->methodCallAsyncRead($method, $args);
+    static $pattern = null;
+    $pattern ??= '/^'.str_replace('%s', '.*', preg_quote(Lang::$current_lang['type_extract_error_id'], '/')).'$/u';
+    return preg_match($pattern, $e->getMessage()) === 1;
+}
+
+function call(API $API, string $method, array $args = [], bool $testMode = false): void
+{
+    try {
+        Tools::getVar($API, 'wrapper')->getAPI()->methodCallAsyncRead($method, $args);
+    } catch (TLException $e) {
+        // Telegram's test servers run newer builds than the published tdesktop schema and can return
+        // updated constructor IDs on the current layer before api.tl is updated.
+        if ($testMode && isUnknownConstructorException($e)) {
+            echo "Ignoring unknown constructor on test servers for $method: ".$e->getMessage().PHP_EOL;
+            return;
+        }
+        throw $e;
+    }
 }
 
 function getCancellationReason(CancelledException $e): string
@@ -309,9 +328,9 @@ $spawn = static function (string $key, Closure $task) use (&$methods, &$done): v
 };
 
 foreach ($unauthedNames as $name) {
-    $spawn("unauthed $name", static function () use ($unauthed, $name): void {
+    $spawn("unauthed $name", static function () use ($unauthed, $name, $testMode): void {
         try {
-            call($unauthed, $name);
+            call($unauthed, $name, testMode: $testMode);
         } catch (RPCErrorException|PTSException) {
         }
     });
@@ -319,22 +338,22 @@ foreach ($unauthedNames as $name) {
 }
 
 foreach ($names as $name) {
-    $spawn("bot $name", static function () use ($bot, $name): void {
+    $spawn("bot $name", static function () use ($bot, $name, $testMode): void {
         try {
-            call($bot, $name);
+            call($bot, $name, testMode: $testMode);
         } catch (RPCErrorException|PTSException) {
         }
     });
-    $spawn("user $name", static function () use ($user, $name): void {
+    $spawn("user $name", static function () use ($user, $name, $testMode): void {
         try {
-            call($user, $name);
+            call($user, $name, testMode: $testMode);
         } catch (RPCErrorException|PTSException) {
         }
     });
-    $spawn("business $name", static function () use ($bot, $name, $cId, $client, $auth): void {
+    $spawn("business $name", static function () use ($bot, $name, $cId, $client, $auth, $testMode): void {
         $ok = true;
         try {
-            call($bot, $name, ['businessConnectionId' => $cId]);
+            call($bot, $name, ['businessConnectionId' => $cId], $testMode);
         } catch (PTSException|BusinessConnectionNotAllowedError) {
             $ok = false;
         } catch (RPCErrorException $e) {
@@ -351,9 +370,9 @@ foreach ($names as $name) {
             );
         }
     });
-    $spawn("business invalid $name", static function () use ($bot, $name): void {
+    $spawn("business invalid $name", static function () use ($bot, $name, $testMode): void {
         try {
-            call($bot, $name, ['businessConnectionId' => '']);
+            call($bot, $name, ['businessConnectionId' => ''], $testMode);
         } catch (RPCErrorException|PTSException) {
         }
     });
@@ -366,9 +385,9 @@ $wait(true);
 $toggleBusiness(false);
 
 foreach ($names as $name) {
-    $spawn("bot disconnected $name", static function () use ($bot, $name): void {
+    $spawn("bot disconnected $name", static function () use ($bot, $name, $testMode): void {
         try {
-            call($bot, $name);
+            call($bot, $name, testMode: $testMode);
         } catch (RPCErrorException|PTSException) {
         }
     });
