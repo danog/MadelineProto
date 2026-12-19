@@ -20,6 +20,8 @@ namespace danog\MadelineProto\Test;
 
 use danog\AsyncOrm\DbArrayBuilder;
 use danog\AsyncOrm\KeyType;
+use danog\AsyncOrm\Serializer\Json;
+use danog\AsyncOrm\Settings\SqliteSettings;
 use danog\AsyncOrm\ValueType;
 use danog\MadelineProto\APIWrapper;
 use danog\MadelineProto\Logger;
@@ -29,6 +31,7 @@ use danog\MadelineProto\MTProtoTools\PeerDatabase;
 use danog\MadelineProto\MTProtoTools\ReferenceDatabase;
 use danog\MadelineProto\SessionPaths;
 use danog\MadelineProto\Settings;
+use danog\MadelineProto\Settings\Database\SerializerType;
 use danog\MadelineProto\Settings\Database\Sqlite;
 use danog\MadelineProto\Settings\Logger as LoggerSettings;
 use PHPUnit\Framework\TestCase;
@@ -104,8 +107,9 @@ final class SessionDatabaseSwitchTest extends TestCase
     private function save(MTProto $API): void
     {
         $session = $API->wrapper->getSession();
-        $session->serialize($API->serializeSession(new SessionDatabaseSwitchTestSession), $session->getSessionPath());
-        $API->sessionSaved();
+        $saved = $API->serializeSession(new SessionDatabaseSwitchTestSession);
+        $session->serialize($saved, $session->getSessionPath());
+        $API->sessionSaved($saved instanceof DbArrayBuilder ? $saved : null);
     }
 
     /**
@@ -230,5 +234,135 @@ final class SessionDatabaseSwitchTest extends TestCase
         // Saved to the session file only.
         $this->assertNull(self::row($db, '1_MTProto_session'));
         $this->assertInstanceOf(SessionDatabaseSwitchTestSession::class, $API->wrapper->getSession()->unserialize());
+    }
+
+    /**
+     * Changing the serializer on the same database must not misread a marker or delete the session row.
+     */
+    public function testSerializerChangeOnSameDatabase(): void
+    {
+        $settings = new Settings;
+        $settings->setDb($db = $this->sqlite('db')->setSerializer(SerializerType::SERIALIZE));
+        $API = $this->loggedIn($settings);
+        $this->save($API);
+
+        // Previous location had another serializer (always testable without ext-igbinary).
+        $API->setSessionLocation(MTProto::sessionRow(
+            '1_MTProto_session',
+            new SqliteSettings("{$this->dir}/db.sqlite", new Json, 0, false),
+        ));
+        $this->save($API);
+        $this->assertInstanceOf(SessionDatabaseSwitchTestSession::class, self::row($db, '1_MTProto_session'));
+        $this->load($API);
+
+        // Same database under another path and another serializer at the same time.
+        $API->setSessionLocation(MTProto::sessionRow(
+            '1_MTProto_session',
+            new SqliteSettings("{$this->dir}/./db.sqlite", new Json, 0, false),
+        ));
+        $this->save($API);
+        $this->assertInstanceOf(SessionDatabaseSwitchTestSession::class, self::row($db, '1_MTProto_session'));
+        $this->load($API);
+
+        if (\extension_loaded('igbinary')) {
+            $settings->setDb($db = $this->sqlite('db')->setSerializer(SerializerType::IGBINARY));
+            $API->initDb();
+            $this->save($API);
+
+            $this->assertInstanceOf(SessionDatabaseSwitchTestSession::class, self::row($db, '1_MTProto_session'));
+            $this->load($API);
+        }
+    }
+
+    /**
+     * If login changes the table prefix while safe.php is being written, sessionSaved() must track the location that
+     * was actually written rather than deleting it.
+     */
+    public function testPrefixChangeDuringSerialize(): void
+    {
+        $settings = new Settings;
+        $settings->setDb($db = $this->sqlite('db'));
+        $API = $this->client($settings);
+        $API->initDb();
+        $this->save($API);
+        $tmpTable = $API->getDbPrefix().'_MTProto_session';
+
+        $session = $API->wrapper->getSession();
+        $saved = $API->serializeSession(new SessionDatabaseSwitchTestSession);
+        $session->serialize($saved, $session->getSessionPath());
+
+        // Login completes before sessionSaved() runs.
+        $API->authorization = ['user' => ['_' => 'user', 'id' => 1, 'self' => true, 'bot' => false]];
+        $API->sessionSaved($saved instanceof DbArrayBuilder ? $saved : null);
+
+        // safe.php still points to tmpTable, so tmpTable must still be intact.
+        $this->assertInstanceOf(SessionDatabaseSwitchTestSession::class, self::row($db, $tmpTable));
+        $this->load($API);
+
+        // The next save writes to the logged-in table and deletes tmpTable.
+        $API->initDb();
+        $this->save($API);
+        $this->assertNull(self::row($db, $tmpTable));
+        $this->assertInstanceOf(SessionDatabaseSwitchTestSession::class, self::row($db, '1_MTProto_session'));
+        $this->load($API);
+    }
+
+    /**
+     * Logging out after switching to Memory before a save must still clear the previous database's session row.
+     */
+    public function testDeleteSessionAfterSwitchToMemory(): void
+    {
+        $settings = new Settings;
+        $settings->setDb($db = $this->sqlite('db'));
+        $API = $this->loggedIn($settings);
+        $this->save($API);
+
+        $settings->setDb(new Settings\Database\Memory);
+        $API->initDb();
+        $API->deleteSession();
+
+        $this->assertNull(self::row($db, '1_MTProto_session'));
+    }
+
+    /**
+     * Steady-state saves reuse the built DbArray rather than re-running table setup on every save.
+     */
+    public function testSessionRowReusedAcrossSaves(): void
+    {
+        $settings = new Settings;
+        $settings->setDb($this->sqlite('db'));
+        $API = $this->loggedIn($settings);
+        $prop = new ReflectionProperty($API, 'sessionRow');
+
+        $this->save($API);
+        $first = $prop->getValue($API);
+        $this->assertNotNull($first);
+
+        $this->save($API);
+        $this->assertSame($first, $prop->getValue($API));
+    }
+
+    /**
+     * Cleaning up a removed SQLite database must not recreate an empty file at the old path.
+     */
+    public function testSwitchFromMissingSqliteFileDoesNotRecreateIt(): void
+    {
+        $settings = new Settings;
+        $settings->setDb($old = $this->sqlite('old'));
+        $API = $this->loggedIn($settings);
+        $this->save($API);
+
+        foreach (['', '-wal', '-shm'] as $suffix) {
+            if (is_file($old->getPath().$suffix)) {
+                unlink($old->getPath().$suffix);
+            }
+        }
+
+        $settings->setDb($new = $this->sqlite('new'));
+        $API->initDb();
+        $this->save($API);
+
+        $this->assertFileDoesNotExist($old->getPath());
+        $this->assertInstanceOf(SessionDatabaseSwitchTestSession::class, self::row($new, '1_MTProto_session'));
     }
 }

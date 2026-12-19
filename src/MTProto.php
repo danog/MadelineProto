@@ -44,9 +44,11 @@ use danog\AsyncOrm\Annotations\OrmMappedArray;
 use danog\AsyncOrm\DbArray;
 use danog\AsyncOrm\DbArrayBuilder;
 use danog\AsyncOrm\KeyType;
+use danog\AsyncOrm\Serializer;
 use danog\AsyncOrm\Settings as OrmSettings;
 use danog\AsyncOrm\Settings\DriverSettings;
 use danog\AsyncOrm\Settings\MysqlSettings;
+use danog\AsyncOrm\Settings\SqliteSettings;
 use danog\AsyncOrm\ValueType;
 use danog\BetterPrometheus\BetterCounter;
 use danog\BetterPrometheus\BetterGauge;
@@ -114,7 +116,6 @@ use Webmozart\Assert\Assert;
 
 use function Amp\async;
 use function Amp\ByteStream\pipe;
-use function Amp\delay;
 use function Amp\File\deleteFile;
 use function Amp\File\getSize;
 use function Amp\File\openFile;
@@ -447,6 +448,14 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
     private ?DbArrayBuilder $sessionLocation = null;
 
     /**
+     * Cached session row array and the location it was built for (not serialized).
+     *
+     * @var ?DbArray<string, mixed>
+     */
+    private ?DbArray $sessionRow = null;
+    private ?DbArrayBuilder $sessionRowLocation = null;
+
+    /**
      * Returns an instance of a client by session name.
      *
      * @internal
@@ -499,14 +508,28 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
     {
         $this->getDbAutoProperties();
         $location = $this->getSessionLocation();
+        $previous = $this->sessionLocation;
+        $cached = $this->sessionRowLocation == $location ? $this->sessionRow : null;
+        $this->sessionLocation = $this->sessionRow = $this->sessionRowLocation = null;
+
+        $db = [];
+        if ($previous !== null && ($location === null || !self::isSameSessionTarget($previous, $location))) {
+            $db []= async(function () use ($previous): void {
+                try {
+                    self::clearSessionRow($previous);
+                } catch (Throwable $e) {
+                    $this->logger->logger("Could not delete the session from where it was saved before: $e", Logger::ERROR);
+                }
+            });
+        }
         if ($location === null) {
+            if ($db) {
+                await($db);
+            }
             return;
         }
 
-        $db = [async($location->build()->clear(...))];
-        if ($this->sessionLocation !== null && $this->sessionLocation != $location) {
-            $db []= async($this->sessionLocation->build()->clear(...));
-        }
+        $db []= async(static fn () => self::clearSessionRow($location, $cached));
         if ($this->referenceDatabase) {
             $db []= async($this->referenceDatabase->clear(...));
         }
@@ -526,16 +549,16 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
      *
      * @internal
      */
-    public function serializeSession(object $data)
+    public function serializeSession(object $data): object
     {
         // Force migration
         $this->getDbAutoProperties();
         $location = $this->getSessionLocation();
         if ($location === null) {
+            $this->sessionRow = $this->sessionRowLocation = null;
             return $data;
         }
-        /** @var DbArray<string, mixed> */
-        $row = $location->build();
+        $row = $this->getSessionRow($location);
         $row['data'] = $data;
 
         $db = [];
@@ -559,35 +582,141 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
      *
      * @internal
      */
-    public function sessionSaved(): void
+    public function sessionSaved(?DbArrayBuilder $location): void
     {
         $previous = $this->sessionLocation;
-        $this->sessionLocation = $location = $this->getSessionLocation();
+        $this->sessionLocation = $location;
+        if ($location === null) {
+            $this->sessionRow = $this->sessionRowLocation = null;
+        }
         if ($previous === null || $previous == $location) {
             return;
         }
+        if ($location !== null && self::isSameSessionTarget($previous, $location)) {
+            return;
+        }
         try {
-            /** @var DbArray<string, mixed> */
-            $previous = $previous->build();
-            if ($location !== null) {
-                // Other settings may name the same storage (another path to the same file, another address of the
-                // same server): then the previous row is the one just saved.
-                /** @var DbArray<string, mixed> */
-                $location = $location->build();
-                $location['moved'] = $marker = bin2hex(random_bytes(16));
-                // Visible to other connections once committed: SQLite commits the writes of a tick at its end.
-                delay(0);
-                $same = $previous->get('moved') === $marker;
-                unset($location['moved']);
+            $prevSettings = $previous->settings;
+            $currSettings = $location?->settings;
+            if ($location !== null
+                && $prevSettings instanceof DriverSettings
+                && $currSettings instanceof DriverSettings
+                && $prevSettings::class === $currSettings::class
+                && !$prevSettings instanceof SqliteSettings
+                && $previous->table === $location->table
+            ) {
+                // Other settings may name the same server/database (e.g. TCP and a unix socket, or another
+                // hostname): probe with the current serializer (uncached) so a simultaneous serializer change
+                // can't misread the marker. Server backends commit writes immediately.
+                $previousRow = self::buildUncachedRow($previous, $currSettings->serializer);
+                $currentRow = $this->getSessionRow($location);
+                $currentRow['moved'] = $marker = bin2hex(random_bytes(16));
+                try {
+                    $same = $previousRow->get('moved') === $marker;
+                } finally {
+                    unset($currentRow['moved']);
+                }
                 if ($same) {
                     return;
                 }
+                $previousRow->clear();
+                return;
             }
-            $previous->clear();
+            self::clearSessionRow($previous);
         } catch (Throwable $e) {
             // The session is saved: only a stale copy is left behind (e.g. the previous database is gone).
             $this->logger->logger("Could not delete the session from where it was saved before: $e", Logger::ERROR);
         }
+    }
+
+    /**
+     * Build or reuse the DbArray for the given session location.
+     *
+     * @return DbArray<string, mixed>
+     */
+    private function getSessionRow(DbArrayBuilder $location): DbArray
+    {
+        if ($this->sessionRow === null || $this->sessionRowLocation != $location) {
+            /** @var DbArray<string, mixed> */
+            $this->sessionRow = $location->build();
+            $this->sessionRowLocation = $location;
+        }
+        return $this->sessionRow;
+    }
+
+    /**
+     * Whether two session locations certainly refer to the same table in the same database.
+     */
+    private static function isSameSessionTarget(DbArrayBuilder $a, DbArrayBuilder $b): bool
+    {
+        $aSettings = $a->settings;
+        $bSettings = $b->settings;
+        if (!$aSettings instanceof DriverSettings
+            || !$bSettings instanceof DriverSettings
+            || $aSettings::class !== $bSettings::class
+            || $a->table !== $b->table
+        ) {
+            return false;
+        }
+        if ($aSettings->getDbIdentifier() === $bSettings->getDbIdentifier()) {
+            return true;
+        }
+        if ($aSettings instanceof SqliteSettings) {
+            \assert($bSettings instanceof SqliteSettings);
+            try {
+                clearstatcache(true, $aSettings->path);
+                clearstatcache(true, $bSettings->path);
+                $aStat = stat($aSettings->path);
+                $bStat = stat($bSettings->path);
+            } catch (Throwable) {
+                return false;
+            }
+            if ($aStat === false || $bStat === false) {
+                return false;
+            }
+            if ($aStat['ino'] !== 0 || $bStat['ino'] !== 0) {
+                return $aStat['dev'] === $bStat['dev'] && $aStat['ino'] === $bStat['ino'];
+            }
+            $aReal = realpath($aSettings->path);
+            $bReal = realpath($bSettings->path);
+            return $aReal !== false && $aReal === $bReal;
+        }
+        return false;
+    }
+
+    /**
+     * Build a DbArray for a session location without caching or MySQL table optimization.
+     *
+     * @return DbArray<string, mixed>
+     */
+    private static function buildUncachedRow(DbArrayBuilder $location, ?Serializer $serializer = null): DbArray
+    {
+        $settings = $location->settings;
+        if ($settings instanceof DriverSettings) {
+            /** @psalm-suppress UnsafeInstantiation The constructor of each driver takes its (public) properties */
+            $settings = new $settings(...array_merge(
+                (array) $settings,
+                ['cacheTtl' => 0],
+                $serializer !== null ? ['serializer' => $serializer] : [],
+                $settings instanceof MysqlSettings ? ['optimizeIfWastedMb' => null] : [],
+            ));
+            $location = new DbArrayBuilder($location->table, $settings, $location->keyType, $location->valueType);
+        }
+        /** @var DbArray<string, mixed> */
+        return $location->build();
+    }
+
+    /**
+     * Clear the session row at a location without creating a missing SQLite file.
+     *
+     * @param ?DbArray<string, mixed> $cached
+     */
+    private static function clearSessionRow(DbArrayBuilder $location, ?DbArray $cached = null): void
+    {
+        if ($location->settings instanceof SqliteSettings && !is_file($location->settings->path)) {
+            return;
+        }
+        ($cached ?? self::buildUncachedRow($location))->clear();
     }
 
     /**

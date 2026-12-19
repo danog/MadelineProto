@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace danog\MadelineProto;
 
+use danog\AsyncOrm\DbArrayBuilder;
 use danog\MadelineProto\Ipc\Client;
 
 /**
@@ -125,12 +126,13 @@ final class APIWrapper
             return;
         }
 
+        $saved = $API->serializeSession($this);
         $this->session->serialize(
-            $API->serializeSession($this),
+            $saved,
             $this->session->getSessionPath(),
         );
 
-        $API->sessionSaved();
+        $API->sessionSaved($saved instanceof DbArrayBuilder ? $saved : null);
 
         $this->session->storeLightState($API);
 

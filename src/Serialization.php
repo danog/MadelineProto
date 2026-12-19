@@ -353,7 +353,7 @@ abstract class Serialization
                 }
             } else {
                 \assert($unserialized instanceof DbArrayBuilder);
-                $location = $unserialized;
+                $location = MTProto::sessionRow($unserialized->table, $unserialized->settings);
             }
             \assert($location !== null);
             Logger::log('Extracting session from database...');
