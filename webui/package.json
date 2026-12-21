@@ -20,7 +20,7 @@
         "@solidjs/testing-library": "0.8.10",
         "@types/node": "26.6.11",
         "jsdom": "31.0.1",
-        "sass": "1.108.2",
+        "sass": "1.109.0",
         "typescript": "7.0.2",
         "vite": "8.4.1",
         "vite-plugin-solid": "2.11.17",
