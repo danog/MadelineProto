@@ -12,6 +12,8 @@ use danog\MadelineProto\TL\TL;
 function loadSchemas(): array
 {
     $stored = trim(@file_get_contents(getcwd().'/schemas/last'));
+    // The newest layer of the previous run.
+    $previous = max(json_decode(file_get_contents(getcwd().'/schemas/list.json'), true, flags: JSON_THROW_ON_ERROR));
     $page = 1;
     $had = [];
     // The layer of the newest schema: layer numbers aren't monotonic (tdesktop went from layer 230 to 231 and back).
@@ -52,13 +54,22 @@ function loadSchemas(): array
         $page++;
     } while (true);
 
-    // The schema of tdesktop can be behind the one of the documentation: once tdesktop catches up, its own schema is stored instead.
-    [$layer, $schema] = loadCoreforkSchema($client);
-    if ($current === null || $layer > $current) {
-        file_put_contents(getcwd()."/schemas/TL_telegram_v{$layer}.tl", $schema);
-        echo "Stored layer $layer from corefork.telegram.org".PHP_EOL;
-        $current = $layer;
+    if ($current === null) {
+        throw new RuntimeException('Could not find the current layer of tdesktop');
     }
+    // The documentation can have layers that tdesktop doesn't have yet, or skipped. Once tdesktop has a layer, its own schema is stored instead.
+    $first = min($previous, $current) + 1;
+    $newest = $current;
+    foreach (loadCoreforkLayers($client) as $layer) {
+        $file = getcwd()."/schemas/TL_telegram_v{$layer}.tl";
+        if ($layer < $first || ($layer <= $current && file_exists($file))) {
+            continue;
+        }
+        file_put_contents($file, loadCoreforkSchema($client, $layer));
+        echo "Stored layer $layer from corefork.telegram.org".PHP_EOL;
+        $newest = max($newest, $layer);
+    }
+    $current = $newest;
 
     // The schemas of the layers above the current one were abandoned, never served by Telegram.
     foreach (glob(getcwd().'/schemas/TL_telegram_v*') as $file) {
@@ -86,27 +97,44 @@ function loadSchemas(): array
 }
 
 /**
- * Load the latest schema of corefork.telegram.org.
+ * Send a request to corefork.telegram.org.
+ *
+ * @internal
+ */
+function requestCorefork(HttpClient $client, string $path): string
+{
+    $response = $client->request(new Request("https://corefork.telegram.org/$path"));
+    if ($response->getStatus() !== 200) {
+        throw new RuntimeException("Got HTTP {$response->getStatus()} for https://corefork.telegram.org/$path");
+    }
+    return $response->getBody()->buffer();
+}
+
+/**
+ * Load the numbers of the layers of corefork.telegram.org, from the layer selector.
  *
  * @internal
  *
- * @return array{int, string} The layer number, and the schema in TL format
+ * @return non-empty-list<int> In ascending order
  */
-function loadCoreforkSchema(HttpClient $client): array
+function loadCoreforkLayers(HttpClient $client): array
 {
-    $get = static function (string $path) use ($client): string {
-        $response = $client->request(new Request("https://corefork.telegram.org/$path"));
-        if ($response->getStatus() !== 200) {
-            throw new RuntimeException("Got HTTP {$response->getStatus()} for https://corefork.telegram.org/$path");
-        }
-        return $response->getBody()->buffer();
-    };
-    // The JSON schema doesn't contain the layer number: get it from the layer selector.
-    if (!preg_match_all('/\?layer=(\d+)/', $get('constructor/message'), $matches)) {
+    if (!preg_match_all('/\?layer=(\d+)/', requestCorefork($client, 'constructor/message'), $matches)) {
         throw new RuntimeException('Could not find the layer list of corefork.telegram.org');
     }
-    $layer = max(array_map(intval(...), $matches[1]));
-    $schema = json_decode($get("schema/json?layer=$layer"), true, flags: JSON_THROW_ON_ERROR);
+    $layers = array_values(array_unique(array_map(intval(...), $matches[1])));
+    sort($layers);
+    return $layers;
+}
+
+/**
+ * Load the schema of a layer from corefork.telegram.org, in TL format.
+ *
+ * @internal
+ */
+function loadCoreforkSchema(HttpClient $client, int $layer): string
+{
+    $schema = json_decode(requestCorefork($client, "schema/json?layer=$layer"), true, flags: JSON_THROW_ON_ERROR);
 
     $lines = [];
     foreach (['constructors' => 'predicate', 'methods' => 'method'] as $kind => $nameKey) {
@@ -131,7 +159,7 @@ function loadCoreforkSchema(HttpClient $client): array
         $lines []= '';
     }
     $lines []= "// LAYER $layer";
-    return [$layer, implode("\n", $lines)."\n"];
+    return implode("\n", $lines)."\n";
 }
 
 /**
