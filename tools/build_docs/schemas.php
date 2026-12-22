@@ -1,5 +1,6 @@
 <?php declare(strict_types=1);
 
+use Amp\Http\Client\HttpClient;
 use Amp\Http\Client\HttpClientBuilder;
 use Amp\Http\Client\Request;
 use danog\MadelineProto\TL\TL;
@@ -51,6 +52,14 @@ function loadSchemas(): array
         $page++;
     } while (true);
 
+    // The schema of tdesktop can be behind the one of the documentation: once tdesktop catches up, its own schema is stored instead.
+    [$layer, $schema] = loadCoreforkSchema($client);
+    if ($current === null || $layer > $current) {
+        file_put_contents(getcwd()."/schemas/TL_telegram_v{$layer}.tl", $schema);
+        echo "Stored layer $layer from corefork.telegram.org".PHP_EOL;
+        $current = $layer;
+    }
+
     // The schemas of the layers above the current one were abandoned, never served by Telegram.
     foreach (glob(getcwd().'/schemas/TL_telegram_v*') as $file) {
         if ($current !== null
@@ -74,6 +83,55 @@ function loadSchemas(): array
     ksort($res);
     file_put_contents(getcwd().'/schemas/list.json', json_encode(array_keys($res)));
     return $res;
+}
+
+/**
+ * Load the latest schema of corefork.telegram.org.
+ *
+ * @internal
+ *
+ * @return array{int, string} The layer number, and the schema in TL format
+ */
+function loadCoreforkSchema(HttpClient $client): array
+{
+    $get = static function (string $path) use ($client): string {
+        $response = $client->request(new Request("https://corefork.telegram.org/$path"));
+        if ($response->getStatus() !== 200) {
+            throw new RuntimeException("Got HTTP {$response->getStatus()} for https://corefork.telegram.org/$path");
+        }
+        return $response->getBody()->buffer();
+    };
+    // The JSON schema doesn't contain the layer number: get it from the layer selector.
+    if (!preg_match_all('/\?layer=(\d+)/', $get('constructor/message'), $matches)) {
+        throw new RuntimeException('Could not find the layer list of corefork.telegram.org');
+    }
+    $layer = max(array_map(intval(...), $matches[1]));
+    $schema = json_decode($get("schema/json?layer=$layer"), true, flags: JSON_THROW_ON_ERROR);
+
+    $lines = [];
+    foreach (['constructors' => 'predicate', 'methods' => 'method'] as $kind => $nameKey) {
+        if ($kind === 'methods') {
+            $lines []= '---functions---';
+            $lines []= '';
+        }
+        foreach ($schema[$kind] as $entry) {
+            if ($entry[$nameKey] === 'vector') {
+                $lines []= 'vector#1cb5c415 {t:Type} # [ t ] = Vector t;';
+                continue;
+            }
+            $line = $entry[$nameKey].'#'.dechex((int) $entry['id'] & 0xffffffff);
+            if (in_array('!X', array_column($entry['params'], 'type'), true)) {
+                $line .= ' {X:Type}';
+            }
+            foreach ($entry['params'] as ['name' => $name, 'type' => $type]) {
+                $line .= " $name:$type";
+            }
+            $lines []= "$line = {$entry['type']};";
+        }
+        $lines []= '';
+    }
+    $lines []= "// LAYER $layer";
+    return [$layer, implode("\n", $lines)."\n"];
 }
 
 /**
