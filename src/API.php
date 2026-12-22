@@ -54,7 +54,7 @@ final class API extends AbstractAPI
      *
      * @var string
      */
-    public const RELEASE = '8.25.0';
+    public const RELEASE = '8.26.0';
     /**
      * We're not logged in.
      *
