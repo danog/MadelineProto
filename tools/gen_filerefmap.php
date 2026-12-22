@@ -85,14 +85,14 @@ foreach (glob(getcwd().'/schemas/TL_telegram_*_file_ref_map.json') as $file) {
 ksort($res);
 
 $start = min(214, array_key_first($res));
-$end = max(array_key_last($res), $last);
 /*
 $res = [];
 $start = 214;
 */
 
-for ($layer = $start; $layer <= $end; $layer++) {
-    if (!isset($res[$layer])) {
+// Some layers don't exist
+foreach ($list as $layer) {
+    if ($layer >= $start && !isset($res[$layer])) {
         generate($layer, $schema);
         $res[$layer] = true;
     }
