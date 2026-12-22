@@ -282,8 +282,10 @@ class GroupMessage extends GroupOrChannelMessage
     /**
      * Enable [forum functionality](https://core.telegram.org/api/forum) in a supergroup.
      *
+     * @param bool $tabs    Whether to show the topics in tabs, rather than in a list
+     * @param bool $sidebar Whether to show the topics in a sidebar; clients without support for it use the tabs
      */
-    public function enableTopics(): void
+    public function enableTopics(bool $tabs = false, bool $sidebar = false): void
     {
         if (!$this->topicId) {
             $this->getClient()->methodCallAsyncRead(
@@ -291,6 +293,8 @@ class GroupMessage extends GroupOrChannelMessage
                 [
                     'channel' => $this->chatId,
                     'enabled' => true,
+                    'tabs' => $tabs || $sidebar,
+                    'sidebar' => $sidebar,
                 ]
             );
         }

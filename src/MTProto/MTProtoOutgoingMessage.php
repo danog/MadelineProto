@@ -28,6 +28,7 @@ use Closure;
 use danog\MadelineProto\Connection;
 use danog\MadelineProto\Exception;
 use danog\MadelineProto\Logger;
+use danog\MadelineProto\MTProtoSession\CallTimeout;
 use danog\MadelineProto\RPCErrorException;
 use Revolt\EventLoop;
 use Throwable;
@@ -156,6 +157,10 @@ class MTProtoOutgoingMessage extends MTProtoMessage
          * The timeout of the call in seconds, if any: resends after server-side errors stop at half of it.
          */
         public readonly ?float $timeout = null,
+        /**
+         * The running timeout of the call, if any: postponed by the FLOOD_WAITs waited out.
+         */
+        public readonly ?CallTimeout $callTimeout = null,
     ) {
         parent::__construct(!isset(MTProtoMessage::NOT_CONTENT_RELATED[$constructor]));
 

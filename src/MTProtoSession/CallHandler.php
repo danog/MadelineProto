@@ -245,7 +245,7 @@ trait CallHandler
         }
         $encrypted = $methodInfo['encrypted'];
         $timeoutSeconds = (float) ($args['timeout'] ?? ($this->drop ??= (float) $this->API->getSettings()->getRpc()->getRpcDropTimeout()));
-        $timeout = new TimeoutCancellation(
+        $timeout = new CallTimeout(
             $timeoutSeconds,
             "Timeout while waiting for $method"
         );
@@ -268,6 +268,7 @@ trait CallHandler
             businessConnectionId: $args['businessConnectionId'] ?? null,
             sessionBound: isset($args['madelineMsgId']),
             timeout: $timeoutSeconds,
+            callTimeout: $timeout,
         );
         if (isset($args['madelineMsgId'])) {
             $message->setMsgId($args['madelineMsgId']);
