@@ -41,9 +41,6 @@ ignores:
   - rule: secrets-outside-env
     file: .github/workflows/claude.yml
     reason: The token of Claude Code is a secret of the repository, not of an environment.
-  - rule: secrets-outside-env
-    file: .github/workflows/claude-code-review.yml
-    reason: The token of Claude Code is a secret of the repository, not of an environment.
   - rule: unpinned-images
     file: .github/workflows/ci.yml
     job: cs
