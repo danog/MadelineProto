@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Referenced timeout cancellation.
+ * Extendable timeout of a method call.
  *
  * This file is part of MadelineProto.
  * MadelineProto is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
@@ -21,19 +21,26 @@ declare(strict_types=1);
 namespace danog\MadelineProto\MTProtoSession;
 
 use Amp\Cancellation;
+use Amp\CancelledException;
 use Amp\DeferredCancellation;
+use Amp\ForbidCloning;
+use Amp\ForbidSerialization;
 use Amp\TimeoutException;
 use Revolt\EventLoop;
 
 /**
  * Timeout of a method call, that can be extended while the call deliberately waits (i.e. for a FLOOD_WAIT).
  *
- * As with Amp\TimeoutCancellation, the timer is unreferenced.
+ * Otherwise behaves like Amp\TimeoutCancellation: the timer is unreferenced, and nothing is cancelled
+ * if this object is destroyed before the timeout expires.
  *
  * @internal
  */
 final class CallTimeout implements Cancellation
 {
+    use ForbidCloning;
+    use ForbidSerialization;
+
     private readonly DeferredCancellation $deferred;
     private string $watcher;
     private float $deadline;
@@ -76,7 +83,12 @@ final class CallTimeout implements Cancellation
     #[\Override]
     public function subscribe(\Closure $callback): string
     {
-        return $this->deferred->getCancellation()->subscribe($callback);
+        return $this->deferred->getCancellation()->subscribe(static function (CancelledException $e) use ($callback): void {
+            // DeferredCancellation also cancels, without a previous exception, when it's destroyed.
+            if ($e->getPrevious() !== null) {
+                $callback($e);
+            }
+        });
     }
 
     #[\Override]

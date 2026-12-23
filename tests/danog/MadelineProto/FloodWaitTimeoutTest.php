@@ -18,8 +18,11 @@ declare(strict_types=1);
 
 namespace danog\MadelineProto\Test;
 
+use Amp\Cancellation;
 use Amp\CancelledException;
 use Amp\DeferredFuture;
+use Amp\TimeoutCancellation;
+use Amp\TimeoutException;
 use danog\MadelineProto\Connection;
 use danog\MadelineProto\Logger;
 use danog\MadelineProto\MTProto;
@@ -30,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionProperty;
+use Revolt\EventLoop;
 
 use function Amp\delay;
 
@@ -106,5 +110,54 @@ final class FloodWaitTimeoutTest extends TestCase
         delay(0.1);
         $timeout->extend(10.0);
         self::assertTrue($timeout->isRequested());
+    }
+
+    /**
+     * Apart from extend(), CallTimeout must behave like the TimeoutCancellation it replaces.
+     */
+    public function testBehavesLikeTimeoutCancellation(): void
+    {
+        foreach ([
+            'TimeoutCancellation' => static fn (float $timeout) => new TimeoutCancellation($timeout, 'Timeout'),
+            'CallTimeout' => static fn (float $timeout) => new CallTimeout($timeout, 'Timeout'),
+            'extended CallTimeout' => static function (float $timeout): CallTimeout {
+                $cancellation = new CallTimeout($timeout / 2, 'Timeout');
+                $cancellation->extend($timeout / 2);
+                return $cancellation;
+            },
+        ] as $name => $create) {
+            $before = EventLoop::getIdentifiers();
+            $called = [];
+            $subscribe = static function (Cancellation $cancellation) use (&$called): void {
+                $cancellation->subscribe(static function (CancelledException $e) use (&$called): void {
+                    $called[] = $e->getPrevious();
+                });
+                $cancellation->unsubscribe($cancellation->subscribe(static function () use (&$called): void {
+                    $called[] = 'unsubscribed';
+                }));
+            };
+
+            // The timer doesn't keep the event loop alive.
+            $cancellation = $create(5.0);
+            $timers = array_values(array_diff(EventLoop::getIdentifiers(), $before));
+            self::assertCount(1, $timers, $name);
+            self::assertFalse(EventLoop::isReferenced($timers[0]), $name);
+
+            // Nothing is cancelled when it's destroyed before the timeout, and the timer is removed.
+            $subscribe($cancellation);
+            unset($cancellation);
+            delay(0.01);
+            self::assertSame([], $called, $name);
+            self::assertSame([], array_diff(EventLoop::getIdentifiers(), $before), $name);
+
+            $cancellation = $create(0.1);
+            $subscribe($cancellation);
+            delay(0.03);
+            self::assertFalse($cancellation->isRequested(), $name);
+            delay(0.2);
+            self::assertTrue($cancellation->isRequested(), $name);
+            self::assertCount(1, $called, $name);
+            self::assertInstanceOf(TimeoutException::class, $called[0], $name);
+        }
     }
 }
