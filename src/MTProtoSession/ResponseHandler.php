@@ -437,6 +437,8 @@ trait ResponseHandler
                 $limit = $request->floodWaitLimit ?? $this->API->settings->getRPC()->getFloodTimeout();
                 if ($seconds < $limit) {
                     $this->API->logger("Flood, waiting $seconds seconds before repeating async call of $request...", Logger::NOTICE);
+                    // The wait isn't part of the timeout of the call, or waits longer than it could never succeed.
+                    $request->callTimeout?->extend((float) $seconds);
                     $this->methodRecall($request, $this->datacenter, (float) $seconds);
                     return null;
                 }
