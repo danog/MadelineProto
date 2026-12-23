@@ -28,6 +28,7 @@ use danog\MadelineProto\Logger;
 use danog\MadelineProto\MTProto;
 use danog\MadelineProto\MTProto\MTProtoOutgoingMessage;
 use danog\MadelineProto\MTProtoSession\CallTimeout;
+use danog\MadelineProto\ReferencedTimeoutCancellation;
 use DG\BypassFinals;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -113,12 +114,14 @@ final class FloodWaitTimeoutTest extends TestCase
     }
 
     /**
-     * Apart from extend(), CallTimeout must behave like the TimeoutCancellation it replaces.
+     * Apart from extend(), and the referenced timer of ReferencedTimeoutCancellation, they must behave like
+     * TimeoutCancellation.
      */
     public function testBehavesLikeTimeoutCancellation(): void
     {
         foreach ([
             'TimeoutCancellation' => static fn (float $timeout) => new TimeoutCancellation($timeout, 'Timeout'),
+            'ReferencedTimeoutCancellation' => static fn (float $timeout) => new ReferencedTimeoutCancellation($timeout, 'Timeout'),
             'CallTimeout' => static fn (float $timeout) => new CallTimeout($timeout, 'Timeout'),
             'extended CallTimeout' => static function (float $timeout): CallTimeout {
                 $cancellation = new CallTimeout($timeout / 2, 'Timeout');
@@ -137,11 +140,11 @@ final class FloodWaitTimeoutTest extends TestCase
                 }));
             };
 
-            // The timer doesn't keep the event loop alive.
+            // Only the timer of ReferencedTimeoutCancellation keeps the event loop alive.
             $cancellation = $create(5.0);
             $timers = array_values(array_diff(EventLoop::getIdentifiers(), $before));
             self::assertCount(1, $timers, $name);
-            self::assertFalse(EventLoop::isReferenced($timers[0]), $name);
+            self::assertSame($name === 'ReferencedTimeoutCancellation', EventLoop::isReferenced($timers[0]), $name);
 
             // Nothing is cancelled when it's destroyed before the timeout, and the timer is removed.
             $subscribe($cancellation);
