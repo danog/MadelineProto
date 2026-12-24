@@ -21,7 +21,10 @@ declare(strict_types=1);
 namespace danog\MadelineProto;
 
 use Amp\Cancellation;
+use Amp\CancelledException;
 use Amp\DeferredCancellation;
+use Amp\ForbidCloning;
+use Amp\ForbidSerialization;
 use Amp\TimeoutException;
 use Revolt\EventLoop;
 
@@ -34,12 +37,16 @@ use Revolt\EventLoop;
  * terminate underneath them.
  *
  * The timer is cancelled when the cancellation is destroyed, so it does not
- * keep the event loop alive after the awaited operation has completed.
+ * keep the event loop alive after the awaited operation has completed: as with
+ * Amp\TimeoutCancellation, nothing is cancelled in that case.
  *
  * @internal
  */
 final class ReferencedTimeoutCancellation implements Cancellation
 {
+    use ForbidCloning;
+    use ForbidSerialization;
+
     private readonly DeferredCancellation $deferred;
     private readonly string $watcher;
 
@@ -60,7 +67,12 @@ final class ReferencedTimeoutCancellation implements Cancellation
     #[\Override]
     public function subscribe(\Closure $callback): string
     {
-        return $this->deferred->getCancellation()->subscribe($callback);
+        return $this->deferred->getCancellation()->subscribe(static function (CancelledException $e) use ($callback): void {
+            // DeferredCancellation also cancels, without a previous exception, when it's destroyed.
+            if ($e->getPrevious() !== null) {
+                $callback($e);
+            }
+        });
     }
 
     #[\Override]
