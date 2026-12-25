@@ -829,12 +829,12 @@ trait PeerHandler
         if (isset($res['participants']) && $fullfetch) {
             foreach ($res['participants'] as $key => $participant) {
                 $newres = [];
-                $newres['user'] = ($this->getPwrChat($participant['user_id'] ?? $participant['peer'], false));
+                $newres['user'] = $this->getPwrParticipant($participant['user_id'] ?? $participant['peer']);
                 if (isset($participant['inviter_id'])) {
-                    $newres['inviter'] = ($this->getPwrChat($participant['inviter_id'], false));
+                    $newres['inviter'] = $this->getPwrParticipant($participant['inviter_id']);
                 }
                 if (isset($participant['kicked_by'])) {
-                    $newres['kicked_by'] = ($this->getPwrChat($participant['kicked_by'], false));
+                    $newres['kicked_by'] = $this->getPwrParticipant($participant['kicked_by']);
                 }
                 if (isset($participant['date'])) {
                     $newres['date'] = $participant['date'];
@@ -883,6 +883,24 @@ trait PeerHandler
             unset($res['participants']);
         }
         return $res;
+    }
+    /**
+     * Get the info of a peer referenced by a participant (the member, its inviter, ...).
+     *
+     * Telegram sends the users it can't show as userEmpty, with no access hash, so the peer database can't store
+     * them: such a user is returned with its ID only, instead of failing the whole participant list.
+     */
+    private function getPwrParticipant(mixed $id): array
+    {
+        try {
+            return $this->getPwrChat($id, false);
+        } catch (PeerNotInDbException $e) {
+            $id = $this->getIdInternal($id);
+            if ($id === null || !DialogId::isUser($id)) {
+                throw $e;
+            }
+            return ['id' => $id, 'type' => 'user'];
+        }
     }
     /**
      * @param array{participants: array<array-key, mixed>, ...} $res
@@ -950,18 +968,18 @@ trait PeerHandler
                 $promises []= async(function () use (&$res, $participant): void {
                     $newres = $participant;
                     unset($newres['user_id'], $newres['peer']);
-                    $newres['user'] = ($this->getPwrChat($participant['user_id'] ?? $participant['peer'], false));
+                    $newres['user'] = $this->getPwrParticipant($participant['user_id'] ?? $participant['peer']);
                     if (isset($participant['inviter_id'])) {
                         unset($newres['inviter_id']);
-                        $newres['inviter'] = ($this->getPwrChat($participant['inviter_id'], false));
+                        $newres['inviter'] = $this->getPwrParticipant($participant['inviter_id']);
                     }
                     if (isset($participant['kicked_by'])) {
                         unset($newres['kicked_by']);
-                        $newres['kicked_by'] = ($this->getPwrChat($participant['kicked_by'], false));
+                        $newres['kicked_by'] = $this->getPwrParticipant($participant['kicked_by']);
                     }
                     if (isset($participant['promoted_by'])) {
                         unset($newres['promoted_by']);
-                        $newres['promoted_by'] = ($this->getPwrChat($participant['promoted_by'], false));
+                        $newres['promoted_by'] = $this->getPwrParticipant($participant['promoted_by']);
                     }
                     switch ($participant['_']) {
                         case 'channelParticipantSelf':
