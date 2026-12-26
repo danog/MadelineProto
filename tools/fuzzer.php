@@ -216,6 +216,10 @@ $toggleBusiness(true);
 
 function call(API $API, string $method, array $args = []): void
 {
+    // A FLOOD_WAIT is the answer, not something to wait out: the test servers answer some methods
+    // (feed.getForYou) with a short FLOOD_WAIT at every retry, and as waits are not part of the timeout of
+    // a call, it only timed out once its round trips added up to the timeout, after 15-20 minutes.
+    $args['floodWaitLimit'] = 0;
     Tools::getVar($API, 'wrapper')->getAPI()->methodCallAsyncRead($method, $args);
 }
 
