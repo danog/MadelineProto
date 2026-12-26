@@ -56,15 +56,7 @@ final class TL implements TLInterface
      *
      */
     private int $secretLayer = -1;
-    /**
-     * Constructors.
-     *
-     */
     private TLConstructors $constructors;
-    /**
-     * Methods.
-     *
-     */
     private TLMethods $methods;
     /**
      * Descriptions.
@@ -439,8 +431,6 @@ final class TL implements TLInterface
         ));
     }
     /**
-     * Deserialize bool.
-     *
      * @param string $id Constructor ID
      *
      * @psalm-external-mutation-free

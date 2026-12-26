@@ -98,8 +98,6 @@ abstract class AbstractServer extends Loop
      */
     private ServerCallback $callback;
     /**
-     * Set IPC path.
-     *
      * @param SessionPaths $session Session
      */
     public function setIpcPath(SessionPaths $session): void
@@ -227,9 +225,6 @@ abstract class AbstractServer extends Loop
             return false;
         }
     }
-    /**
-     * Wait for shutdown.
-     */
     public static function waitShutdown(): void
     {
         if (self::$shutdownNow) {

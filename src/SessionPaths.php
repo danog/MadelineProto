@@ -52,13 +52,7 @@ final class SessionPaths
     private const VERSION_OLD = 2;
     private const VERSION_SERIALIZATION_AWARE = 3;
 
-    /**
-     * Session directory path.
-     */
     private string $sessionDirectoryPath;
-    /**
-     * Session path.
-     */
     private string $sessionPath;
     /**
      * Session lock path.
@@ -80,13 +74,7 @@ final class SessionPaths
      * Web API ID setup state path.
      */
     private string $apiSetupStatePath;
-    /**
-     * Light state path.
-     */
     private string $lightStatePath;
-    /**
-     * Light state.
-     */
     private ?LightState $lightState = null;
 
     /**
@@ -261,25 +249,16 @@ final class SessionPaths
         return $this->sessionDirectoryPath;
     }
 
-    /**
-     * Get session directory path.
-     */
     public function getSessionDirectoryPath(): string
     {
         return $this->sessionDirectoryPath;
     }
 
-    /**
-     * Get session path.
-     */
     public function getSessionPath(): string
     {
         return $this->sessionPath;
     }
 
-    /**
-     * Get lock path.
-     */
     public function getLockPath(): string
     {
         return $this->lockPath;
@@ -319,42 +298,27 @@ final class SessionPaths
         return $this->ipcStatePath;
     }
 
-    /**
-     * Get IPC state.
-     */
     public function getIpcState(): ?IpcState
     {
         return $this->unserialize($this->ipcStatePath);
     }
 
-    /**
-     * Store IPC state.
-     */
     public function storeIpcState(IpcState $state): void
     {
         $this->serialize($state, $this->getIpcStatePath());
     }
 
-    /**
-     * Get light state path.
-     */
     public function getLightStatePath(): string
     {
         return $this->lightStatePath;
     }
 
-    /**
-     * Get light state.
-     */
     public function getLightState(): LightState
     {
         /** @var LightState */
         return $this->lightState ??= $this->unserialize($this->lightStatePath);
     }
 
-    /**
-     * Store light state.
-     */
     public function storeLightState(MTProto $state): void
     {
         $this->lightState = new LightState($state);

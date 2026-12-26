@@ -425,9 +425,6 @@ final class Magic
     {
         return self::$can_getcwd ? getcwd() : self::$cwd;
     }
-    /**
-     * Toggle periodic logging.
-     */
     public static function togglePeriodicLogging(): void
     {
         if (self::$suspendPeriodicLogging) {

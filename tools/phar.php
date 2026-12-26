@@ -45,9 +45,6 @@ class Installer
      * @var string
      */
     private $version;
-    /**
-     * Constructor.
-     */
     public function __construct()
     {
         $backtrace = debug_backtrace(0);

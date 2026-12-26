@@ -75,8 +75,6 @@ final class RSA
         return $instance;
     }
     /**
-     * Private constructor.
-     *
      * @psalm-mutation-free
      */
     private function __construct()
@@ -132,8 +130,6 @@ final class RSA
         return "-----BEGIN PUBLIC KEY-----\n".chunk_split(base64_encode($spki), 64, "\n")."-----END PUBLIC KEY-----\n";
     }
     /**
-     * A DER length.
-     *
      * @psalm-pure
      */
     private static function derLength(int $length): string

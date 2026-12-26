@@ -94,8 +94,6 @@ final class APIWrapper
     }
 
     /**
-     * Get IPC path.
-     *
      * @internal
      *
      * @psalm-mutation-free

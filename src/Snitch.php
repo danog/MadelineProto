@@ -67,9 +67,6 @@ final class Snitch
         }
     }
 
-    /**
-     * Die.
-     */
     private function die(): void
     {
         //Shutdown::removeCallback('restarter');

@@ -38,8 +38,6 @@ final class MsgIdHandler
     private Connection $session;
 
     /**
-     * Constructor.
-     *
      * @param Connection $session Session
      *
      * @psalm-mutation-free
@@ -109,9 +107,6 @@ final class MsgIdHandler
         }
         $this->maxIncomingId = $newMessageId;
     }
-    /**
-     * Generate message ID.
-     */
     public function generateMessageId(): int
     {
         $messageId = (time() + $this->session->time_delta) << 32;

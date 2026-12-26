@@ -66,15 +66,7 @@ final class ConnectionContext
      *
      */
     private bool $isDns = false;
-    /**
-     * Socket context.
-     *
-     */
     private ConnectContext $socketContext;
-    /**
-     * Cancellation token.
-     *
-     */
     private ?Cancellation $cancellationToken = null;
     /**
      * The telegram DC ID.
@@ -111,8 +103,6 @@ final class ConnectionContext
      */
     private int $key = 0;
     /**
-     * Set the socket context.
-     *
      * @psalm-external-mutation-free
      */
     public function setSocketContext(ConnectContext $socketContext): self
@@ -120,9 +110,6 @@ final class ConnectionContext
         $this->socketContext = $socketContext;
         return $this;
     }
-    /**
-     * Get the socket context.
-     */
     public function getSocketContext(): ConnectContext
     {
         return $this->socketContext;
@@ -157,9 +144,6 @@ final class ConnectionContext
     {
         return $this->uriString;
     }
-    /**
-     * Get the URI.
-     */
     public function getUri(): UriInterface
     {
         return $this->uri;

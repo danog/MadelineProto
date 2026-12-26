@@ -824,8 +824,6 @@ final class Connection
         $this->connectInBackground()->await();
     }
     /**
-     * Get name.
-     *
      * @psalm-pure
      */
     public function getName(): string

@@ -53,9 +53,6 @@ final class MTProtoIncomingMessage extends MTProtoMessage
         'bad_msg_notification' => 'bad_msg_id',
         'pong' => 'msg_id',
     ];
-    /**
-     * State.
-     */
     private int $state = self::STATE_RECEIVED;
     /**
      * Receive date.
@@ -69,8 +66,6 @@ final class MTProtoIncomingMessage extends MTProtoMessage
     private array $content;
 
     /**
-     * Constructor.
-     *
      * @param array{_: string, ...}         $content              Content
      * @param boolean                       $fromContainer        Whether this message was in a container
      * @param ?\Throwable                   $deserializationError Deserialization error when an rpc_result failed to deserialize
@@ -185,9 +180,6 @@ final class MTProtoIncomingMessage extends MTProtoMessage
     {
         return $this->content[self::RESPONSE_ID_MAP[$this->content['_']]];
     }
-    /**
-     * Get state.
-     */
     public function getState(): int
     {
         return $this->state;

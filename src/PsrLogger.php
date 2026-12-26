@@ -35,9 +35,6 @@ final class PsrLogger extends AbstractLogger
         LogLevel::INFO => Logger::LEVEL_VERBOSE,
         LogLevel::DEBUG => Logger::LEVEL_ULTRA_VERBOSE,
     ];
-    /**
-     * Logger.
-     */
     private Logger $logger;
     /**
      * Constructor.

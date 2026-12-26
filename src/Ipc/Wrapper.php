@@ -55,8 +55,6 @@ final class Wrapper extends ClientAbstract
      */
     private mixed $data;
     /**
-     * Callbacks.
-     *
      * @var array<callable>
      */
     private array $callbacks = [];
@@ -208,9 +206,6 @@ final class Wrapper extends ClientAbstract
     {
         return $data;
     }
-    /**
-     * Receiver loop.
-     */
     private function receiverLoop(): void
     {
         $id = 0;

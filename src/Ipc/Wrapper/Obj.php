@@ -26,8 +26,6 @@ use danog\MadelineProto\Ipc\Wrapper;
 abstract class Obj
 {
     /**
-     * Constructor.
-     *
      * @param array<string, int> $methods
      *
      * @psalm-mutation-free

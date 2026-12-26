@@ -36,8 +36,6 @@ final class CancellationInner extends Obj implements AmpCancellation
     private string $nextId = 'a';
 
     /**
-     * Constructor.
-     *
      * @param array<string, int> $methods
      */
     public function __construct(ClientAbstract $wrapper, array $methods)

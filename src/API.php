@@ -299,8 +299,6 @@ final class API extends AbstractAPI
         return true;
     }
     /**
-     * Connect to MadelineProto.
-     *
      * @param SettingsAbstract $settings  Settings
      * @param bool             $forceFull Whether to force full initialization
      */

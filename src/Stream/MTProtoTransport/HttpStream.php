@@ -42,10 +42,6 @@ use Psr\Http\Message\UriInterface;
  */
 class HttpStream implements MTProtoBufferInterface, BufferedProxyStreamInterface, ReadBufferInterface
 {
-    /**
-     * Stream.
-     *
-     */
     protected BufferedStreamInterface&RawStreamInterface $stream;
     private $code;
     private $ctx;

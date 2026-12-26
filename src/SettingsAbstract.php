@@ -133,8 +133,6 @@ abstract class SettingsAbstract
         return $this->changed;
     }
     /**
-     * Apply changes.
-     *
      * @internal
      *
      * @return static

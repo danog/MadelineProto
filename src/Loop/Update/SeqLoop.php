@@ -45,9 +45,6 @@ final class SeqLoop extends Loop implements SimpleSubscriber
     use InternalLoop {
         __construct as private init;
     }
-    /**
-     * Incoming updates.
-     */
     private array $incomingUpdates = [];
     /**
      * Update feeder.
@@ -57,14 +54,8 @@ final class SeqLoop extends Loop implements SimpleSubscriber
      * Pending updates.
      */
     private array $pendingWakeups = [];
-    /**
-     * State.
-     */
     private ?UpdatesState $state = null;
     private bool $mustPause;
-    /**
-     * Constructor.
-     */
     public function __construct(MTProto $API)
     {
         $this->init($API);
