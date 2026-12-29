@@ -160,16 +160,10 @@ final class NewAuthKey implements SimpleSubscriber
     {
         return $this->id;
     }
-    /**
-     * Get auth key.
-     */
     public function getAuthKey(): ?string
     {
         return $this->authKey;
     }
-    /**
-     * Get temp auth key.
-     */
     public function getTempAuthKey(): ?string
     {
         return $this->tempAuthKey;
@@ -189,9 +183,6 @@ final class NewAuthKey implements SimpleSubscriber
         return $this->tempId;
     }
 
-    /**
-     * Get server salt.
-     */
     public function getServerSalt(): ?string
     {
         return $this->serverSalt;

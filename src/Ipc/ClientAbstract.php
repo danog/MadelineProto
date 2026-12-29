@@ -91,8 +91,6 @@ abstract class ClientAbstract
     {
     }
     /**
-     * Logger.
-     *
      * @param mixed  $param Parameter
      * @param int    $level Logging level
      * @param string $file  File where the message originated

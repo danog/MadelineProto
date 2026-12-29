@@ -18,7 +18,6 @@ namespace danog\MadelineProto\VoIP;
 
 use Amp\DeferredFuture;
 use Amp\Socket\ConnectContext;
-use Amp\Socket\Socket;
 use Amp\Websocket\ClosedException;
 use danog\MadelineProto\Lang;
 use danog\MadelineProto\Logger;
@@ -41,9 +40,6 @@ use function Amp\delay;
  */
 final class Endpoint
 {
-    /**
-     * The socket.
-     */
     private ?BufferedStreamInterface $socket = null;
     private ?DeferredFuture $connectFuture = null;
     /**

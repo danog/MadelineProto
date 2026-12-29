@@ -61,9 +61,6 @@ final class Client extends ClientAbstract
         sendMedia as private sendMediaLocally;
     }
 
-    /**
-     * Instances.
-     */
     private static array $instances = [];
 
     /**
@@ -76,9 +73,6 @@ final class Client extends ClientAbstract
         return self::$instances[$session] ?? MTProto::giveInstanceBySession($session);
     }
 
-    /**
-     * Session.
-     */
     protected SessionPaths $session;
     /**
      * Constructor function.
@@ -135,9 +129,6 @@ final class Client extends ClientAbstract
     {
         return $this->session->getSessionDirectoryPath();
     }
-    /**
-     * Unreference.
-     */
     public function unreference(): void
     {
         try {

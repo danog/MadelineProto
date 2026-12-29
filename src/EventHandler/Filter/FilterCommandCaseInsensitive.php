@@ -35,7 +35,6 @@ final class FilterCommandCaseInsensitive extends Filter
      */
     public readonly array $commandTypes;
 
-    /** Command */
     private readonly string $command;
 
     /**

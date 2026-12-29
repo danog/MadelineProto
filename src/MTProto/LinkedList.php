@@ -34,8 +34,6 @@ final class LinkedList
     public MTProtoOutgoingMessage|LinkedList $prev;
 
     /**
-     * Check queue.
-     *
      * @var WeakMap<MTProtoOutgoingMessage, true>
      */
     public WeakMap $check_queue;

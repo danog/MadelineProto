@@ -42,9 +42,6 @@ use Webmozart\Assert\Assert;
  */
 final class HttpProxy implements RawProxyStreamInterface, BufferedProxyStreamInterface
 {
-    /**
-     * Stream.
-     */
     protected RawStreamInterface&BufferedStreamInterface $stream;
     private $extra;
     /**

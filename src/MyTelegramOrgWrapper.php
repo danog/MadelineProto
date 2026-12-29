@@ -40,14 +40,7 @@ final class MyTelegramOrgWrapper
      * Phone number.
      */
     private string $number = '';
-    /**
-     * Creation hash.
-     */
     private string $creation_hash = '';
-    /**
-     * Settings.
-     *
-     */
     private Settings $settings;
     /**
      * Datacenter instance.
@@ -208,9 +201,6 @@ final class MyTelegramOrgWrapper
         }
         return $this->parseApps($this->getAppsPage()) ?? throw new Exception(Lang::$current_lang['myTelegramOrgCreateFailed']);
     }
-    /**
-     * Get the apps page.
-     */
     private function getAppsPage(): string
     {
         if (!$this->logged) {

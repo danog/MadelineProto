@@ -32,20 +32,12 @@ use Webmozart\Assert\Assert;
  */
 abstract class AuthKey implements JsonSerializable
 {
-    /**
-     * Auth key.
-     *
-     */
     protected ?string $authKey = null;
     /**
      * Auth key ID.
      *
      */
     protected ?string $id = null;
-    /**
-     * Server salt.
-     *
-     */
     protected ?string $serverSalt = null;
     /**
      * Constructor function.
@@ -67,8 +59,6 @@ abstract class AuthKey implements JsonSerializable
         }
     }
     /**
-     * Set auth key.
-     *
      * @param string $authKey Authorization key
      *
      * @psalm-external-mutation-free
@@ -88,8 +78,6 @@ abstract class AuthKey implements JsonSerializable
         return $this->authKey !== null && $this->serverSalt !== null;
     }
     /**
-     * Get auth key.
-     *
      * @psalm-mutation-free
      */
     public function getAuthKey(): string
@@ -108,8 +96,6 @@ abstract class AuthKey implements JsonSerializable
         return $this->id;
     }
     /**
-     * Set server salt.
-     *
      * @param string $salt Server salt
      *
      * @psalm-external-mutation-free
@@ -119,8 +105,6 @@ abstract class AuthKey implements JsonSerializable
         $this->serverSalt = $salt;
     }
     /**
-     * Get server salt.
-     *
      * @psalm-mutation-free
      */
     public function getServerSalt(): string

@@ -31,25 +31,10 @@ use const PHP_VERSION;
  */
 final class AppInfo extends SettingsAbstract
 {
-    /**
-     * API ID.
-     */
     protected ?int $apiId = null;
-    /**
-     * API hash.
-     */
     protected ?string $apiHash = null;
-    /**
-     * Device model.
-     */
     protected string $deviceModel;
-    /**
-     * System version.
-     */
     protected string $systemVersion;
-    /**
-     * App version.
-     */
     protected string $appVersion;
     /**
      * Language code.

@@ -32,9 +32,6 @@ use danog\MadelineProto\Stream\Transport\DefaultStream;
  */
 final class Connection extends SettingsAbstract
 {
-    /**
-     * RSA keys.
-     */
     protected array $rsaKeys = [
         "-----BEGIN RSA PUBLIC KEY-----\n".
         "MIIBCgKCAQEA6LszBcC1LGzyr992NzE0ieY+BSaOW622Aa9Bd4ZHLl+TuFQ4lo4g\n".
@@ -45,9 +42,6 @@ final class Connection extends SettingsAbstract
         "5+bfo3Nhmcyvk5ftB0WkJ9z6bNZ7yxrP8wIDAQAB\n".
         '-----END RSA PUBLIC KEY-----',
     ];
-    /**
-     * Test RSA keys.
-     */
     protected array $testRsaKeys =  [
         "-----BEGIN RSA PUBLIC KEY-----\n".
         "MIIBCgKCAQEAyMEdY1aR+sCR3ZSJrtztKTKqigvO/vBfqACJLZtS7QMgCGXJ6XIR\n".
@@ -99,9 +93,6 @@ final class Connection extends SettingsAbstract
      * Connection timeout.
      */
     protected float $timeout = 5.0;
-    /**
-     * Ping interval.
-     */
     protected int $pingInterval = 60;
 
     /**

@@ -93,10 +93,6 @@ final class Logger
      *
      */
     private array $colors;
-    /**
-     * Newline.
-     *
-     */
     private readonly string $newline;
     /**
      * Logfile.

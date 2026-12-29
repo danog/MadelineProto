@@ -63,9 +63,6 @@ final class PasswordCalculator
      *
      */
     private ?string $srp_BForHash;
-    /**
-     * SRP ID.
-     */
     private ?int $srp_id = null;
     /**
      * Popupate 2FA configuration.

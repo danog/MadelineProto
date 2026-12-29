@@ -68,9 +68,6 @@ final class UpdateLoop extends Loop implements SimpleSubscriber
      */
     private ?FeedLoop $feeder = null;
     private ?int $authorizedDc = null;
-    /**
-     * Constructor.
-     */
     public function __construct(MTProto $API, private int $channelId)
     {
         $this->init($API);

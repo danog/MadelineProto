@@ -30,8 +30,6 @@ use danog\MadelineProto\Connection;
 final class Container extends MTProtoOutgoingMessage
 {
     /**
-     * Constructor.
-     *
      * @param list<MTProtoOutgoingMessage> $msgs
      * @param list<int> $acks
      */

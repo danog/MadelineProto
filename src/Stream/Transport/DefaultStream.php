@@ -23,7 +23,6 @@ namespace danog\MadelineProto\Stream\Transport;
 use Amp\ByteStream\ClosedException;
 use Amp\Cancellation;
 use Amp\Socket\ClientTlsContext;
-use Amp\Socket\Connector;
 use Amp\Socket\Socket;
 use Amp\Socket\SocketConnector;
 use AssertionError;
@@ -52,9 +51,6 @@ class DefaultStream implements RawStreamInterface, ProxyStreamInterface
      *
      */
     protected ?Socket $stream = null;
-    /**
-     * Connector.
-     */
     protected ?SocketConnector $connector = null;
     public function setupTls(?Cancellation $cancellationToken = null): void
     {
@@ -118,9 +114,6 @@ class DefaultStream implements RawStreamInterface, ProxyStreamInterface
             Logger::log('Got exception while closing stream: '.$e->getMessage());
         }
     }
-    /**
-     * Close.
-     */
     public function close(): void
     {
         $this->disconnect();

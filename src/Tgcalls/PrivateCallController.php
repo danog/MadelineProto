@@ -89,7 +89,6 @@ final class PrivateCallController implements CallControllerInterface
     /** The separate video-only playlist for the presentation (screencast) stream, created on first use. */
     private ?DjLoop $presentationDj = null;
 
-    /** Auth key */
     private ?string $authKey = null;
 
     public readonly PrivateCall $public;

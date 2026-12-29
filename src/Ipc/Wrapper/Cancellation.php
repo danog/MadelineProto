@@ -31,8 +31,6 @@ final class Cancellation implements AmpCancellation
     private array $handlers = [];
     private CancellationInner $inner;
     /**
-     * Constructor.
-     *
      * @param array<string, int> $methods
      */
     public function __construct(Wrapper $wrapper, array $methods)

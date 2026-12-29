@@ -213,8 +213,6 @@ trait CallHandler
         return $response->getFuture();
     }
     /**
-     * Build a method call.
-     *
      * @param string $method Method name
      * @param array  $args   Arguments
      *

@@ -29,21 +29,9 @@ namespace danog\MadelineProto\MTProtoTools;
  */
 final class UpdatesState
 {
-    /**
-     * PTS.
-     */
     private int $pts = 1;
-    /**
-     * QTS.
-     */
     private int $qts = -1;
-    /**
-     * Seq.
-     */
     private int $seq = 0;
-    /**
-     * Date.
-     */
     private int $date = 1;
     /**
      * Init function.

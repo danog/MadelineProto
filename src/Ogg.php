@@ -153,9 +153,6 @@ final class Ogg
     /** Whether reading started partway through the file, so the OPUS headers are not present. */
     private bool $resuming = false;
 
-    /**
-     * Pack format.
-     */
     private string $packFormat;
 
     /**

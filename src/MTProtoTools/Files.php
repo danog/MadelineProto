@@ -767,10 +767,6 @@ trait Files
              * @var array<DeferredFuture>
              */
             private array $write = [];
-            /**
-             * Part size.
-             *
-             */
             private int $partSize;
             /**
              * Offset for callback.

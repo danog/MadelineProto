@@ -72,15 +72,10 @@ class MTProtoOutgoingMessage extends MTProtoMessage
     private int $state = self::STATE_PENDING;
 
     /**
-     * Send deferred.
-     *
      * @var ?DeferredFuture<null>
      */
     private ?DeferredFuture $sendDeferred = null;
 
-    /**
-     * Serialized body.
-     */
     private ?string $serializedBody = null;
 
     /**
@@ -477,9 +472,6 @@ class MTProtoOutgoingMessage extends MTProtoMessage
         return $this->body !== null;
     }
 
-    /**
-     * Get serialized body.
-     */
     public function getSerializedBody(): ?string
     {
         return $this->serializedBody;
@@ -521,8 +513,6 @@ class MTProtoOutgoingMessage extends MTProtoMessage
     }
 
     /**
-     * Set serialized body.
-     *
      * @param string $serializedBody Serialized body.
      * @param ?array $sentBody       The arguments as serialized, with the values sent (see TL::serializeMethod):
      *                               they replace the ones passed, for the handlers of the response.

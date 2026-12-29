@@ -125,8 +125,6 @@ trait AuthKeyHandler
         }
     }
     /**
-     * Complete secret chat.
-     *
      * @param array $params Secret chat
      */
     private function completeSecretChat(array $params): void

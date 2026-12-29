@@ -25,13 +25,7 @@ use danog\MadelineProto\SettingsAbstract;
  */
 final class RPC extends SettingsAbstract
 {
-    /**
-     * RPC resend timeout.
-     */
     protected int $rpcResendTimeout = 10;
-    /**
-     * RPC drop timeout.
-     */
     protected int $rpcDropTimeout = 60;
 
     /**

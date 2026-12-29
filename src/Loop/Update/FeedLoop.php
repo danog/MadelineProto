@@ -65,9 +65,6 @@ final class FeedLoop extends Loop implements SimpleSubscriber
      */
     private ?UpdatesState $state = null;
     private bool $mustPause;
-    /**
-     * Constructor.
-     */
     public function __construct(MTProto $API, private int $channelId = 0)
     {
         $this->init($API);

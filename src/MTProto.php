@@ -243,8 +243,6 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
      */
     public Publisher $loginState;
     /**
-     * RSA keys.
-     *
      * @var array<RSA>
      */
     private array $rsaKeys = [];
@@ -255,8 +253,6 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
      */
     private array $testRsaKeys = [];
     /**
-     * CDN RSA keys.
-     *
      * @var array<RSA>
      */
     private array $cdnRsaKeys = [];
@@ -343,9 +339,6 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
      * SEQ update loop.
      */
     private ?SeqLoop $seqUpdater = null;
-    /**
-     * IPC server.
-     */
     private ?Server $ipcServer = null;
     private ?LoginQrCode $loginQrCode = null;
     /**
@@ -377,9 +370,6 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
 
     private Cache $reportCache;
 
-    /**
-     * Snitch.
-     */
     private Snitch $snitch;
 
     /**

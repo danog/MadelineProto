@@ -25,9 +25,6 @@ abstract class SqlAbstract extends DriverDatabaseAbstract
      * Database name.
      */
     protected string $database = 'MadelineProto';
-    /**
-     * Username.
-     */
     protected string $username = 'root';
 
     /**
@@ -38,8 +35,6 @@ abstract class SqlAbstract extends DriverDatabaseAbstract
     protected int $maxConnections = 100;
 
     /**
-     * Idle timeout.
-     *
      * @var positive-int
      */
     protected int $idleTimeout = 60;

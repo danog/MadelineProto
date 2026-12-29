@@ -285,8 +285,6 @@ final class Crypt
         return [$aes_key, $aes_iv];
     }
     /**
-     * CTR encrypt.
-     *
      * @param string $message Message to encrypt
      * @param string $key     Key
      * @param string $iv      IV
@@ -310,8 +308,6 @@ final class Crypt
         return @$cipher->encrypt($message);
     }
     /**
-     * IGE encrypt.
-     *
      * @param string $plaintext Message to encrypt
      * @param string $key       Key
      * @param string $iv        IV
@@ -327,8 +323,6 @@ final class Crypt
         return IGE::getInstance($key, $iv)->encrypt($plaintext);
     }
     /**
-     * IGE decrypt.
-     *
      * @param string $ciphertext Message to decrypt
      * @param string $key        Key
      * @param string $iv         IV

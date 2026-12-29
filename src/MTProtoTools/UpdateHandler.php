@@ -235,8 +235,6 @@ trait UpdateHandler
     }
 
     /**
-     * Event update handler.
-     *
      * @param array $update Update
      */
     private function eventUpdateHandler(array $update): void

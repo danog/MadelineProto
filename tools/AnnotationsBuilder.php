@@ -35,13 +35,7 @@ use ReflectionUnionType;
  */
 final class AnnotationsBuilder
 {
-    /**
-     * Reflection classes.
-     */
     private array $reflectionClasses = [];
-    /**
-     * Namespace.
-     */
     private string $namespace;
     /**
      * TL instance.

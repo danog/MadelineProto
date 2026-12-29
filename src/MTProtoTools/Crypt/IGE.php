@@ -30,15 +30,7 @@ use danog\MadelineProto\MTProtoTools\Crypt;
  */
 abstract class IGE
 {
-    /**
-     * IV part 1.
-     *
-     */
     protected string $iv_part_1;
-    /**
-     * IV part 2.
-     *
-     */
     protected string $iv_part_2;
     /**
      * Instantiate appropriate handler.

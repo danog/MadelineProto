@@ -83,8 +83,6 @@ final class UdpBufferedStream extends DefaultStream implements BufferedStreamInt
         $length = \strlen($chunk);
         return new class($chunk) implements ReadBufferInterface {
             /**
-             * Buffer.
-             *
              * @var resource
              */
             private $buffer;
