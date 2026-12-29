@@ -165,7 +165,7 @@ final class IpcStartupTest extends TestCase
             [PHP_BINARY, self::CHILD, $this->session, "{$this->dir}/client$x.log", $mode],
             $this->dir,
         );
-        $output = async(static fn () => buffer($process->getStdout()).buffer($process->getStderr()));
+        $output = async(static fn (): string => buffer($process->getStdout()).buffer($process->getStderr()));
         try {
             $code = $process->join($timeout === null ? null : new TimeoutCancellation($timeout));
         } catch (CancelledException) {

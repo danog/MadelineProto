@@ -253,14 +253,14 @@ trait ResponseHandler
                     $this->methodRecall($request, $this->datacenter);
                     return;
             }
-            $request->reply(static fn () => RPCErrorException::make('Received bad_msg_notification: ' . MTProto::BAD_MSG_ERROR_CODES[$response['error_code']], $response['error_code'], $request->constructor));
+            $request->reply(static fn (): RPCErrorException => RPCErrorException::make('Received bad_msg_notification: ' . MTProto::BAD_MSG_ERROR_CODES[$response['error_code']], $response['error_code'], $request->constructor));
             return;
         }
         if ($constructor === 'rpc_answer_dropped_running'
             || $constructor === 'rpc_answer_unknown'
             || $constructor === 'rpc_answer_dropped'
         ) {
-            $request->reply(static fn () => new CancelledException(RPCErrorException::make("Request cancelled using $constructor", 0, $request->constructor)));
+            $request->reply(static fn (): CancelledException => new CancelledException(RPCErrorException::make("Request cancelled using $constructor", 0, $request->constructor)));
             return;
         }
 
@@ -322,7 +322,7 @@ trait ResponseHandler
         ]);
 
         if (\in_array($response['error_message'], ['PERSISTENT_TIMESTAMP_EMPTY', 'PERSISTENT_TIMESTAMP_INVALID'], true)) {
-            return static fn () => new PTSException($response['error_message']);
+            return static fn (): PTSException => new PTSException($response['error_message']);
         }
         if ($response['error_message'] === 'PERSISTENT_TIMESTAMP_OUTDATED') {
             $response['error_code'] = 500;
@@ -363,7 +363,7 @@ trait ResponseHandler
                     }
                     $this->API->logger("$request is still being processed by the server, not resending it anymore", Logger::WARNING);
                 }
-                return static fn () => RPCErrorException::make($response['error_message'], $response['error_code'], $request->constructor);
+                return static fn (): RPCErrorException => RPCErrorException::make($response['error_message'], $response['error_code'], $request->constructor);
             case 303:
                 $datacenter = (int) preg_replace('/[^0-9]+/', '', $response['error_message']);
                 if ($this->API->isTestMode()) {
@@ -372,7 +372,7 @@ trait ResponseHandler
                 if ($request->specialMethodType === SpecialMethodType::FILE_RELATED
                     || $request->specialMethodType === SpecialMethodType::GROUP_CALL_FILE_RELATED
                 ) {
-                    return fn () => new FileRedirect(
+                    return fn (): FileRedirect => new FileRedirect(
                         $this->API->datacenter->has(-$datacenter)
                             ? -$datacenter
                             : $datacenter
@@ -389,7 +389,7 @@ trait ResponseHandler
                     $this->methodRecall($request, $this->datacenter);
                     return null;
                 }
-                return static fn () => RPCErrorException::make($response['error_message'], $response['error_code'], $request->constructor);
+                return static fn (): RPCErrorException => RPCErrorException::make($response['error_message'], $response['error_code'], $request->constructor);
             case 401:
                 switch ($response['error_message']) {
                     case 'USER_DEACTIVATED':
@@ -403,11 +403,11 @@ trait ResponseHandler
                             $this->API->logger(\sprintf(Lang::$current_lang['account_banned'], $phone), Logger::FATAL_ERROR);
                         }
                         $this->API->logout();
-                        return static fn () => new SignalException(\sprintf(Lang::$current_lang['account_banned'], $phone ?? '?'));
+                        return static fn (): SignalException => new SignalException(\sprintf(Lang::$current_lang['account_banned'], $phone ?? '?'));
                     case 'AUTH_KEY_UNREGISTERED':
                     case 'AUTH_KEY_INVALID':
                         if ($this->API->loginState->getState()->state !== \danog\MadelineProto\API::LOGGED_IN) {
-                            $request->reply(static fn () => RPCErrorException::make($response['error_message'], $response['error_code'], $request->constructor));
+                            $request->reply(static fn (): RPCErrorException => RPCErrorException::make($response['error_message'], $response['error_code'], $request->constructor));
                             return null;
                         }
                         $this->session_id = null;
@@ -420,7 +420,7 @@ trait ResponseHandler
                             $phone = isset($this->API->authorization['user']['phone']) ? '+' . $this->API->authorization['user']['phone'] : 'you are currently using';
                             $this->API->logger(\sprintf(Lang::$current_lang['account_banned'], $phone), Logger::FATAL_ERROR);
                             $this->API->logout();
-                            return static fn () => new SignalException(\sprintf(Lang::$current_lang['account_banned'], $phone));
+                            return static fn (): SignalException => new SignalException(\sprintf(Lang::$current_lang['account_banned'], $phone));
                         }
                         $this->methodRecall($request, $this->datacenter);
                         return null;
@@ -430,7 +430,7 @@ trait ResponseHandler
                         $this->methodRecall($request, $this->datacenter);
                         return null;
                 }
-                return static fn () => RPCErrorException::make($response['error_message'], $response['error_code'], $request->constructor);
+                return static fn (): RPCErrorException => RPCErrorException::make($response['error_message'], $response['error_code'], $request->constructor);
             case 420:
                 $seconds = (int) preg_replace('/[^0-9]+/', '', $response['error_message']);
                 \assert($seconds > 0);
@@ -443,7 +443,7 @@ trait ResponseHandler
                     return null;
                 }
                 if (str_starts_with($response['error_message'], 'FLOOD_WAIT_')) {
-                    return static fn () => new FloodWaitError(
+                    return static fn (): FloodWaitError => new FloodWaitError(
                         $response['error_message'],
                         $seconds,
                         $response['error_code'],
@@ -451,21 +451,21 @@ trait ResponseHandler
                     );
                 }
                 if (str_starts_with($response['error_message'], 'FLOOD_PREMIUM_WAIT_')) {
-                    return static fn () => new FloodPremiumWaitError(
+                    return static fn (): FloodPremiumWaitError => new FloodPremiumWaitError(
                         $response['error_message'],
                         $seconds,
                         $response['error_code'],
                         $request->constructor
                     );
                 }
-                return static fn () => new RateLimitError(
+                return static fn (): RateLimitError => new RateLimitError(
                     $response['error_message'],
                     $seconds,
                     $response['error_code'],
                     $request->constructor
                 );
             default:
-                return static fn () => RPCErrorException::make($response['error_message'], $response['error_code'], $request->constructor);
+                return static fn (): RPCErrorException => RPCErrorException::make($response['error_message'], $response['error_code'], $request->constructor);
         }
     }
 }

@@ -336,7 +336,7 @@ final class Blacklist {
             }
             $newParams[$param['name']] = $param;
         }
-        uasort($newParams, static fn (array $arr1, array $arr2) => isset($arr1['pow']) <=> isset($arr2['pow']));
+        uasort($newParams, static fn (array $arr1, array $arr2): int => isset($arr1['pow']) <=> isset($arr2['pow']));
         return $newParams;
     }
     private function prepareTLParams(array $data): array
@@ -709,7 +709,7 @@ final class Blacklist {
         fwrite($handle, "/**\n * @internal An internal interface used to avoid type errors when using simple filters.\n * @psalm-mutable\n */\n");
         fwrite($handle, "interface SimpleFilters extends ");
         /** @psalm-suppress UndefinedClass */
-        fwrite($handle, implode(", ", array_map(static fn ($s) => "\\$s", ClassFinder::getClassesInNamespace(\danog\MadelineProto\EventHandler\SimpleFilter::class, ClassFinder::RECURSIVE_MODE|ClassFinder::ALLOW_INTERFACES))));
+        fwrite($handle, implode(", ", array_map(static fn ($s): string => "\\$s", ClassFinder::getClassesInNamespace(\danog\MadelineProto\EventHandler\SimpleFilter::class, ClassFinder::RECURSIVE_MODE|ClassFinder::ALLOW_INTERFACES))));
         fwrite($handle, "{}\n");
     }
 

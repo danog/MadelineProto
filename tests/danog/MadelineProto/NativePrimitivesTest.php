@@ -69,11 +69,11 @@ final class NativePrimitivesTest extends TestCase
             }
         }
         foreach ([[self::rnd(15)], [self::rnd(33)]] as [$key]) {
-            $this->assertValueError(static fn () => new AesGcm($key));
+            $this->assertValueError(static fn (): AesGcm => new AesGcm($key));
         }
         $gcm = new AesGcm(self::rnd(16));
-        $this->assertValueError(static fn () => $gcm->encrypt(self::rnd(16), '', 'x'));
-        $this->assertValueError(static fn () => $gcm->decrypt(self::rnd(12), '', 'x', self::rnd(8)));
+        $this->assertValueError(static fn (): string => $gcm->encrypt(self::rnd(16), '', 'x'));
+        $this->assertValueError(static fn (): string|false => $gcm->decrypt(self::rnd(12), '', 'x', self::rnd(8)));
     }
 
     public function testAesCtrMatchesOpenssl(): void
@@ -105,8 +105,8 @@ final class NativePrimitivesTest extends TestCase
                 }
             }
         }
-        $this->assertValueError(static fn () => new AesCtr(self::rnd(16), self::rnd(8)));
-        $this->assertValueError(static fn () => (new AesCtrKey(self::rnd(16)))->apply(self::rnd(12), 'x'));
+        $this->assertValueError(static fn (): AesCtr => new AesCtr(self::rnd(16), self::rnd(8)));
+        $this->assertValueError(static fn (): string => (new AesCtrKey(self::rnd(16)))->apply(self::rnd(12), 'x'));
     }
 
     public function testAesCbcAndIgeMatchTheirFallbacks(): void
@@ -122,7 +122,7 @@ final class NativePrimitivesTest extends TestCase
                 self::assertSame($plain, AesCbc::decrypt($key, $iv, $expected));
             }
         }
-        $this->assertValueError(static fn () => AesCbc::encrypt(self::rnd(32), self::rnd(16), 'x'));
+        $this->assertValueError(static fn (): string => AesCbc::encrypt(self::rnd(32), self::rnd(16), 'x'));
 
         $key = self::rnd(32);
         $iv = self::rnd(32);
@@ -137,8 +137,8 @@ final class NativePrimitivesTest extends TestCase
         $sync = Crypt\IGE::getSyncInstance($key, $iv);
         self::assertSame($expected, $sync->encrypt(substr($plain, 0, 48)).$sync->encrypt(substr($plain, 48)));
         self::assertSame($reference->getState(), $sync->getState());
-        $this->assertValueError(static fn () => AesIge::encrypt($key, $iv, 'x'));
-        $this->assertValueError(static fn () => AesIge::encrypt($key, self::rnd(16), ''));
+        $this->assertValueError(static fn (): string => AesIge::encrypt($key, $iv, 'x'));
+        $this->assertValueError(static fn (): string => AesIge::encrypt($key, self::rnd(16), ''));
     }
 
     public function testHashesAndHmacsMatchPhp(): void
@@ -171,8 +171,8 @@ final class NativePrimitivesTest extends TestCase
         } catch (\Error $e) {
             self::assertNotInstanceOf(ValueError::class, $e);
         }
-        $this->assertValueError(static fn () => Hash::digest('sha3-256', ''));
-        $this->assertValueError(static fn () => new Hmac('crc32b', ''));
+        $this->assertValueError(static fn (): string => Hash::digest('sha3-256', ''));
+        $this->assertValueError(static fn (): Hmac => new Hmac('crc32b', ''));
         // The helpers.
         $data = self::rnd(100);
         self::assertSame(sha1($data, true), Crypt::sha1($data));
@@ -199,7 +199,7 @@ final class NativePrimitivesTest extends TestCase
             if (str_starts_with($object::class, 'danog\\MadelineProto\\Native\\')) {
                 self::assertSame('Error', self::failure(static fn () => clone $object), 'Cloned '.$object::class);
             }
-            self::assertNotSame('', self::failure(static fn () => serialize($object)), 'Serialized '.$object::class);
+            self::assertNotSame('', self::failure(static fn (): string => serialize($object)), 'Serialized '.$object::class);
         }
         foreach ([AesGcm::class, AesCtr::class, AesCtrKey::class, AesCbc::class, AesIge::class, Hmac::class, Hash::class] as $class) {
             $payload = 'O:'.\strlen($class).':"'.$class.'":0:{}';

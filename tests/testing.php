@@ -311,7 +311,7 @@ function sendMedia(API $MadelineProto, array $media, string $message, int $menti
         );
         $medias['callback'] = array_merge(
             $media,
-            ['file' => new FileCallback($media['file'], static fn ($v) => $MadelineProto->logger(...))]
+            ['file' => new FileCallback($media['file'], static fn ($v): \Closure => $MadelineProto->logger(...))]
         );
         $medias['stream'] = array_merge(
             $media,
@@ -319,12 +319,12 @@ function sendMedia(API $MadelineProto, array $media, string $message, int $menti
         );
         $medias['callback stream'] = array_merge(
             $media,
-            ['file' => new FileCallback(new ReadableBuffer(read($media['file']->file)), static fn ($v) => $MadelineProto->logger(...))]
+            ['file' => new FileCallback(new ReadableBuffer(read($media['file']->file)), static fn ($v): \Closure => $MadelineProto->logger(...))]
         );
     } elseif (isset($media['url'])) {
         $medias['callback'] = array_merge(
             $media,
-            ['url' => new FileCallback($media['url'], static fn ($v) => $MadelineProto->logger(...))]
+            ['url' => new FileCallback($media['url'], static fn ($v): \Closure => $MadelineProto->logger(...))]
         );
     }
     foreach ($medias as $subtype => $m) {

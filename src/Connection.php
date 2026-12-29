@@ -336,7 +336,7 @@ final class Connection
                         $this->pinger = new PingLoop($this);
                     }
                     foreach ($this->unencrypted_new_outgoing as $message) {
-                        $message->reply(static fn () => new Exception('Restart because we were reconnected'));
+                        $message->reply(static fn (): Exception => new Exception('Restart because we were reconnected'));
                     }
                     Assert::true($this->writer->start(), "Could not start writer stream");
                     Assert::true($this->reader->start(), "Could not start reader stream");

@@ -36,7 +36,7 @@ final class RPCErrorReportTest extends TestCase
 {
     public function testAnUnknownErrorIsBuiltWithoutWaitingForItsReport(): void
     {
-        $fiber = new Fiber(static fn () => RPCErrorException::make('SOME_UNKNOWN_TEST_ERROR', 400, 'upload.getFile'));
+        $fiber = new Fiber(static fn (): RPCErrorException => RPCErrorException::make('SOME_UNKNOWN_TEST_ERROR', 400, 'upload.getFile'));
         $fiber->start();
 
         $this->assertTrue($fiber->isTerminated());

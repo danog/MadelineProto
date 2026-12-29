@@ -180,7 +180,7 @@ final class NetworkOutageTest extends TestCase
         delay(1.2);
         $this->assertCount(2, $this->attempts);
         $this->down = false;
-        await(array_map(static fn (MTProtoOutgoingMessage $message) => $message->getSendPromise(), $messages));
+        await(array_map(static fn (MTProtoOutgoingMessage $message): Future => $message->getSendPromise(), $messages));
         $this->assertCount(3, $this->attempts);
         // Timers fire late by less than a second even on a loaded machine, and early by less than a millisecond:
         // libuv schedules them in whole milliseconds from the time it cached at the start of the loop iteration.

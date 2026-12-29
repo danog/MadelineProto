@@ -117,7 +117,7 @@ final class GetUpdatesCancellationTest extends TestCase
     {
         $this->dir = sys_get_temp_dir().'/madeline-getupdates-'.bin2hex(random_bytes(8));
         $session = new SessionPaths($this->dir);
-        $logger = new Logger((new SettingsLogger)->setType(Logger::CALLABLE_LOGGER)->setExtra(static fn () => null));
+        $logger = new Logger((new SettingsLogger)->setType(Logger::CALLABLE_LOGGER)->setExtra(static fn (): null => null));
         $callbackServer = new IpcServer($session->getIpcCallbackPath());
 
         [$a, $b] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);

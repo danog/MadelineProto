@@ -33,7 +33,7 @@ final class WatchdogHangingCase extends TestCase
     {
         [$socket] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, STREAM_IPPROTO_IP);
         // Keeps the event loop alive, like a connection waiting for a peer that's gone
-        EventLoop::onReadable($socket, static fn () => null);
+        EventLoop::onReadable($socket, static fn (): null => null);
         $this->waitForever();
     }
 

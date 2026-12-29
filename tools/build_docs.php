@@ -346,7 +346,7 @@ foreach ($orderedfiles as $key => $filename) {
             $result []= ServiceMessage::class;
             $result = array_filter(
                 $result,
-                static fn ($class) => is_subclass_of($class, Update::class)
+                static fn ($class): bool => is_subclass_of($class, Update::class)
             );
             sort($result);
             $data = printTypes($result, $match);
@@ -361,7 +361,7 @@ foreach ($orderedfiles as $key => $filename) {
                 \danog\MadelineProto\EventHandler\Filter::class,
                 ClassFinder::RECURSIVE_MODE | ClassFinder::ALLOW_ALL
             );
-            $result = array_filter($result, static fn (string $class) => (new ReflectionClass($class))->getAttributes());
+            $result = array_filter($result, static fn (string $class): array => (new ReflectionClass($class))->getAttributes());
             $data = printTypes($result, $match);
         } elseif ($match === "plugins") {
             $result = ClassFinder::getClassesInNamespace(
@@ -455,7 +455,7 @@ foreach ($orderedfiles as $key => $filename) {
                 $result []= ServiceMessage::class;
                 $result = array_filter(
                     $result,
-                    static fn ($class) => is_subclass_of($class, Update::class)
+                    static fn ($class): bool => is_subclass_of($class, Update::class)
                 );
                 sort($result);
                 $data = printTypes($result, $match, "  ");

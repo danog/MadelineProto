@@ -20,10 +20,12 @@ namespace danog\MadelineProto\Test;
 
 use Amp\Process\Process;
 use danog\MadelineProto\API;
+use danog\MadelineProto\Ipc\Client;
 use danog\MadelineProto\LocalFile;
 use danog\MadelineProto\Logger;
 use danog\MadelineProto\Matroska;
 use danog\MadelineProto\MatroskaWriter;
+use danog\MadelineProto\MTProto;
 use danog\MadelineProto\Settings\Logger as LoggerSettings;
 use danog\MadelineProto\VoIP\CallState;
 use PHPUnit\Framework\AssertionFailedError;
@@ -145,7 +147,7 @@ final class CallResumeTest extends TestCase
                 return $peerCall !== null && $peerCall->callID === $id && $peerCall->getCallState() === CallState::INCOMING;
             }, 60, 'The call was not received');
             self::$peer->acceptCall($id);
-            self::waitFor(static fn () => self::$caller->getCallState($id) === CallState::RUNNING, 60, 'The call was not answered');
+            self::waitFor(static fn (): bool => self::$caller->getCallState($id) === CallState::RUNNING, 60, 'The call was not answered');
 
             $recording = self::$dir."/$id.mkv";
             self::$peer->callSetOutput($id, new LocalFile($recording));
@@ -157,11 +159,11 @@ final class CallResumeTest extends TestCase
                 self::assertSame(CallState::RUNNING, self::$caller->getCallState($id), 'The call did not survive the restart');
             }
             // The file was read: wait for what was buffered ahead of playback to be sent.
-            self::waitFor(static fn () => self::$caller->callGetCurrent($id) === null, self::PACKETS * self::PACKET_MS / 1000 + 60, "The file did not finish playing in call $id");
+            self::waitFor(static fn (): bool => self::$caller->callGetCurrent($id) === null, self::PACKETS * self::PACKET_MS / 1000 + 60, "The file did not finish playing in call $id");
             delay(4);
             self::$caller->discardCall($id);
             // Ended calls are forgotten after a while.
-            self::waitFor(static fn () => \in_array(self::$peer->getCallState($id), [CallState::ENDED, null], true), 30, 'The call did not end');
+            self::waitFor(static fn (): bool => \in_array(self::$peer->getCallState($id), [CallState::ENDED, null], true), 30, 'The call did not end');
             delay(1);
         } finally {
             if (!\in_array(self::$caller->getCallState($id), [CallState::ENDED, null], true)) {
@@ -252,7 +254,7 @@ final class CallResumeTest extends TestCase
     public function testACallSurvivesItsNetworkPathGoingDown(): void
     {
         // The caller's session is used by the child: stop its IPC server.
-        (static fn (API $API) => $API->wrapper->getAPI())->bindTo(null, API::class)(self::$caller)->stopIpcServer();
+        (static fn (API $API): Client|MTProto|null => $API->wrapper->getAPI())->bindTo(null, API::class)(self::$caller)->stopIpcServer();
         self::$caller = null;
         delay(5);
 
@@ -269,14 +271,14 @@ final class CallResumeTest extends TestCase
             (string) $seconds,
             $result,
         ]);
-        $output = async(static fn () => buffer($process->getStdout()).buffer($process->getStderr()));
+        $output = async(static fn (): string => buffer($process->getStdout()).buffer($process->getStderr()));
         $read = static fn (): array => file_exists($result) ? (json_decode((string) file_get_contents($result), true) ?? []) : [];
 
-        self::waitFor(static fn () => isset($read()['id']) || !$process->isRunning(), 120, 'The call was not placed');
+        self::waitFor(static fn (): bool => isset($read()['id']) || !$process->isRunning(), 120, 'The call was not placed');
         $id = $read()['id'] ?? self::fail('The call was not placed: '.$output->await());
-        self::waitFor(static fn () => self::$peer->getCallState($id) === CallState::INCOMING, 60, 'The call was not received');
+        self::waitFor(static fn (): bool => self::$peer->getCallState($id) === CallState::INCOMING, 60, 'The call was not received');
         self::$peer->acceptCall($id);
-        self::waitFor(static fn () => self::$peer->getCallState($id) === CallState::RUNNING, 60, 'The call was not answered');
+        self::waitFor(static fn (): bool => self::$peer->getCallState($id) === CallState::RUNNING, 60, 'The call was not answered');
         $recording = self::$dir."/$id.mkv";
         self::$peer->callSetOutput($id, new LocalFile($recording));
 
@@ -289,7 +291,7 @@ final class CallResumeTest extends TestCase
         self::assertSame(0, $code, $out);
         self::assertTrue($state['done'] ?? false, 'The call did not finish: '.json_encode($state));
         self::assertTrue($state['switched'], "No switch to another path after {$state['killed']} went down");
-        self::waitFor(static fn () => \in_array(self::$peer->getCallState($id), [CallState::ENDED, null], true), 30, 'The call did not end');
+        self::waitFor(static fn (): bool => \in_array(self::$peer->getCallState($id), [CallState::ENDED, null], true), 30, 'The call did not end');
         delay(1);
 
         $indexes = self::recordedIndexes($recording);

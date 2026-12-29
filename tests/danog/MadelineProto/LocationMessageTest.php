@@ -81,10 +81,10 @@ final class LocationMessageTest extends TestCase
         // A location isn't a downloadable media
         $this->assertNull($message->media);
 
-        $this->assertTrue(self::accepts($message, static fn (HasLocation $m) => null));
-        $this->assertFalse(self::accepts($message, static fn (HasLiveLocation $m) => null));
-        $this->assertFalse(self::accepts($message, static fn (HasVenue $m) => null));
-        $this->assertFalse(self::accepts($message, static fn (HasMedia $m) => null));
+        $this->assertTrue(self::accepts($message, static fn (HasLocation $m): null => null));
+        $this->assertFalse(self::accepts($message, static fn (HasLiveLocation $m): null => null));
+        $this->assertFalse(self::accepts($message, static fn (HasVenue $m): null => null));
+        $this->assertFalse(self::accepts($message, static fn (HasMedia $m): null => null));
     }
 
     public function testLiveLocation(): void
@@ -108,9 +108,9 @@ final class LocationMessageTest extends TestCase
         $this->assertNull($location->heading);
         $this->assertNull($location->proximityNotificationRadius);
 
-        $this->assertTrue(self::accepts($message, static fn (HasLocation $m) => null));
-        $this->assertTrue(self::accepts($message, static fn (HasLiveLocation $m) => null));
-        $this->assertFalse(self::accepts($message, static fn (HasVenue $m) => null));
+        $this->assertTrue(self::accepts($message, static fn (HasLocation $m): null => null));
+        $this->assertTrue(self::accepts($message, static fn (HasLiveLocation $m): null => null));
+        $this->assertFalse(self::accepts($message, static fn (HasVenue $m): null => null));
     }
 
     public function testVenue(): void
@@ -133,10 +133,10 @@ final class LocationMessageTest extends TestCase
         $this->assertSame('4adcda7ef964a520a64321e3', $location->venueId);
         $this->assertSame('arts_entertainment/historic_site', $location->venueType);
 
-        $this->assertTrue(self::accepts($message, static fn (HasLocation $m) => null));
-        $this->assertFalse(self::accepts($message, static fn (HasLiveLocation $m) => null));
-        $this->assertTrue(self::accepts($message, static fn (HasVenue $m) => null));
-        $this->assertTrue(self::accepts($message, static fn (HasLocation&HasVenue $m) => null));
+        $this->assertTrue(self::accepts($message, static fn (HasLocation $m): null => null));
+        $this->assertFalse(self::accepts($message, static fn (HasLiveLocation $m): null => null));
+        $this->assertTrue(self::accepts($message, static fn (HasVenue $m): null => null));
+        $this->assertTrue(self::accepts($message, static fn (HasLocation&HasVenue $m): null => null));
     }
 
     public function testEmptyGeoPoint(): void
@@ -148,7 +148,7 @@ final class LocationMessageTest extends TestCase
         ] as $media) {
             $message = self::message($media);
             $this->assertNull($message->location, $media['_']);
-            $this->assertFalse(self::accepts($message, static fn (HasLocation $m) => null));
+            $this->assertFalse(self::accepts($message, static fn (HasLocation $m): null => null));
         }
         $this->assertNull(self::message(['_' => 'messageMediaEmpty'])->location);
     }

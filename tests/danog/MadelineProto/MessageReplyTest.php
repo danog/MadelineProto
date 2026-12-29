@@ -71,7 +71,7 @@ final class MessageReplyTest extends TestCase
         $reply = (new ReflectionClass(GroupMessage::class))->newInstanceWithoutConstructor();
         $API->method('wrapMessage')->willReturn($reply);
         $API->method('sendMessage')->willReturnCallback(function (...$args) use ($reply) {
-            $names = array_map(static fn (ReflectionParameter $p) => $p->getName(), (new ReflectionMethod(MTProto::class, 'sendMessage'))->getParameters());
+            $names = array_map(static fn (ReflectionParameter $p): string => $p->getName(), (new ReflectionMethod(MTProto::class, 'sendMessage'))->getParameters());
             $this->sent = array_combine(\array_slice($names, 0, \count($args)), $args);
             return $reply;
         });

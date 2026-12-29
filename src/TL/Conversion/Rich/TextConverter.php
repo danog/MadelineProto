@@ -161,7 +161,7 @@ final class TextConverter
     {
         switch (true) {
             case $block instanceof Block\Heading:
-                $this->wrap(fn () => $this->text($block->text), static fn (int $o, int $l) => new Bold($o, $l));
+                $this->wrap(fn () => $this->text($block->text), static fn (int $o, int $l): Bold => new Bold($o, $l));
                 break;
             case $block instanceof Block\Paragraph:
             case $block instanceof Block\Footer:
@@ -169,10 +169,10 @@ final class TextConverter
                 $this->text($block->text);
                 break;
             case $block instanceof Block\Preformatted:
-                $this->wrap(fn () => $this->text($block->text), static fn (int $o, int $l) => new Pre($o, $l, $block->language));
+                $this->wrap(fn () => $this->text($block->text), static fn (int $o, int $l): Pre => new Pre($o, $l, $block->language));
                 break;
             case $block instanceof Block\MathematicalExpression:
-                $this->wrap(fn () => $this->append($block->expression), static fn (int $o, int $l) => new Pre($o, $l, 'latex'));
+                $this->wrap(fn () => $this->append($block->expression), static fn (int $o, int $l): Pre => new Pre($o, $l, 'latex'));
                 break;
             case $block instanceof Block\ItemList:
                 $first = true;
@@ -189,18 +189,18 @@ final class TextConverter
                 $this->wrap(function () use ($block): void {
                     $this->blocks($block->blocks);
                     $this->credit($block->credit);
-                }, static fn (int $o, int $l) => new Blockquote($o, $l));
+                }, static fn (int $o, int $l): Blockquote => new Blockquote($o, $l));
                 break;
             case $block instanceof Block\ExpandableBlockquote:
             case $block instanceof Block\Pullquote:
                 $this->wrap(function () use ($block): void {
                     $this->text($block->text);
                     $this->credit($block->credit);
-                }, static fn (int $o, int $l) => new Blockquote($o, $l, $block instanceof Block\ExpandableBlockquote));
+                }, static fn (int $o, int $l): Blockquote => new Blockquote($o, $l, $block instanceof Block\ExpandableBlockquote));
                 break;
             case $block instanceof Block\Details:
-                $this->wrap(fn () => $this->text($block->summary), static fn (int $o, int $l) => new Bold($o, $l));
-                $this->separated(fn () => $this->wrap(fn () => $this->blocks($block->blocks), static fn (int $o, int $l) => new Blockquote($o, $l, !$block->open)));
+                $this->wrap(fn () => $this->text($block->summary), static fn (int $o, int $l): Bold => new Bold($o, $l));
+                $this->separated(fn () => $this->wrap(fn () => $this->blocks($block->blocks), static fn (int $o, int $l): Blockquote => new Blockquote($o, $l, !$block->open)));
                 break;
             case $block instanceof Block\Collage:
             case $block instanceof Block\Slideshow:
@@ -210,7 +210,7 @@ final class TextConverter
                 break;
             case $block instanceof Block\Table:
                 if ($block->caption !== null) {
-                    $this->wrap(fn () => $this->text($block->caption), static fn (int $o, int $l) => new Bold($o, $l));
+                    $this->wrap(fn () => $this->text($block->caption), static fn (int $o, int $l): Bold => new Bold($o, $l));
                     $this->append("\n");
                 }
                 foreach ($block->cells as $y => $row) {
@@ -225,7 +225,7 @@ final class TextConverter
                             continue;
                         }
                         if ($cell->header) {
-                            $this->wrap(fn () => $this->text($cell->text), static fn (int $o, int $l) => new Bold($o, $l));
+                            $this->wrap(fn () => $this->text($cell->text), static fn (int $o, int $l): Bold => new Bold($o, $l));
                         } else {
                             $this->text($cell->text);
                         }
@@ -290,7 +290,7 @@ final class TextConverter
         if ($credit === null) {
             return;
         }
-        $this->separated(fn () => $this->wrap(fn () => $this->text($credit), static fn (int $o, int $l) => new Italic($o, $l)));
+        $this->separated(fn () => $this->wrap(fn () => $this->text($credit), static fn (int $o, int $l): Italic => new Italic($o, $l)));
     }
 
     private function text(RichText $text): void
@@ -306,23 +306,23 @@ final class TextConverter
             return;
         }
         $entity = match (true) {
-            $text instanceof Text\Bold => static fn (int $o, int $l) => new Bold($o, $l),
-            $text instanceof Text\Italic => static fn (int $o, int $l) => new Italic($o, $l),
-            $text instanceof Text\Underline => static fn (int $o, int $l) => new Underline($o, $l),
-            $text instanceof Text\Strikethrough => static fn (int $o, int $l) => new Strike($o, $l),
-            $text instanceof Text\Spoiler => static fn (int $o, int $l) => new Spoiler($o, $l),
-            $text instanceof Text\Code => static fn (int $o, int $l) => new Code($o, $l),
-            $text instanceof Text\Url => static fn (int $o, int $l) => new TextUrl($o, $l, $text->url),
-            $text instanceof Text\Email => static fn (int $o, int $l) => new Email($o, $l),
-            $text instanceof Text\Phone => static fn (int $o, int $l) => new Phone($o, $l),
-            $text instanceof Text\Mention => static fn (int $o, int $l) => new Mention($o, $l),
-            $text instanceof Text\Hashtag => static fn (int $o, int $l) => new Hashtag($o, $l),
-            $text instanceof Text\Cashtag => static fn (int $o, int $l) => new Cashtag($o, $l),
-            $text instanceof Text\BotCommand => static fn (int $o, int $l) => new BotCommand($o, $l),
-            $text instanceof Text\BankCard => static fn (int $o, int $l) => new BankCard($o, $l),
-            $text instanceof Text\TonAddress => static fn (int $o, int $l) => new TonAddress($o, $l),
-            $text instanceof Text\MentionName => static fn (int $o, int $l) => new MentionName($o, $l, $text->userId),
-            $text instanceof Text\Date => static fn (int $o, int $l) => new FormattedDate($o, $l, $text->date, $text->relative, $text->shortTime, $text->longTime, $text->shortDate, $text->longDate, $text->dayOfWeek),
+            $text instanceof Text\Bold => static fn (int $o, int $l): Bold => new Bold($o, $l),
+            $text instanceof Text\Italic => static fn (int $o, int $l): Italic => new Italic($o, $l),
+            $text instanceof Text\Underline => static fn (int $o, int $l): Underline => new Underline($o, $l),
+            $text instanceof Text\Strikethrough => static fn (int $o, int $l): Strike => new Strike($o, $l),
+            $text instanceof Text\Spoiler => static fn (int $o, int $l): Spoiler => new Spoiler($o, $l),
+            $text instanceof Text\Code => static fn (int $o, int $l): Code => new Code($o, $l),
+            $text instanceof Text\Url => static fn (int $o, int $l): TextUrl => new TextUrl($o, $l, $text->url),
+            $text instanceof Text\Email => static fn (int $o, int $l): Email => new Email($o, $l),
+            $text instanceof Text\Phone => static fn (int $o, int $l): Phone => new Phone($o, $l),
+            $text instanceof Text\Mention => static fn (int $o, int $l): Mention => new Mention($o, $l),
+            $text instanceof Text\Hashtag => static fn (int $o, int $l): Hashtag => new Hashtag($o, $l),
+            $text instanceof Text\Cashtag => static fn (int $o, int $l): Cashtag => new Cashtag($o, $l),
+            $text instanceof Text\BotCommand => static fn (int $o, int $l): BotCommand => new BotCommand($o, $l),
+            $text instanceof Text\BankCard => static fn (int $o, int $l): BankCard => new BankCard($o, $l),
+            $text instanceof Text\TonAddress => static fn (int $o, int $l): TonAddress => new TonAddress($o, $l),
+            $text instanceof Text\MentionName => static fn (int $o, int $l): MentionName => new MentionName($o, $l, $text->userId),
+            $text instanceof Text\Date => static fn (int $o, int $l): FormattedDate => new FormattedDate($o, $l, $text->date, $text->relative, $text->shortTime, $text->longTime, $text->shortDate, $text->longDate, $text->dayOfWeek),
             default => null,
         };
         if ($entity !== null) {
@@ -333,11 +333,11 @@ final class TextConverter
         match (true) {
             $text instanceof Text\CustomEmoji => $this->wrap(
                 fn () => $this->append($text->alternativeText),
-                static fn (int $o, int $l) => new CustomEmoji($o, $l, $text->documentId),
+                static fn (int $o, int $l): CustomEmoji => new CustomEmoji($o, $l, $text->documentId),
             ),
             $text instanceof Text\MathematicalExpression => $this->wrap(
                 fn () => $this->append($text->expression),
-                static fn (int $o, int $l) => new Code($o, $l),
+                static fn (int $o, int $l): Code => new Code($o, $l),
             ),
             $text instanceof Text\InlineButton => $this->text($text->button->text),
             // Subscript, Superscript, Marked, Reference, ReferenceLink, AnchorLink

@@ -383,8 +383,8 @@ final class DjLoop extends VoIPLoop
         return [
             'instance' => $this->instance,
             'pause' => $this->pause,
-            'inputFiles' => array_values(array_filter($inputFiles, static fn ($v) => !$v instanceof ReadableStream)),
-            'holdFiles' => array_values(array_filter($this->holdFiles, static fn ($v) => !$v instanceof ReadableStream)),
+            'inputFiles' => array_values(array_filter($inputFiles, static fn ($v): bool => !$v instanceof ReadableStream)),
+            'holdFiles' => array_values(array_filter($this->holdFiles, static fn ($v): bool => !$v instanceof ReadableStream)),
             'holdIndex' => $holdIndex,
             'playingHold' => $state['hold'] ?? false,
             'fixedOggGrid' => $this->fixedOggGrid,

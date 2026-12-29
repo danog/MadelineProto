@@ -236,7 +236,7 @@ abstract class EventHandler extends AbstractAPI
                     continue;
                 }
 
-                array_map(static fn (ReflectionAttribute $attribute) => $attribute->newInstance(), $methodRefl->getAttributes());
+                array_map(static fn (ReflectionAttribute $attribute): object => $attribute->newInstance(), $methodRefl->getAttributes());
 
                 if ($periodic = $methodRefl->getAttributes(Cron::class)) {
                     if (!$this instanceof SimpleEventHandler) {

@@ -544,7 +544,7 @@ class Builder
     {
         $initial_constructors = array_filter(
             $this->constructorByPredicate,
-            static fn (array $arr) => (
+            static fn (array $arr): bool => (
                 $arr['type'] === 'Update'
                 || $arr['predicate'] === 'rpc_result'
                 || !$arr['encrypted']

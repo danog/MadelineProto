@@ -412,29 +412,29 @@ final class TL implements TLInterface
     public function updateCallbacks(array $callbacks): void
     {
         $this->beforeMethodResponseDeserialization = array_merge_recursive(...array_map(
-            static fn (TLCallback $t) => $t->getMethodBeforeResponseDeserializationCallbacks(),
+            static fn (TLCallback $t): array => $t->getMethodBeforeResponseDeserializationCallbacks(),
             $callbacks
         ));
         $this->afterMethodResponseDeserialization = array_merge_recursive(...array_map(
-            static fn (TLCallback $t) => $t->getMethodAfterResponseDeserializationCallbacks(),
+            static fn (TLCallback $t): array => $t->getMethodAfterResponseDeserializationCallbacks(),
             $callbacks
         ));
 
         $this->beforeConstructorSerialization = array_merge(...array_map(
-            static fn (TLCallback $t) => $t->getConstructorBeforeSerializationCallbacks(),
+            static fn (TLCallback $t): array => $t->getConstructorBeforeSerializationCallbacks(),
             $callbacks
         ));
         $this->beforeConstructorDeserialization = array_merge_recursive(...array_map(
-            static fn (TLCallback $t) => $t->getConstructorBeforeDeserializationCallbacks(),
+            static fn (TLCallback $t): array => $t->getConstructorBeforeDeserializationCallbacks(),
             $callbacks
         ));
         $this->afterConstructorDeserialization = array_merge_recursive(...array_map(
-            static fn (TLCallback $t) => $t->getConstructorAfterDeserializationCallbacks(),
+            static fn (TLCallback $t): array => $t->getConstructorAfterDeserializationCallbacks(),
             $callbacks
         ));
 
         $this->typeMismatch = array_merge(...array_map(
-            static fn (TLCallback $t) => $t->getTypeMismatchCallbacks(),
+            static fn (TLCallback $t): array => $t->getTypeMismatchCallbacks(),
             $callbacks
         ));
     }

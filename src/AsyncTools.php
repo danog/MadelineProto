@@ -48,7 +48,7 @@ abstract class AsyncTools extends StrTools
      */
     public static function rethrow(Throwable $e): void
     {
-        EventLoop::queue(static fn () => throw $e);
+        EventLoop::queue(static fn (): never => throw $e);
     }
     /**
      * Fork a new green thread and execute the passed function in the background.

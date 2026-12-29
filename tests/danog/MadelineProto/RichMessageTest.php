@@ -1011,7 +1011,7 @@ class RichMessageTest extends TestCase
         ]], ['bot_api_id' => 101374607], false);
         $this->assertFalse((new FilterRichMessage)->apply($plain));
         $this->assertTrue((new FilterRichMessage)->apply($rich));
-        $this->assertInstanceOf(FilterRichMessage::class, Filter::fromReflectionType((new \ReflectionFunction(static fn (IsRichMessage $m) => null))->getParameters()[0]->getType()));
+        $this->assertInstanceOf(FilterRichMessage::class, Filter::fromReflectionType((new \ReflectionFunction(static fn (IsRichMessage $m): null => null))->getParameters()[0]->getType()));
     }
 
     /**

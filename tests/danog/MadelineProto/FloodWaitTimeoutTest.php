@@ -120,9 +120,9 @@ final class FloodWaitTimeoutTest extends TestCase
     public function testBehavesLikeTimeoutCancellation(): void
     {
         foreach ([
-            'TimeoutCancellation' => static fn (float $timeout) => new TimeoutCancellation($timeout, 'Timeout'),
-            'ReferencedTimeoutCancellation' => static fn (float $timeout) => new ReferencedTimeoutCancellation($timeout, 'Timeout'),
-            'CallTimeout' => static fn (float $timeout) => new CallTimeout($timeout, 'Timeout'),
+            'TimeoutCancellation' => static fn (float $timeout): TimeoutCancellation => new TimeoutCancellation($timeout, 'Timeout'),
+            'ReferencedTimeoutCancellation' => static fn (float $timeout): ReferencedTimeoutCancellation => new ReferencedTimeoutCancellation($timeout, 'Timeout'),
+            'CallTimeout' => static fn (float $timeout): CallTimeout => new CallTimeout($timeout, 'Timeout'),
             'extended CallTimeout' => static function (float $timeout): CallTimeout {
                 $cancellation = new CallTimeout($timeout / 2, 'Timeout');
                 $cancellation->extend($timeout / 2);
