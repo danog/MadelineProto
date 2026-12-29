@@ -27,7 +27,7 @@ class SecretBuilder extends Builder
     {
         $initial_constructors = array_filter(
             $this->constructorByPredicate,
-            static fn (array $arr) => (
+            static fn (array $arr): bool => (
                 $arr['type'] === 'DecryptedMessage'
                 || $arr['type'] === 'DecryptedMessageMedia'
             )

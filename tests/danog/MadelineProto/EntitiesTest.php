@@ -203,7 +203,7 @@ class EntitiesTest extends TestCase
 
     private function assertNoRelevantEntities(array $entities): void
     {
-        $entities = array_filter($entities, static fn (array $e) => !\in_array(
+        $entities = array_filter($entities, static fn (array $e): bool => !\in_array(
             $e['type'],
             ['url', 'email', 'phone_number', 'mention', 'bot_command'],
             true

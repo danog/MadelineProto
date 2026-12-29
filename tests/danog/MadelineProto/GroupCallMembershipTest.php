@@ -141,7 +141,7 @@ final class GroupCallMembershipTest extends TestCase
     {
         $API = $this->client();
         $controller = $this->joinedCall($API);
-        $this->answer = static fn () => throw RPCErrorException::make($rpc, 400, '');
+        $this->answer = static fn (): never => throw RPCErrorException::make($rpc, 400, '');
 
         self::check($controller);
 
@@ -175,7 +175,7 @@ final class GroupCallMembershipTest extends TestCase
     {
         $API = $this->client();
         $controller = $this->joinedCall($API, 783732906, liveStory: true);
-        $this->answer = static fn () => throw RPCErrorException::make('GROUPCALL_INVALID', 400, '');
+        $this->answer = static fn (): never => throw RPCErrorException::make('GROUPCALL_INVALID', 400, '');
 
         self::check($controller);
 
@@ -193,7 +193,7 @@ final class GroupCallMembershipTest extends TestCase
     public function testAForbiddenCallIsNotReportedAsDiscarded(): void
     {
         $controller = $this->joinedCall($this->client(), -1001412768105);
-        $this->answer = static fn () => throw RPCErrorException::make('GROUPCALL_FORBIDDEN', 403, '');
+        $this->answer = static fn (): never => throw RPCErrorException::make('GROUPCALL_FORBIDDEN', 403, '');
 
         self::check($controller);
 
@@ -210,7 +210,7 @@ final class GroupCallMembershipTest extends TestCase
     {
         $API = $this->client();
         $controller = $this->joinedCall($API);
-        $this->answer = static fn (string $method) => match ($method) {
+        $this->answer = static fn (string $method): array => match ($method) {
             'phone.checkGroupCall' => [self::SOURCE],
             'phone.joinGroupCall' => throw RPCErrorException::make('GROUPCALL_INVALID', 400, ''),
         };
@@ -225,7 +225,7 @@ final class GroupCallMembershipTest extends TestCase
     public function testACallWeAreStillInIsKept(): void
     {
         $controller = $this->joinedCall($this->client());
-        $this->answer = static fn () => [self::SOURCE];
+        $this->answer = static fn (): array => [self::SOURCE];
 
         self::check($controller);
 
@@ -240,7 +240,7 @@ final class GroupCallMembershipTest extends TestCase
     public function testOtherErrorsAreCheckedAgainLater(): void
     {
         $controller = $this->joinedCall($this->client());
-        $this->answer = static fn () => throw new Exception('Network error');
+        $this->answer = static fn (): never => throw new Exception('Network error');
 
         self::check($controller);
 
@@ -255,7 +255,7 @@ final class GroupCallMembershipTest extends TestCase
     {
         $API = $this->client();
         $controller = $this->joinedCall($API);
-        $this->answer = static fn (string $method) => match ($method) {
+        $this->answer = static fn (string $method): array => match ($method) {
             'phone.checkGroupCall' => [],
             'phone.joinGroupCall' => throw RPCErrorException::make('GROUPCALL_INVALID', 400, ''),
         };
@@ -275,7 +275,7 @@ final class GroupCallMembershipTest extends TestCase
     {
         $API = $this->client();
         $controller = $this->joinedCall($API);
-        $this->answer = static fn (string $method) => match ($method) {
+        $this->answer = static fn (string $method): never => match ($method) {
             'phone.checkGroupCall' => throw RPCErrorException::make('GROUPCALL_JOIN_MISSING', 400, ''),
             'phone.joinGroupCall' => throw RPCErrorException::make('GROUPCALL_FORBIDDEN', 403, ''),
         };
@@ -296,7 +296,7 @@ final class GroupCallMembershipTest extends TestCase
         $API = $this->client();
         $controller = $this->joinedCall($API);
         $watcher = new ReflectionProperty($controller, 'rejoinWatcher');
-        $this->answer = static fn (string $method) => match ($method) {
+        $this->answer = static fn (string $method): array => match ($method) {
             'phone.checkGroupCall' => [],
             'phone.joinGroupCall' => throw new TimeoutException('Timeout while waiting for phone.joinGroupCall'),
         };
@@ -309,7 +309,7 @@ final class GroupCallMembershipTest extends TestCase
         $this->assertNotNull($watcher->getValue($controller));
         $this->assertFalse($controller->forgetIfUnjoined(), 'A call we are rejoining is resumed after a restart');
 
-        $this->answer = static fn () => throw RPCErrorException::make('GROUPCALL_INVALID', 400, '');
+        $this->answer = static fn (): never => throw RPCErrorException::make('GROUPCALL_INVALID', 400, '');
         (fn () => $this->retryRejoin())->call($controller);
 
         $this->assertSame(['phone.checkGroupCall', 'phone.joinGroupCall', 'phone.joinGroupCall'], $this->calls);
@@ -328,7 +328,7 @@ final class GroupCallMembershipTest extends TestCase
         $controller = $this->joinedCall($API);
         $watcher = new ReflectionProperty($controller, 'rejoinWatcher');
         $since = new ReflectionProperty($controller, 'rejoinFailingSince');
-        $this->answer = static fn (string $method) => match ($method) {
+        $this->answer = static fn (string $method): array => match ($method) {
             'phone.checkGroupCall' => [],
             'phone.joinGroupCall' => throw RPCErrorException::make('INTERDC_2_CALL_RICH_ERROR', 500, ''),
         };
@@ -355,7 +355,7 @@ final class GroupCallMembershipTest extends TestCase
     {
         $API = $this->client();
         $controller = $this->joinedCall($API);
-        $this->answer = static fn (string $method) => match ($method) {
+        $this->answer = static fn (string $method): array => match ($method) {
             'phone.checkGroupCall' => [],
             'phone.joinGroupCall' => throw RPCErrorException::make('CHANNEL_PRIVATE', 400, ''),
         };
@@ -374,7 +374,7 @@ final class GroupCallMembershipTest extends TestCase
     {
         $API = $this->client();
         $controller = $this->joinedCall($API);
-        $this->answer = static fn (string $method) => match ($method) {
+        $this->answer = static fn (string $method): array => match ($method) {
             'phone.checkGroupCall' => [],
             'phone.joinGroupCall' => throw new Exception('Network error'),
         };
@@ -402,7 +402,7 @@ final class GroupCallMembershipTest extends TestCase
         (new ReflectionProperty($controller, 'callState'))->setValue($controller, GroupCallState::NOT_JOINED);
         (new ReflectionProperty($controller, 'rejoining'))->setValue($controller, true);
         (new ReflectionProperty($controller, 'resumePending'))->setValue($controller, true);
-        $this->answer = static fn () => throw RPCErrorException::make('GROUPCALL_FORBIDDEN', 403, '');
+        $this->answer = static fn (): never => throw RPCErrorException::make('GROUPCALL_FORBIDDEN', 403, '');
 
         $this->assertFalse($controller->forgetIfUnjoined());
         $controller->resumeAfterRestart();
@@ -421,7 +421,7 @@ final class GroupCallMembershipTest extends TestCase
         $watcher = new ReflectionProperty($controller, 'checkWatcher');
 
         (new ReflectionProperty($controller, 'resumePending'))->setValue($controller, true);
-        $this->answer = static fn (string $method) => match ($method) {
+        $this->answer = static fn (string $method): never => match ($method) {
             'phone.getGroupCall' => throw RPCErrorException::make('GROUPCALL_INVALID', 400, ''),
         };
         $controller->resumeAfterRestart();

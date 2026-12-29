@@ -26,6 +26,7 @@ declare(strict_types=1);
  */
 
 use danog\MadelineProto\API;
+use danog\MadelineProto\Ipc\Client;
 use danog\MadelineProto\LocalFile;
 use danog\MadelineProto\Logger;
 use danog\MadelineProto\Magic;
@@ -70,7 +71,7 @@ $waitFor = static function (Closure $condition, float $timeout): bool {
 
 $id = $API->requestCall(is_numeric($peer) ? (int) $peer : $peer)->callID;
 $output(['id' => $id]);
-if (!$waitFor(static fn () => $API->getCallState($id) === CallState::RUNNING, 60)) {
+if (!$waitFor(static fn (): bool => $API->getCallState($id) === CallState::RUNNING, 60)) {
     $output(['error' => 'The call was not answered']);
     exit(1);
 }
@@ -78,7 +79,7 @@ $API->callPlay($id, new LocalFile($file));
 
 // The ICE connection of the call.
 /** @var MTProto */
-$mtproto = (static fn (API $API) => $API->wrapper->getAPI())->bindTo(null, API::class)($API);
+$mtproto = (static fn (API $API): Client|MTProto|null => $API->wrapper->getAPI())->bindTo(null, API::class)($API);
 $call = (new ReflectionProperty(MTProto::class, 'calls'))->getValue($mtproto)[$id];
 $controller = (new ReflectionProperty(PrivateCallController::class, 'tgcallsController'))->getValue($call);
 $ice = (new ReflectionProperty(Controller::class, 'peerConnection'))->getValue($controller)->getTransceivers()[0]->getDtlsTransport()->getIceTransport()->getIceConnection();
@@ -108,7 +109,7 @@ $output(['killed' => (string) $selected, 'protocolsBefore' => $protocols()]);
 $selected->getProtocol()->close();
 delay(0.5);
 $output(['protocolsAfter' => $protocols(), 'selectedAfter' => (string) $ice->getNominated()[1]]);
-$output(['switched' => $waitFor(static fn () => $ice->getNominated()[1] !== $selected, 10), 'selected' => (string) $ice->getNominated()[1]]);
+$output(['switched' => $waitFor(static fn (): bool => $ice->getNominated()[1] !== $selected, 10), 'selected' => (string) $ice->getNominated()[1]]);
 
 // Until the end of the file, and what was buffered ahead of playback.
 $paths = [];

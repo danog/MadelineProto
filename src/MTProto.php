@@ -2174,7 +2174,7 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
     public function setReportPeers(int|string|array $userOrId): void
     {
         $this->reportDest = $this->sanitizeReportPeers($userOrId);
-        $this->admins = array_values(array_filter($this->reportDest, static fn (int $v) => $v > 0));
+        $this->admins = array_values(array_filter($this->reportDest, static fn (int $v): bool => $v > 0));
     }
     private ?LocalMutex $reportMutex = null;
     /**

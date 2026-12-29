@@ -15,7 +15,7 @@ foreach ($classes as $class) {
 }
 $methods = array_unique($methods);
 
-usort($methods, static fn ($a, $b) => strlen($b->getName())-strlen($a->getName()));
+usort($methods, static fn ($a, $b): int => strlen($b->getName())-strlen($a->getName()));
 
 $find = [];
 $replace = [];

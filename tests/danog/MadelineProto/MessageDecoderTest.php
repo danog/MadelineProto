@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace danog\MadelineProto\Test;
 
 use danog\MadelineProto\MTProtoTools\Crypt;
+use danog\MadelineProto\MTProtoTools\Crypt\DecodedMessage;
 use danog\MadelineProto\MTProtoTools\Crypt\MessageDecoder;
 use danog\MadelineProto\MTProtoTools\Crypt\NativeExecutor;
 use danog\MadelineProto\MTProtoTools\Crypt\NativeMessageDecoder;
@@ -172,8 +173,8 @@ final class MessageDecoderTest extends TestCase
                 return [$e::class, $e->getMessage(), $e->getCode(), $e->getPrevious()?->getCode()];
             }
         };
-        $php = $outcome(static fn () => (new PhpMessageDecoder)->decode($cipher, $auth, $msgKey));
-        $decoder = $outcome(static fn () => (new NativeMessageDecoder)->decode($cipher, $auth, $msgKey));
+        $php = $outcome(static fn (): DecodedMessage => (new PhpMessageDecoder)->decode($cipher, $auth, $msgKey));
+        $decoder = $outcome(static fn (): DecodedMessage => (new NativeMessageDecoder)->decode($cipher, $auth, $msgKey));
         $raw = static function (string $method) use ($cipher, $auth, $msgKey): array {
             try {
                 $call = static fn (): array => \danog\MadelineProto\Native\Crypto::$method($cipher, $auth, $msgKey);

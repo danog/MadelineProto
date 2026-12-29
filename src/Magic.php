@@ -315,7 +315,7 @@ final class Magic
             if (\defined('SIGINT') && (PHP_SAPI === 'cli' || PHP_SAPI === 'phpdbg')) {
                 //if (function_exists('pcntl_async_signals')) pcntl_async_signals(true);
                 try {
-                    pcntl_signal(SIGINT, static fn () => null);
+                    pcntl_signal(SIGINT, static fn (): null => null);
                     pcntl_signal(SIGINT, SIG_DFL);
                     EventLoop::unreference(EventLoop::onSignal(SIGINT, static function (): void {
                         if (self::$suspendPeriodicLogging) {

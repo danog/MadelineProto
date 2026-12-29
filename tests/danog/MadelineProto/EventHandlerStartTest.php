@@ -58,12 +58,12 @@ final class EventHandlerStartTest extends TestCase
             $log = "$dir/handler.log";
             foreach (['login', 'install'] as $phase) {
                 $process = Process::start([PHP_BINARY, self::CHILD, $phase, $session, $log]);
-                $output = async(static fn () => buffer($process->getStdout()).buffer($process->getStderr()));
+                $output = async(static fn (): string => buffer($process->getStdout()).buffer($process->getStderr()));
                 self::assertSame(0, $process->join(), "The $phase phase failed: ".$output->await());
             }
 
             $process = Process::start([PHP_BINARY, self::CHILD, 'restore', $session, $log]);
-            $output = async(static fn () => buffer($process->getStdout()).buffer($process->getStderr()));
+            $output = async(static fn (): string => buffer($process->getStdout()).buffer($process->getStderr()));
             $maxRss = 0;
             $end = microtime(true) + 60;
             while ($process->isRunning() && microtime(true) < $end) {

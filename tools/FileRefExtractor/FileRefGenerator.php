@@ -783,7 +783,7 @@ final class FileRefGenerator
         $diff = [];
         foreach ($locations as $constructor => $ops) {
             if (isset($validated[$constructor])) {
-                $d = array_udiff($ops, $validated[$constructor], static fn ($a, $b) => spl_object_id($a) <=> spl_object_id($b));
+                $d = array_udiff($ops, $validated[$constructor], static fn ($a, $b): int => spl_object_id($a) <=> spl_object_id($b));
                 if ($d) {
                     $diff[$constructor] = $d;
                 }
@@ -897,7 +897,7 @@ final class FileRefGenerator
                 }
                 $newFields[] = $newPart;
             }
-            usort($newFields, static fn ($a, $b) => $order[$a['name']] <=> $order[$b['name']]);
+            usort($newFields, static fn ($a, $b): int => $order[$a['name']] <=> $order[$b['name']]);
 
             if ($isIncoming) {
                 if ($consIsConstructor) {

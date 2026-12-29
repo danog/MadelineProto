@@ -165,7 +165,7 @@ final class ResumablePlaybackTest extends TestCase
      */
     private static function expected(): array
     {
-        return array_map(static fn (int $x) => "FRAME$x", range(0, self::FRAMES - 1));
+        return array_map(static fn (int $x): string => "FRAME$x", range(0, self::FRAMES - 1));
     }
 
     public function testAResumableStreamResumesMidItemAfterARestart(): void
@@ -391,7 +391,7 @@ final class ResumablePlaybackTest extends TestCase
 
         // No frame is played twice, or skipped.
         self::assertSame(self::expected(), $video);
-        self::assertSame(array_map(static fn (int $x) => "AUDIO$x", range(0, self::FRAMES - 1)), $audio);
+        self::assertSame(array_map(static fn (int $x): string => "AUDIO$x", range(0, self::FRAMES - 1)), $audio);
         $dj->discard();
     }
 

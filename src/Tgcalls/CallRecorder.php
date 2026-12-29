@@ -669,7 +669,7 @@ final class CallRecorder
                 $merged[] = ['slot' => $slot, 'ms' => $f['ms'], 'data' => $f['data'], 'keyframe' => $f['keyframe']];
             }
         }
-        usort($merged, static fn ($a, $b) => $a['ms'] <=> $b['ms']);
+        usort($merged, static fn ($a, $b): int => $a['ms'] <=> $b['ms']);
         foreach ($merged as $f) {
             $this->write($f['slot'], $f['data'], $f['ms'], $f['keyframe']);
         }

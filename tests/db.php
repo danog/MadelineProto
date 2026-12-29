@@ -29,12 +29,12 @@ $MadelineProto = new API(__DIR__.'/../testing.madeline');
 
 // Built lazily: the previous version (ACTIONS_FORCE_PREVIOUS) may not have the classes of the newer backends.
 $map = [
-    'memory' => static fn () => new Memory,
-    'mysql' => static fn () => (new Mysql)->setUri('tcp://mariadb')->setUsername('MadelineProtoUser')->setPassword('test')->setDatabase('MadelineProtoDb'),
-    'postgres' => static fn () => (new Postgres)->setUri('tcp://postgres')->setUsername('MadelineProtoUser')->setPassword('test')->setDatabase('MadelineProtoDb'),
-    'redis' => static fn () => (new Redis)->setUri('redis://redis'),
-    'sqlite' => static fn () => (new Sqlite)->setPath(dirname(__DIR__).'/testing.madeline.sqlite'),
-    'mongo' => static fn () => (new Mongo)->setUri('mongodb://mongo:27017')->setDatabase('MadelineProtoDb'),
+    'memory' => static fn (): Memory => new Memory,
+    'mysql' => static fn (): Mysql => (new Mysql)->setUri('tcp://mariadb')->setUsername('MadelineProtoUser')->setPassword('test')->setDatabase('MadelineProtoDb'),
+    'postgres' => static fn (): Postgres => (new Postgres)->setUri('tcp://postgres')->setUsername('MadelineProtoUser')->setPassword('test')->setDatabase('MadelineProtoDb'),
+    'redis' => static fn (): Redis => (new Redis)->setUri('redis://redis'),
+    'sqlite' => static fn (): Sqlite => (new Sqlite)->setPath(dirname(__DIR__).'/testing.madeline.sqlite'),
+    'mongo' => static fn (): Mongo => (new Mongo)->setUri('mongodb://mongo:27017')->setDatabase('MadelineProtoDb'),
 ];
 
 $settings = $map[$argv[1]]();

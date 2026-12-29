@@ -76,9 +76,9 @@ final class IpcReconnectTest extends TestCase
         // pipe (an eventfd on Linux) when the first signal handler starts, such as the one of the worker; revolt-rs
         // (NativeDriver) opens its poller (epoll) with the first stream it watches, and its wait timer (a timerfd)
         // when it first waits for a timer with streams to watch.
-        $signal = EventLoop::onSignal(\SIGUSR2, static fn () => null);
+        $signal = EventLoop::onSignal(\SIGUSR2, static fn (): null => null);
         [$a, $b] = stream_socket_pair(\STREAM_PF_UNIX, \STREAM_SOCK_STREAM, \STREAM_IPPROTO_IP);
-        $readable = EventLoop::onReadable($a, static fn () => null);
+        $readable = EventLoop::onReadable($a, static fn (): null => null);
         delay(0.01);
         EventLoop::cancel($readable);
         EventLoop::cancel($signal);

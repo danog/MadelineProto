@@ -165,9 +165,9 @@ final class ReferenceDatabaseTest extends TestCase
         $this->client();
         $this->seenInThreePlaces();
         $this->answers = [
-            'help.getPremiumPromo' => static fn () => self::premiumPromo([self::document(200, 'old')]),
-            'messages.getSavedGifs' => static fn () => self::savedGifs([self::document(200, 'new')]),
-            'messages.getStickerSet' => static fn () => self::stickerSet([self::document(200, 'newer')]),
+            'help.getPremiumPromo' => static fn (): array => self::premiumPromo([self::document(200, 'old')]),
+            'messages.getSavedGifs' => static fn (): array => self::savedGifs([self::document(200, 'new')]),
+            'messages.getStickerSet' => static fn (): array => self::stickerSet([self::document(200, 'newer')]),
         ];
         // The most recently seen source first; the premium promo still has the old file reference.
         $this->assertSame('new', $this->db->refreshFileId(['_' => 'fileIdDocument', 'id' => 200], 'old'));
@@ -183,9 +183,9 @@ final class ReferenceDatabaseTest extends TestCase
         $this->seenInThreePlaces();
         $this->answers = [
             // Built in its scope: the constructor is protected, and make() would report the error over the network.
-            'help.getPremiumPromo' => static fn () => throw \Closure::bind(static fn () => new RPCErrorException('PREMIUM_ACCOUNT_REQUIRED', 'Telegram Premium is required', 400, 'help.getPremiumPromo'), null, RPCErrorException::class)(),
-            'messages.getSavedGifs' => static fn () => self::savedGifs([]),
-            'messages.getStickerSet' => static fn () => self::stickerSet([self::document(200, 'old')]),
+            'help.getPremiumPromo' => static fn (): never => throw \Closure::bind(static fn (): RPCErrorException => new RPCErrorException('PREMIUM_ACCOUNT_REQUIRED', 'Telegram Premium is required', 400, 'help.getPremiumPromo'), null, RPCErrorException::class)(),
+            'messages.getSavedGifs' => static fn (): array => self::savedGifs([]),
+            'messages.getStickerSet' => static fn (): array => self::stickerSet([self::document(200, 'old')]),
         ];
         $args = ['location' => ['_' => 'inputDocumentFileLocation', 'id' => 200, 'access_hash' => 22, 'file_reference' => 'old', 'thumb_size' => ''], 'offset' => 0, 'limit' => 1024];
         $this->assertNull($this->db->refreshMethodCall('upload.getFile', $args, 'FILE_REFERENCE_EXPIRED'));
@@ -203,7 +203,7 @@ final class ReferenceDatabaseTest extends TestCase
     {
         $this->client();
         $this->db->onMethodResult('messages.getSavedGifs', [], self::savedGifs([self::document(200, 'old')]));
-        $this->answers = ['messages.getSavedGifs' => static fn () => self::savedGifs([self::document(200, 'new')])];
+        $this->answers = ['messages.getSavedGifs' => static fn (): array => self::savedGifs([self::document(200, 'new')])];
         $args = ['location' => ['_' => 'inputDocumentFileLocation', 'id' => 200, 'access_hash' => 22, 'file_reference' => new Bytes('old'), 'thumb_size' => ''], 'offset' => 0, 'limit' => 1024];
         $args = $this->db->refreshMethodCall('upload.getFile', $args, 'FILE_REFERENCE_EXPIRED');
         $this->assertSame('new', $args['location']['file_reference']);
@@ -225,7 +225,7 @@ final class ReferenceDatabaseTest extends TestCase
         $this->client();
         $this->db->onMethodResult('messages.getSavedGifs', [], self::savedGifs([self::document(200, 'old200'), self::document(201, 'old201')]));
         $this->db->onMethodResult('photos.getUserPhotos', ['user_id' => ['_' => 'inputUserSelf']], ['_' => 'photos.photos', 'photos' => [self::photo(100, 'old100')], 'users' => []]);
-        $this->answers = ['messages.getSavedGifs' => static fn () => self::savedGifs([self::document(200, 'new200'), self::document(201, 'new201')])];
+        $this->answers = ['messages.getSavedGifs' => static fn (): array => self::savedGifs([self::document(200, 'new200'), self::document(201, 'new201')])];
 
         $args = $this->db->refreshMethodCall('messages.sendMultiMedia', self::multiMedia(), 'FILE_REFERENCE_1_EXPIRED');
         // Only the media at index 1 is refreshed (and its new file reference swapped in).
@@ -244,8 +244,8 @@ final class ReferenceDatabaseTest extends TestCase
         $this->db->onMethodResult('messages.getSavedGifs', [], self::savedGifs([self::document(200, 'old200')]));
         $this->db->onMethodResult('photos.getUserPhotos', ['user_id' => ['_' => 'inputUserSelf']], ['_' => 'photos.photos', 'photos' => [self::photo(100, 'old100')], 'users' => []]);
         $this->answers = [
-            'messages.getSavedGifs' => static fn () => self::savedGifs([self::document(200, 'new200')]),
-            'photos.getUserPhotos' => static fn () => ['_' => 'photos.photos', 'photos' => [self::photo(100, 'new100')], 'users' => []],
+            'messages.getSavedGifs' => static fn (): array => self::savedGifs([self::document(200, 'new200')]),
+            'photos.getUserPhotos' => static fn (): array => ['_' => 'photos.photos', 'photos' => [self::photo(100, 'new100')], 'users' => []],
         ];
         $paid = ['peer' => 1, 'message' => '', 'media' => ['_' => 'inputMediaPaidMedia', 'stars_amount' => 1, 'extended_media' => [
             ['_' => 'inputMediaPhoto', 'id' => ['_' => 'inputPhoto', 'id' => 100, 'access_hash' => 11, 'file_reference' => 'old100']],
@@ -258,7 +258,7 @@ final class ReferenceDatabaseTest extends TestCase
 
         // Without an index, all of them (the call sent the stored file references).
         $this->calls = [];
-        $this->answers['messages.getSavedGifs'] = static fn () => self::savedGifs([self::document(200, 'newer200')]);
+        $this->answers['messages.getSavedGifs'] = static fn (): array => self::savedGifs([self::document(200, 'newer200')]);
         $args = $this->db->refreshMethodCall('messages.sendMedia', $paid, 'FILE_REFERENCE_EXPIRED', ['fileIdPhoto:100' => 'old100', 'fileIdDocument:200' => 'new200']);
         $this->assertSame(['photos.getUserPhotos', 'messages.getSavedGifs'], $this->methods());
         $this->assertSame(['_' => 'inputUserSelf'], $this->calls[0][1]['user_id']);
@@ -270,7 +270,7 @@ final class ReferenceDatabaseTest extends TestCase
     {
         $API = $this->client();
         $this->db->onMethodResult('messages.getSavedGifs', [], self::savedGifs([self::document(200, 'old')]));
-        $this->answers = ['messages.getSavedGifs' => static fn () => self::savedGifs([self::document(200, 'new')])];
+        $this->answers = ['messages.getSavedGifs' => static fn (): array => self::savedGifs([self::document(200, 'new')])];
         $connection = $this->createMock(Connection::class);
         $connection->API = $API;
         $location = ['_' => 'inputDocumentFileLocation', 'id' => 200, 'access_hash' => 22, 'file_reference' => 'old', 'thumb_size' => ''];
@@ -283,7 +283,7 @@ final class ReferenceDatabaseTest extends TestCase
         $this->assertSame(SpecialMethodType::FILE_RELATED, $message->specialMethodType);
 
         // Nothing newer.
-        $this->answers = ['messages.getSavedGifs' => static fn () => self::savedGifs([self::document(200, 'new')])];
+        $this->answers = ['messages.getSavedGifs' => static fn (): array => self::savedGifs([self::document(200, 'new')])];
         $error = $message->refreshReferences('FILE_REFERENCE_EXPIRED', 400)->await();
         $this->assertInstanceOf(\Closure::class, $error);
         $error = $error();
@@ -351,8 +351,8 @@ final class ReferenceDatabaseTest extends TestCase
     {
         $this->client();
         $this->db->onMethodResult('messages.getSavedGifs', [], self::savedGifs([self::document(200, 'old')]));
-        $this->answers = ['messages.getSavedGifs' => static fn () => self::savedGifs([self::document(200, 'new')])];
-        $refresh = fn () => async(fn () => $this->db->refreshFileId(['_' => 'fileIdDocument', 'id' => 200], 'old'));
+        $this->answers = ['messages.getSavedGifs' => static fn (): array => self::savedGifs([self::document(200, 'new')])];
+        $refresh = fn () => async(fn (): ?string => $this->db->refreshFileId(['_' => 'fileIdDocument', 'id' => 200], 'old'));
         $this->assertSame(['new', 'new', 'new'], await([$refresh(), $refresh(), $refresh()]));
         $this->assertSame(['messages.getSavedGifs'], $this->methods());
     }
@@ -477,7 +477,7 @@ final class ReferenceDatabaseTest extends TestCase
         }
         $this->assertInstanceOf(ReferenceDatabase::class, $db);
         $this->assertSame([], $deprecations);
-        $dynamic = array_filter((new ReflectionObject($db))->getProperties(), static fn ($p) => !$p->isDefault());
+        $dynamic = array_filter((new ReflectionObject($db))->getProperties(), static fn ($p): bool => !$p->isDefault());
         $this->assertSame([], array_values($dynamic));
         $this->assertSame(1, (new ReflectionProperty($db, 'v'))->getValue($db));
 

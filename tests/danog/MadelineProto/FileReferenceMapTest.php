@@ -202,7 +202,7 @@ final class FileReferenceMapTest extends TestCase
         // The state of a traversal is its own: traversals suspended at the same time (here, while resolving the
         // peers of their arguments) don't see each other's sources and parents.
         $env = new TestFileRefEnvironment(self::SELF, suspend: true);
-        $traverse = static fn (int $peer, int $photo) => async(static fn () => self::method(
+        $traverse = static fn (int $peer, int $photo) => async(static fn (): array => self::method(
             'messages.getScheduledMessages',
             ['peer' => ['_' => 'inputPeerUser', 'user_id' => $peer, 'access_hash' => 0]],
             ['_' => 'messages.messages', 'messages' => [self::message(5, $peer, ['_' => 'messageMediaPhoto', 'photo' => self::photo($photo)])], 'topics' => [], 'chats' => [], 'users' => []],

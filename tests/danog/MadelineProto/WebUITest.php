@@ -205,7 +205,7 @@ final class WebUITest extends TestCase
         $_GET[WebUI::ASSET_PARAMETER] = 'assets/tweb/app.js';
         self::assertSame('console.log(1)', self::capture(static fn () => self::assertTrue(WebUI::serveAsset($templates))));
         $_GET[WebUI::ASSET_PARAMETER] = 'assets/mark.svg';
-        self::assertStringStartsWith('<svg', self::capture(static fn () => WebUI::serveAsset($templates)));
+        self::assertStringStartsWith('<svg', self::capture(static fn (): bool => WebUI::serveAsset($templates)));
 
         // Only assets, of known types, inside the template directories
         file_put_contents("$this->dir/assets/secret.txt", 'secret');
@@ -416,7 +416,7 @@ final class WebUITest extends TestCase
 
         $create = '<html><head><title>Create new application</title></head><body><form><input type="hidden" name="hash" value="abc123def"/></form></body></html>';
         self::assertNull($parse->invoke($wrapper, $create));
-        self::assertSame('abc123def', (fn () => $this->creation_hash)->call($wrapper));
+        self::assertSame('abc123def', (fn (): string => $this->creation_hash)->call($wrapper));
 
         $app = <<<'HTML'
             <html><head><title>App configuration</title></head><body>
@@ -464,7 +464,7 @@ final class WebUITest extends TestCase
         self::assertSame(['api_id' => 7654321, 'api_hash' => 'fedcba9876543210fedcba9876543210'], $parse->invoke($wrapper, $app));
 
         // An app page without the values: logged in, but unreadable
-        (fn () => $this->logged = true)->call($wrapper);
+        (fn (): true => $this->logged = true)->call($wrapper);
         try {
             $parse->invoke($wrapper, '<html><head><title>App configuration</title></head><body>New layout</body></html>');
             self::fail('Expected an exception');
@@ -511,7 +511,7 @@ final class WebUITest extends TestCase
     public function testMyTelegramOrgStateSurvivesSerialization(): void
     {
         $wrapper = new MyTelegramOrgWrapper(new Settings);
-        (fn () => [$this->number, $this->hash] = ['+391234567890', 'random'])->call($wrapper);
+        (fn (): array => [$this->number, $this->hash] = ['+391234567890', 'random'])->call($wrapper);
         /** @var MyTelegramOrgWrapper */
         $wrapper = unserialize(serialize($wrapper));
         self::assertSame('+391234567890', $wrapper->getPhoneNumber());

@@ -66,7 +66,7 @@ use Webmozart\Assert\Assert;
     // Not under a web server SAPI: the process belongs to the web server, which handles the signals itself
     if (\defined('SIGHUP') && PHP_SAPI === 'cli') {
         try {
-            pcntl_signal(SIGHUP, static fn () => null);
+            pcntl_signal(SIGHUP, static fn (): null => null);
         } catch (\Throwable $e) {
         }
     }

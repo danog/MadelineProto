@@ -310,7 +310,7 @@ final class Logger
             $optional = $this->optional;
             [$this->stdout, $stdout] = self::stream(
                 $this->realPath,
-                static fn () => new WritableResourceStream(fopen($optional, 'a')),
+                static fn (): WritableResourceStream => new WritableResourceStream(fopen($optional, 'a')),
                 $optional,
             );
             $this->stdoutUnbuffered = $stdout;
@@ -340,7 +340,7 @@ final class Logger
             if ($result && $result !== 'syslog') {
                 [$this->stdout, $this->stdoutUnbuffered] = self::stream(
                     self::realLogPath($result),
-                    static fn () => new WritableResourceStream(fopen($result, 'a+')),
+                    static fn (): WritableResourceStream => new WritableResourceStream(fopen($result, 'a+')),
                     $result,
                 );
             } else {

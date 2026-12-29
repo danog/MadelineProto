@@ -91,7 +91,7 @@ final class PublisherTest extends TestCase
         }
         gc_disable();
         try {
-            $this->assertSame([], (fn () => $this->waiters)->call($publisher));
+            $this->assertSame([], (fn (): array => $this->waiters)->call($publisher));
         } finally {
             gc_enable();
         }

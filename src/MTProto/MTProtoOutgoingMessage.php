@@ -171,10 +171,10 @@ class MTProtoOutgoingMessage extends MTProtoMessage
                 return;
             }
             if (!$self->wasSent()) {
-                $self->reply(static fn () => throw $e);
+                $self->reply(static fn (): never => throw $e);
                 return;
             }
-            $self->reply(static fn () => throw $e);
+            $self->reply(static fn (): never => throw $e);
 
             $self->connection->requestResponse?->inc([
                 'method' => $self->constructor,
@@ -335,7 +335,7 @@ class MTProtoOutgoingMessage extends MTProtoMessage
     {
         if ($this->sessionBound) {
             $constructor = $this->constructor;
-            $this->reply(static fn () => new Exception("$constructor can't be sent again with a new message ID"));
+            $this->reply(static fn (): Exception => new Exception("$constructor can't be sent again with a new message ID"));
             return false;
         }
         $this->setMsgId(null);

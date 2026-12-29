@@ -618,7 +618,7 @@ final class InputConverter
             'align_left' => $align === 'left',
             'align_center' => $align === 'center',
             'align_right' => $align === 'right',
-            'buttons' => array_map(fn (mixed $button) => \is_array($button) && isset($button['_']) ? $button : ['_' => 'pageButton', ...$this->button($button)], $buttons),
+            'buttons' => array_map(fn (mixed $button): array => \is_array($button) && isset($button['_']) ? $button : ['_' => 'pageButton', ...$this->button($button)], $buttons),
         ];
     }
 
