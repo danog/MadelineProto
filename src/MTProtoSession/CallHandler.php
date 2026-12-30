@@ -202,6 +202,11 @@ trait CallHandler
         }
         try {
             $this->sendMessage($message);
+            // Counted once queued: if sendMessage() throws, the result is never completed.
+            $this->pendingCalls++;
+            $response->getFuture()->finally(function (): void {
+                $this->pendingCalls--;
+            })->ignore();
             $message->getSendPromise()->await($message->cancellation);
         } catch (Throwable $e) {
             if ($fileRoom) {
