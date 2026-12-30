@@ -16,6 +16,12 @@ If not, see <http://www.gnu.org/licenses/>.
  */
 
 use Amp\ByteStream\ReadableBuffer;
+use Amp\Http\HttpStatus;
+use Amp\Http\Server\DefaultErrorHandler;
+use Amp\Http\Server\Request;
+use Amp\Http\Server\RequestHandler\ClosureRequestHandler;
+use Amp\Http\Server\Response;
+use Amp\Http\Server\SocketHttpServer;
 use danog\MadelineProto\API;
 use danog\MadelineProto\FileCallback;
 use danog\MadelineProto\LocalFile;
@@ -24,6 +30,7 @@ use danog\MadelineProto\Settings;
 use danog\MadelineProto\Settings\AppInfo;
 use danog\MadelineProto\Settings\RPC;
 use danog\MadelineProto\VoIP;
+use Psr\Log\NullLogger;
 use Webmozart\Assert\Assert;
 
 use function Amp\async;
@@ -324,7 +331,7 @@ function sendMedia(API $MadelineProto, array $media, string $message, int $menti
     } elseif (isset($media['url'])) {
         $medias['callback'] = array_merge(
             $media,
-            ['url' => new FileCallback($media['url'], static fn ($v): \Closure => $MadelineProto->logger(...))]
+            ['url' => new FileCallback($media['local_url'], static fn ($v): \Closure => $MadelineProto->logger(...))]
         );
     }
     foreach ($medias as $subtype => $m) {
@@ -376,18 +383,41 @@ if (getenv('ACTIONS_FORCE_PREVIOUS') && !getenv('ACTIONS_PHAR')) {
     exit(0);
 }
 
-foreach ($peers as $peer) {
-    $sentMessage = $MadelineProto->messages->sendMessage(['peer' => $peer, 'message' => $message, 'entities' => [['_' => 'inputMessageEntityMentionName', 'offset' => 0, 'length' => mb_strlen($message), 'user_id' => $mention]]]);
-    $MadelineProto->logger($sentMessage, Logger::NOTICE);
+// The files that MadelineProto downloads itself (uploads from a URL) are served from here: a 503 of GitHub failed
+// the CI. Telegram fetches the other URLs (inputMedia*External), which must be public.
+$server = SocketHttpServer::createForDirectAccess(new NullLogger);
+$server->expose('127.0.0.1:0');
+$server->start(
+    new ClosureRequestHandler(static fn (Request $request): Response => is_file($path = __DIR__.'/'.basename($request->getUri()->getPath()))
+        ? new Response(HttpStatus::OK, ['content-type' => 'application/octet-stream'], read($path))
+        : new Response(HttpStatus::NOT_FOUND)),
+    new DefaultErrorHandler,
+);
+$port = $server->getServers()[0]->getAddress()->getPort();
+foreach ($media as &$inputMedia) {
+    if (isset($inputMedia['url'])) {
+        $inputMedia['local_url'] = "http://127.0.0.1:$port/".basename($inputMedia['url']);
+    }
+}
+unset($inputMedia);
 
-    $sentMessage = $MadelineProto->messages->sendMessage(['peer' => $peer, 'message' => str_repeat('a', 4096*4)]);
-    $MadelineProto->logger($sentMessage, \danog\MadelineProto\Logger::NOTICE);
+try {
+    foreach ($peers as $peer) {
+        $sentMessage = $MadelineProto->messages->sendMessage(['peer' => $peer, 'message' => $message, 'entities' => [['_' => 'inputMessageEntityMentionName', 'offset' => 0, 'length' => mb_strlen($message), 'user_id' => $mention]]]);
+        $MadelineProto->logger($sentMessage, Logger::NOTICE);
 
-    // The media are independent: tested concurrently, through the IPC worker.
-    await(array_map(
-        static fn (string $type) => async(testMedia(...), $MadelineProto, $media[$type], $message, $mention, $peer, $type),
-        array_keys($media),
-    ));
+        $sentMessage = $MadelineProto->messages->sendMessage(['peer' => $peer, 'message' => str_repeat('a', 4096*4)]);
+        $MadelineProto->logger($sentMessage, \danog\MadelineProto\Logger::NOTICE);
+
+        // The media are independent: tested concurrently, through the IPC worker.
+        await(array_map(
+            static fn (string $type) => async(testMedia(...), $MadelineProto, $media[$type], $message, $mention, $peer, $type),
+            array_keys($media),
+        ));
+    }
+} finally {
+    // Its sockets would keep the event loop, and the script, running.
+    $server->stop();
 }
 
 foreach (json_decode(getenv('TEST_DESTINATION_GROUPS'), true) as $peer) {
