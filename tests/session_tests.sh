@@ -20,7 +20,7 @@ lanes=(
     "ResumeCycleUploadTest:5:6"
     "ResumeCycleEncryptedUploadTest:7:8"
     # The two user accounts, without the bot.
-    "CallResumeTest SecretChatResumeTest:-:-"
+    "CallResumeTest SecretChatResumeTest ParallelSessionsLiveTest:-:-"
 )
 
 dir="$PWD/ci-lanes"
