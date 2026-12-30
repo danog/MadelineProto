@@ -161,24 +161,26 @@ final class SecretChatResumeTest extends TestCase
     }
 
     /**
-     * Wait for the peer to receive a secret message with the specified text.
+     * Wait for the peer to receive a secret document with the specified caption.
      */
-    private static function receive(string $message): array
+    private static function receive(string $caption): array
     {
         $seen = [];
         for ($x = 0; $x < 120; $x++) {
             foreach (self::$peer->getUpdates(['offset' => self::$updateOffset, 'timeout' => 1]) as ['update_id' => $id, 'update' => $update]) {
                 self::$updateOffset = $id + 1;
-                if ($update['_'] === 'updateNewEncryptedMessage' && ($update['message']['decrypted_message']['message'] ?? null) === $message) {
+                $decrypted = $update['message']['decrypted_message'] ?? null;
+                // Like TDLib, the caption is in the media, and the text of the message is empty (#1792).
+                if ($update['_'] === 'updateNewEncryptedMessage' && ($decrypted['media']['caption'] ?? null) === $caption) {
                     return $update;
                 }
-                $seen[] = $update['_'].(isset($update['message']['decrypted_message']) ? ' '.json_encode([
-                    $update['message']['decrypted_message']['_'] ?? null,
-                    $update['message']['decrypted_message']['message'] ?? $update['message']['decrypted_message']['action']['_'] ?? null,
+                $seen[] = $update['_'].($decrypted !== null ? ' '.json_encode([
+                    $decrypted['_'] ?? null,
+                    $decrypted['media']['caption'] ?? $decrypted['message'] ?? $decrypted['action']['_'] ?? null,
                 ]) : '');
             }
         }
-        self::fail("The secret message was not received: $message\nUpdates of the peer: ".json_encode($seen)."\n".self::secretChatEvents());
+        self::fail("The secret document was not received: $caption\nUpdates of the peer: ".json_encode($seen)."\n".self::secretChatEvents());
     }
 
     /**
