@@ -29,13 +29,20 @@ use Amp\Future;
 use Amp\Ipc\Sync\ChannelledSocket;
 use Amp\TimeoutException;
 use AssertionError;
+use danog\AsyncOrm\DbArray;
 use danog\AsyncOrm\DbArrayBuilder;
 use danog\AsyncOrm\Driver\DriverArray;
 use danog\AsyncOrm\KeyType;
+use danog\AsyncOrm\Serializer;
+use danog\AsyncOrm\Serializer\Igbinary;
+use danog\AsyncOrm\Settings as OrmSettings;
+use danog\AsyncOrm\Settings\DriverSettings;
 use danog\AsyncOrm\ValueType;
+use danog\MadelineProto\Db\RawSerializer;
 use danog\MadelineProto\Ipc\AlreadyServedException;
 use danog\MadelineProto\Ipc\Server;
 use danog\MadelineProto\Settings\Database\DriverDatabaseAbstract;
+use danog\MadelineProto\Settings\DatabaseAbstract;
 use Revolt\EventLoop;
 use Throwable;
 
@@ -332,6 +339,8 @@ abstract class Serialization
         if ($settings instanceof Settings) {
             $settings = $settings->getDb();
         }
+        // The database settings given now, which may differ from the ones the session file points to.
+        $newSettings = $settings;
         $prefix = null;
         if ($unserialized instanceof DriverArray
             || $unserialized instanceof DbArrayBuilder
@@ -341,37 +350,110 @@ abstract class Serialization
                 && $prefix = $settings->getEphemeralFilesystemPrefix()
             )
         ) {
-            $tableName = null;
-            $array = null;
+            // Where the session is saved.
+            $location = null;
             if ($prefix !== null) {
-                $tableName = "{$prefix}_MTProto_session";
+                \assert($settings instanceof DriverDatabaseAbstract);
+                $location = self::sessionLocation("{$prefix}_MTProto_session", $settings->getOrmSettings());
             } elseif ($unserialized instanceof DriverArray) {
                 $unserialized = (array) $unserialized;
-                $tableName = $unserialized["\0*\0table"];
                 $settings = $unserialized["\0*\0dbSettings"];
+                if ($settings instanceof DriverDatabaseAbstract) {
+                    Logger::log('Extracting session from database...');
+                    $location = self::sessionLocation((string) $unserialized["\0*\0table"], $settings->getOrmSettings());
+                }
             } else {
                 \assert($unserialized instanceof DbArrayBuilder);
-                $array = $unserialized->build();
+                $location = $unserialized;
             }
-            if ($tableName !== null && $settings instanceof DriverDatabaseAbstract) {
-                Logger::log('Extracting session from database...');
-                $array = (new DbArrayBuilder(
-                    $tableName,
-                    $settings->getOrmSettings(),
-                    KeyType::STRING,
-                    ValueType::SCALAR,
-                ))->build();
-            }
-            \assert($array !== null);
-            $unserialized = $array->get('data');
-            if (!$unserialized && $exists) {
-                throw new Exception('Could not extract session from database!');
-            }
+            \assert($location !== null);
+            $unserialized = self::readSessionRow($location, $newSettings, $exists);
         }
         \assert($unserialized instanceof APIWrapper || $unserialized === null);
 
         Shutdown::removeCallback($tempId);
         return [$unserialized, $unlock];
+    }
+
+    /**
+     * Read the session from the session row the session file points to.
+     *
+     * @param DbArrayBuilder   $location    Where the session file points to
+     * @param SettingsAbstract $newSettings The database settings given now
+     * @param bool             $exists      Whether the session file exists
+     *
+     * @internal
+     */
+    public static function readSessionRow(DbArrayBuilder $location, SettingsAbstract $newSettings, bool $exists): ?object
+    {
+        $unserialized = self::sessionRow($location)->get('data');
+        // When the database settings change, initDb() moves the session to the new database before it points the
+        // session file to it (older versions only did at the next save): if the process stopped in between, the
+        // session is only in the database given now.
+        if (!$unserialized && $exists
+            && $location->settings instanceof DriverSettings
+            && $newSettings instanceof DatabaseAbstract
+            && ($newOrmSettings = $newSettings->getOrmSettings()) instanceof DriverSettings
+            && $newOrmSettings->getDbIdentifier() !== $location->settings->getDbIdentifier()
+        ) {
+            Logger::log('The session is not in the database it was saved to, looking for it in the configured one...', Logger::WARNING);
+            $location = self::sessionLocation($location->table, $newOrmSettings);
+            $unserialized = self::sessionRow($location)->get('data');
+        }
+        if (!$unserialized && $exists) {
+            throw new Exception('Could not extract session from database!');
+        }
+        if (\is_string($unserialized)) {
+            return SessionPaths::unserializeFromString($unserialized);
+        }
+        if (\is_object($unserialized)) {
+            // Saved by an older version.
+            self::convertSessionRow($location);
+            return $unserialized;
+        }
+        return null;
+    }
+
+    private static function sessionLocation(string $table, OrmSettings $settings): DbArrayBuilder
+    {
+        return new DbArrayBuilder($table, $settings, KeyType::STRING, ValueType::SCALAR);
+    }
+
+    /**
+     * The session row: the session, serialized to a string (older versions saved the object itself).
+     *
+     * @return DbArray<string, string|object>
+     */
+    private static function sessionRow(DbArrayBuilder $location): DbArray
+    {
+        /** @var DbArray<string, string|object> */
+        return $location->build();
+    }
+
+    /**
+     * Convert a session row saved by an older version, which holds the session object itself, to a string
+     * (see MTProto::serializeSession()): else moving the row to another database (when the database settings
+     * change before the session is saved again) would unserialize it, creating a second copy of the instance.
+     *
+     * The bytes the row was stored as are kept: it's not unserialized again, nor serialized from the session
+     * just unserialized, which isn't woken up yet.
+     */
+    private static function convertSessionRow(DbArrayBuilder $location): void
+    {
+        $settings = $location->settings;
+        \assert($settings instanceof DriverSettings);
+        $withSerializer = static fn (Serializer $serializer): DbArray => self::sessionRow(self::sessionLocation(
+            $location->table,
+            /** @psalm-suppress UnsafeInstantiation The constructor of each driver takes its (public) properties */
+            new $settings(...array_merge((array) $settings, ['serializer' => $serializer, 'cacheTtl' => 0])),
+        ));
+
+        $raw = $withSerializer(new RawSerializer)->get('data');
+        \assert(\is_string($raw));
+        $withSerializer($settings->serializer)['data'] = SessionPaths::serializedToString(
+            $raw,
+            $settings->serializer instanceof Igbinary,
+        );
     }
 
     /**
