@@ -138,7 +138,7 @@ if ($phase === 'phase1') {
         $runCalls();
     }
 
-    $API->serialize();
+    (static fn (API $API) => $API->wrapper->serialize())->bindTo(null, API::class)($API);
     $output = [
         'dc' => $dc,
         'testMode' => $mtproto->isTestMode(),
