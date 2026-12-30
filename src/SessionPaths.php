@@ -149,8 +149,7 @@ final class SessionPaths
                 .\chr(self::VERSION_SERIALIZATION_AWARE)
                 .\chr(PHP_MAJOR_VERSION)
                 .\chr(PHP_MINOR_VERSION)
-                .\chr(Magic::$can_use_igbinary ? 1 : 0)
-                .(Magic::$can_use_igbinary ? igbinary_serialize($object) : serialize($object));
+                .self::serializeToString($object);
 
             write(
                 "$path.temp.php",
@@ -168,6 +167,49 @@ final class SessionPaths
         } finally {
             $unlock();
         }
+    }
+
+    /**
+     * The string serializeToString() returns for an object serialized with igbinary or serialize().
+     */
+    public static function serializedToString(string $serialized, bool $igbinary): string
+    {
+        return ($igbinary ? "\1" : "\0").$serialized;
+    }
+
+    /**
+     * Unserialize a session serialized by serializeToString().
+     */
+    public static function unserializeFromString(string $serialized): object
+    {
+        $unserialized = self::decode(($serialized[0] ?? '') === "\1", substr($serialized, 1));
+        if (!\is_object($unserialized)) {
+            throw new Exception('Could not unserialize the session!');
+        }
+        return $unserialized;
+    }
+
+    /**
+     * Serialize a value with igbinary if available, else with serialize(), after a byte telling which: as saved in the
+     * session file, and in the session row of a database (see MTProto::serializeSession()).
+     */
+    public static function serializeToString(object|string $value): string
+    {
+        return self::serializedToString(
+            Magic::$can_use_igbinary ? igbinary_serialize($value) : serialize($value),
+            Magic::$can_use_igbinary,
+        );
+    }
+
+    /**
+     * Unserialize a value serialized with igbinary or serialize().
+     */
+    private static function decode(bool $igbinary, string $serialized): mixed
+    {
+        if ($igbinary && !Magic::$can_use_igbinary) {
+            throw Exception::extension('igbinary');
+        }
+        return $igbinary ? igbinary_unserialize($serialized) : unserialize($serialized);
     }
 
     /**
@@ -233,7 +275,7 @@ final class SessionPaths
                 $headerLen++;
             }
             $unserialized = $file->read(null, $size - $headerLen) ?? '';
-            $unserialized = $igbinary ? igbinary_unserialize($unserialized) : unserialize($unserialized);
+            $unserialized = self::decode($igbinary, $unserialized);
             $file->close();
         } finally {
             $unlock();
