@@ -6860,7 +6860,6 @@
       <code><![CDATA[$message['message']['decrypted_message']['random_id']]]></code>
       <code><![CDATA[$message_data_length]]></code>
       <code><![CDATA[$message_data_length]]></code>
-      <code><![CDATA[$msg[$seq]]]></code>
       <code><![CDATA[$msg['method']]]></code>
       <code><![CDATA[$request['seq']]]></code>
       <code><![CDATA[$request['seq']]]></code>
@@ -6940,7 +6939,6 @@
       <code><![CDATA[$msg['message']['decrypted_message']['out']]]></code>
     </MixedArrayAssignment>
     <MixedArrayOffset>
-      <code><![CDATA[$msg[$seq]]]></code>
       <code><![CDATA[$this->outgoing[$request['seq']]]]></code>
       <code><![CDATA[$this->outgoing[$request['seq']]]]></code>
       <code><![CDATA[$this->outgoing[$seq]]]></code>

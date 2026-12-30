@@ -384,7 +384,11 @@ final class SecretChatController implements Stringable
         }
         $body['data'] = $this->key['fingerprint'].$message_key.Crypt::igeEncrypt($message, $aes_key, $aes_iv);
         $this->out_seq_no++;
-        $this->outgoing[$seq] = $body;
+        // Sent again as it is if the peer asks for it (handleResend()), which the cancellation of this call must not
+        // prevent: once its sequence number is taken, the peer can't get the next messages without this one.
+        $stored = $body;
+        unset($stored['cancellation']);
+        $this->outgoing[$seq] = $stored;
         $this->randomIdMap[$randomId] = [$seq, true];
     }
 
@@ -486,6 +490,9 @@ final class SecretChatController implements Stringable
         }
         throw new ResponseException('Unrecognized decrypted message received: '.var_export($update, true));
     }
+    /**
+     * @param array{start_seq_no: int, end_seq_no: int, handled?: true, ...} $action A deserialized decryptedMessageActionResend
+     */
     private function handleResend(array &$action): void
     {
         if (isset($action['handled'])) {
@@ -498,9 +505,19 @@ final class SecretChatController implements Stringable
         $action['end_seq_no'] >>= 1;
         $action['handled'] = true;
         $this->API->logger("Resending messages for $this (after): ".json_encode($action), Logger::WARNING);
+        if ($action['start_seq_no'] < 0
+            || $action['start_seq_no'] > $action['end_seq_no']
+            || $action['end_seq_no'] >= $this->out_seq_no
+        ) {
+            // Like the other violations of the protocol by the peer.
+            $this->API->logger("Discarding $this, asked to resend messages that were never sent", Logger::LEVEL_FATAL);
+            $this->discard();
+            throw new SecurityException('Asked to resend messages that were never sent');
+        }
         for ($seq = $action['start_seq_no']; $seq <= $action['end_seq_no']; $seq++) {
             $msg = $this->outgoing[$seq];
-            $this->API->methodCallAsyncRead($msg['method'], $msg[$seq]);
+            // Already encrypted (with its sequence number): encryptSecretMessage() leaves it as it is.
+            $this->API->methodCallAsyncRead($msg['method'], $msg);
         }
     }
     /**

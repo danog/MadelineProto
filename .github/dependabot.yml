@@ -60,3 +60,8 @@ updates:
       # the bump to 2.0.3 broke npm ci (ERESOLVE), and with it the webui job of the CI and the hourly build.
       - dependency-name: "solid-js"
         update-types: ["version-update:semver-major"]
+      # vite (up to 8.4.6, the latest) takes sass ^1.70.0 as an optional peer: the bump to sass 2.2.0 broke npm ci
+      # (ERESOLVE), and with it the webui job of the CI and the hourly build. Until a stable vite accepts sass 2
+      # (8.5.0-beta.0 does).
+      - dependency-name: "sass"
+        update-types: ["version-update:semver-major"]
