@@ -165,15 +165,20 @@ final class SecretChatResumeTest extends TestCase
      */
     private static function receive(string $message): array
     {
+        $seen = [];
         for ($x = 0; $x < 120; $x++) {
             foreach (self::$peer->getUpdates(['offset' => self::$updateOffset, 'timeout' => 1]) as ['update_id' => $id, 'update' => $update]) {
                 self::$updateOffset = $id + 1;
                 if ($update['_'] === 'updateNewEncryptedMessage' && ($update['message']['decrypted_message']['message'] ?? null) === $message) {
                     return $update;
                 }
+                $seen[] = $update['_'].(isset($update['message']['decrypted_message']) ? ' '.json_encode([
+                    $update['message']['decrypted_message']['_'] ?? null,
+                    $update['message']['decrypted_message']['message'] ?? $update['message']['decrypted_message']['action']['_'] ?? null,
+                ]) : '');
             }
         }
-        self::fail("The secret message was not received: $message\n".self::secretChatEvents());
+        self::fail("The secret message was not received: $message\nUpdates of the peer: ".json_encode($seen)."\n".self::secretChatEvents());
     }
 
     /**
@@ -185,10 +190,10 @@ final class SecretChatResumeTest extends TestCase
         foreach (['requester' => self::$requesterLog, 'peer' => self::$peerLog] as $name => $log) {
             clearstatcache();
             $lines = file_exists($log) ? preg_grep(
-                '/Accepting secret chat|accepting secret chat|completed successfully|Deleting secret chat|Discarding|gap detected|Requesting resending|Resending messages|queueing message|dropping repeated|ENCRYPTION_|SecurityException/',
+                '/Accepting secret chat|accepting secret chat|completed successfully|Deleting secret chat|Discarding|gap detected|Requesting resending|Resending messages|queueing message|dropping repeated|ENCRYPTION_|SecurityException|Secret chat deleted|in the database, skipping|qts|decryption failed|Msg_key|sendEncrypted|Resuming upload|Resuming interrupted/',
                 file($log, FILE_IGNORE_NEW_LINES) ?: [],
             ) : [];
-            $events .= "$name:\n".implode("\n", \array_slice($lines ?: [], -30))."\n";
+            $events .= "$name:\n".implode("\n", \array_slice($lines ?: [], -60))."\n";
         }
         return $events;
     }
