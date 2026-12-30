@@ -42,6 +42,8 @@ final class SecretChatResendTest extends TestCase
 {
     /** @var list<array{string, array}> */
     private array $calls = [];
+    /** @var list<int> */
+    private array $discarded = [];
 
     private function chat(): SecretChatController
     {
@@ -49,7 +51,10 @@ final class SecretChatResendTest extends TestCase
         $tl = $this->createMock(TLInterface::class);
         $tl->method('serializeObject')->willReturn(str_repeat('b', 64));
         $api = $this->getMockBuilder(MTProto::class)->disableOriginalConstructor()
-            ->onlyMethods(['getTL', '__destruct', 'logger', 'methodCallAsyncRead'])->getMock();
+            ->onlyMethods(['getTL', '__destruct', 'logger', 'methodCallAsyncRead', 'discardSecretChat'])->getMock();
+        $api->method('discardSecretChat')->willReturnCallback(function (int $id): void {
+            $this->discarded[] = $id;
+        });
         $api->method('getTL')->willReturn($tl);
         $api->method('methodCallAsyncRead')->willReturnCallback(function (string $method, array $args): array {
             $this->calls[] = [$method, $args];
@@ -108,12 +113,29 @@ final class SecretChatResendTest extends TestCase
         self::assertSame(1, $this->calls[1][1]['seq']);
     }
 
-    public function testResendingAMessageThatWasNeverSentFails(): void
+    public static function invalidRanges(): iterable
+    {
+        yield 'a message never sent' => [0, 1];
+        yield 'an inverted range' => [0, -1];
+        yield 'a negative start' => [-1, 0];
+    }
+
+    /**
+     * Like the other violations of the protocol by the peer, the chat is discarded.
+     *
+     * @dataProvider invalidRanges
+     */
+    public function testAnInvalidResendRequestDiscardsTheChat(int $start, int $end): void
     {
         $chat = $this->chat();
         self::encrypt($chat, 'sent');
 
-        $this->expectException(SecurityException::class);
-        self::resend($chat, 0, 1);
+        try {
+            self::resend($chat, $start, $end);
+            self::fail('No exception');
+        } catch (SecurityException) {
+        }
+        self::assertSame([], $this->calls);
+        self::assertSame([123], $this->discarded);
     }
 }

@@ -505,11 +505,17 @@ final class SecretChatController implements Stringable
         $action['end_seq_no'] >>= 1;
         $action['handled'] = true;
         $this->API->logger("Resending messages for $this (after): ".json_encode($action), Logger::WARNING);
+        if ($action['start_seq_no'] < 0
+            || $action['start_seq_no'] > $action['end_seq_no']
+            || $action['end_seq_no'] >= $this->out_seq_no
+        ) {
+            // Like the other violations of the protocol by the peer.
+            $this->API->logger("Discarding $this, asked to resend messages that were never sent", Logger::LEVEL_FATAL);
+            $this->discard();
+            throw new SecurityException('Asked to resend messages that were never sent');
+        }
         for ($seq = $action['start_seq_no']; $seq <= $action['end_seq_no']; $seq++) {
-            $msg = $this->outgoing[$seq] ?? null;
-            if ($msg === null) {
-                throw new SecurityException("$this asked to resend message $seq, which was never sent");
-            }
+            $msg = $this->outgoing[$seq];
             // Already encrypted (with its sequence number): encryptSecretMessage() leaves it as it is.
             $this->API->methodCallAsyncRead($msg['method'], $msg);
         }
