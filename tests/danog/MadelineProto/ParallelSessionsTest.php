@@ -109,14 +109,14 @@ final class ParallelSessionsTest extends TestCase
         return $connection;
     }
 
-    private function message(Connection $connection, SpecialMethodType $type): MTProtoOutgoingMessage
+    private function message(Connection $connection, ?SpecialMethodType $type, string $constructor = 'help.getConfig', bool $isMethod = true): MTProtoOutgoingMessage
     {
         return new MTProtoOutgoingMessage(
             connection: $connection,
             body: [],
-            constructor: 'help.getConfig',
+            constructor: $constructor,
             type: 'Config',
-            isMethod: true,
+            isMethod: $isMethod,
             unencrypted: false,
             specialMethodType: $type,
             cancellation: null,
@@ -134,7 +134,7 @@ final class ParallelSessionsTest extends TestCase
         delay(0.01);
         $sessions = $main->getSessions();
         $this->assertCount(3, $sessions);
-        $this->assertSame(['2', '2#1', '2#2'], array_map(static fn (DataCenterConnection $s) => $s->getLabel(), $sessions));
+        $this->assertSame(['2', '2#1', '2#2'], array_map(static fn (DataCenterConnection $s): string => $s->getLabel(), $sessions));
         $this->assertCount(1, $other->getSessions());
         $this->assertCount(4, $dataCenter->getDataCenterConnections());
         foreach ([$sessions[1], $sessions[2]] as $session) {
@@ -189,6 +189,12 @@ final class ParallelSessionsTest extends TestCase
         delay(0.01);
         $this->assertCount(3, $main->getSessions());
         $this->assertCount(1, $other->getSessions());
+
+        // auth.importAuthorization to another DC also returns an auth.authorization without tmp_sessions:
+        // it must not reset the main DC session count.
+        $this->API->handleAuthorization(['_' => 'auth.authorization'], $other->getConnection(0));
+        delay(0.01);
+        $this->assertCount(3, $main->getSessions());
 
         // A later config without it: one session again.
         $this->API->populateConfig(['_' => 'config'], $main->getConnection(0));
@@ -271,11 +277,15 @@ final class ParallelSessionsTest extends TestCase
 
         // Not ready: through the first session meanwhile.
         $peer = 1;
-        while (crc32((string) $peer) % 3 !== 1) {
+        while ((crc32((string) $peer) & 0x7fff_ffff) % 3 !== 1) {
             $peer++;
         }
         $sessions[1]->auth->connectionState->publish(ConnectionState::ENCRYPTED_NOT_BOUND);
         $this->assertSame($main->getConnection(0), $main->getConnection(affinity: (string) $peer));
+
+        // Session-only requests always stay on the first session even when parallel sessions are ready.
+        $sessions[1]->auth->connectionState->publish(ConnectionState::ENCRYPTED);
+        $this->assertSame($main->getConnection(0), $main->getConnection(affinity: (string) $peer, ownSession: true));
     }
 
     public function testAClosedSessionNeverConnectsAgainAndForwardsItsCalls(): void
@@ -286,12 +296,19 @@ final class ParallelSessionsTest extends TestCase
         $connection = $closed->getConnection(0);
         $connection->createSession();
 
-        // A call waiting for an answer and the binding of its auth key, when the server allows fewer sessions.
+        // A call waiting for an answer, the binding of its auth key, and a session-specific service message,
+        // when the server allows fewer sessions.
         $call = $this->message($connection, SpecialMethodType::USER_RELATED);
         $bind = $this->message($connection, SpecialMethodType::UNAUTHED_METHOD);
+        $stateReq = $this->message($connection, null, 'msgs_state_req', false);
+        $ping = $this->message($connection, null, 'ping_delay_disconnect', true);
         $connection->mainPendingOutgoing->enqueue($call);
+        $connection->mainPendingOutgoing->enqueue($stateReq);
+        $connection->mainPendingOutgoing->enqueue($ping);
         $connection->uninitedPendingOutgoing->enqueue($bind);
         $bindResult = $bind->getResultPromise();
+        $stateReqResult = $stateReq->getResultPromise();
+        $pingResult = $ping->getResultPromise();
 
         $first = $this->mockConnection($main);
         $forwarded = [];
@@ -302,8 +319,12 @@ final class ParallelSessionsTest extends TestCase
         $this->assertTrue($closed->isClosed());
         $this->assertSame([$main], $main->getSessions());
 
-        // The binding belongs to the closed session: failed.
+        // The binding and session-specific MTProto service messages belong to the closed session: failed.
         $result = $bindResult->await();
+        $this->assertInstanceOf(Exception::class, $result());
+        $result = $stateReqResult->await();
+        $this->assertInstanceOf(Exception::class, $result());
+        $result = $pingResult->await();
         $this->assertInstanceOf(Exception::class, $result());
         // The call is sent again through the first session.
         delay(0.01);
@@ -311,6 +332,7 @@ final class ParallelSessionsTest extends TestCase
 
         // Nothing connects it again: a reconnection after an error of its socket, a call resent later.
         $connection->reconnect();
+        $closed->reconnect();
         $closed->connect();
         $this->assertSame(0, $closed->hasConnection());
         $this->assertNull($connection->stream);
@@ -319,5 +341,9 @@ final class ParallelSessionsTest extends TestCase
         delay(0.01);
         $this->assertSame([$call, $later], $forwarded);
         $this->assertNull($connection->stream);
+
+        // Waiting for a connection on a closed session fails immediately instead of hanging.
+        $this->expectException(Exception::class);
+        $closed->waitGetConnection();
     }
 }

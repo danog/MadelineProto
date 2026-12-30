@@ -818,7 +818,7 @@ final class Connection
                 $this->shared->forward($message);
                 return;
             }
-            $this->shared->waitGetConnection()->sendMessage($message);
+            $this->shared->waitGetConnection(ownSession: DataCenterConnection::isSessionOnly($message))->sendMessage($message);
         });
     }
     /**

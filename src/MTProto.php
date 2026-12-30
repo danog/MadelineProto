@@ -2446,7 +2446,12 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
      */
     public function handleAuthorization(array $authorization, Connection $connection): void
     {
-        $this->datacenter->setMainSessionCount($authorization['tmp_sessions'] ?? null);
+        $state = $this->loginState->getState();
+        // Only the authorization of the login (or of the main DC) tells how many sessions to the main DC are allowed:
+        // auth.importAuthorization to another DC also returns an auth.authorization, without tmp_sessions.
+        if ($state->state !== API::LOGGED_IN || $connection->getDatacenter() === $state->authorizedDc) {
+            $this->datacenter->setMainSessionCount($authorization['tmp_sessions'] ?? null);
+        }
         $this->authFuture = $f = async($this->processAuthorization(...), $authorization, $connection->getDatacenter());
         $f->finally(function () use ($f): void {
             if ($f === $this->authFuture) {

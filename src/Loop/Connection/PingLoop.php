@@ -58,6 +58,10 @@ final class PingLoop extends Loop implements SimpleSubscriber, EphemeralSubscrib
     #[\Override]
     public function onSimpleStateChange($state): void
     {
+        if ($this->shared->isClosed()) {
+            $this->mustPause = true;
+            return;
+        }
         if ($state === ConnectionState::ENCRYPTED) {
             $this->mustPause = false;
             if ($this->isRunning()) {
@@ -90,19 +94,28 @@ final class PingLoop extends Loop implements SimpleSubscriber, EphemeralSubscrib
     #[\Override]
     public function loop(): ?float
     {
+        if ($this->shared->isClosed()) {
+            return self::STOP;
+        }
         if ($this->mustPause) {
             return self::PAUSE;
         }
 
-        EventLoop::queue(function (): void {
-            try {
-                $this->connection->methodCallAsyncRead('ping_delay_disconnect', ['ping_id' => random_bytes(8), 'disconnect_delay' => $this->timeoutDisconnect]);
-            } catch (Throwable $e) {
-                $this->API->logger("Error while pinging DC {$this->datacenter}");
-                $this->API->logger((string) $e);
-            }
-        });
+        EventLoop::queue($this->ping(...));
         return $this->timeoutSeconds;
+    }
+
+    private function ping(): void
+    {
+        if ($this->shared->isClosed()) {
+            return;
+        }
+        try {
+            $this->connection->methodCallAsyncRead('ping_delay_disconnect', ['ping_id' => random_bytes(8), 'disconnect_delay' => $this->timeoutDisconnect]);
+        } catch (Throwable $e) {
+            $this->API->logger("Error while pinging DC {$this->datacenter}");
+            $this->API->logger((string) $e);
+        }
     }
     /**
      * Get loop name.

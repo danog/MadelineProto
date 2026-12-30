@@ -265,6 +265,9 @@ final class DataCenterConnection implements SimpleSubscriber
         } elseif ($state === ConnectionState::ENCRYPTED_NOT_BOUND) {
             $expires_in = MTProto::PFS_DURATION;
             for ($retry_id_total = 1; $retry_id_total <= $this->API->settings->getAuth()->getMaxAuthTries(); $retry_id_total++) {
+                if ($this->closed) {
+                    return;
+                }
                 if ($this->auth->connectionState->getState() !== ConnectionState::ENCRYPTED_NOT_BOUND) {
                     // A binding answered with CONNECTION_NOT_INITED (ResponseHandler): an earlier binding went
                     // through but its answer was lost (e.g. with a session reset), the key is bound.
@@ -301,10 +304,19 @@ final class DataCenterConnection implements SimpleSubscriber
                         return;
                     }
                 } catch (SecurityException $e) {
+                    if ($this->closed) {
+                        return;
+                    }
                     $logger->logger('An exception occurred while generating the authorization key: '.$e->getMessage().' Retrying (try number '.$retry_id_total.')...', Logger::WARNING);
                 } catch (Exception $e) {
+                    if ($this->closed) {
+                        return;
+                    }
                     $logger->logger('An exception occurred while generating the authorization key: '.$e->getMessage().' Retrying (try number '.$retry_id_total.')...', Logger::WARNING);
                 } catch (RPCErrorException $e) {
+                    if ($this->closed) {
+                        return;
+                    }
                     $logger->logger('An RPCErrorException occurred while generating the authorization key: '.$e->getMessage().' Retrying (try number '.$retry_id_total.')...', Logger::WARNING);
                 }
             }
@@ -447,7 +459,11 @@ final class DataCenterConnection implements SimpleSubscriber
         Assert::notNull($this->firstSession);
         $this->closed = true;
         $this->auth->detach($this->API->loginState);
+        $prevDeferred = $this->connectionsDeferred;
         $this->disconnect();
+        if ($prevDeferred !== null && !$prevDeferred->isComplete()) {
+            $prevDeferred->complete();
+        }
         $backup = $this->backup;
         $this->backup = [];
         foreach ($backup as $message) {
@@ -464,8 +480,22 @@ final class DataCenterConnection implements SimpleSubscriber
         return $this->closed;
     }
     /**
+     * Whether a message belongs only to one session/key (key exchange, binding, initConnection, pings, state/resend/drop
+     * requests): never forwarded when a parallel session closes, and never routed to a parallel session on reconnect.
+     *
+     * @internal
+     *
+     * @psalm-mutation-free
+     */
+    public static function isSessionOnly(MTProtoOutgoingMessage $message): bool
+    {
+        return $message->unencrypted
+            || !$message->contentRelated
+            || $message->specialMethodType === SpecialMethodType::UNAUTHED_METHOD;
+    }
+    /**
      * Send a message of this closed session through the first session, or fail it if it belongs to this session
-     * (the exchange, binding and initialization of its auth key).
+     * (the exchange, binding and initialization of its auth key, or MTProto service messages of this session).
      *
      * @internal
      */
@@ -475,8 +505,8 @@ final class DataCenterConnection implements SimpleSubscriber
         if ($message instanceof Container || $message->hasReply()) {
             return;
         }
-        if ($message->unencrypted || $message->specialMethodType === SpecialMethodType::UNAUTHED_METHOD) {
-            $message->reply(fn () => new Exception("The session to DC {$this->getLabel()} was closed"));
+        if (self::isSessionOnly($message)) {
+            $message->reply(fn (): Exception => new Exception("The session to DC {$this->getLabel()} was closed"));
             return;
         }
         if (!$message->resetForResend()) {
@@ -609,6 +639,9 @@ final class DataCenterConnection implements SimpleSubscriber
      */
     public function reconnect(): void
     {
+        if ($this->closed) {
+            return;
+        }
         $this->API->logger("Reconnecting shared DC {$this->getLabel()}");
         $this->disconnect();
         $this->connect();
@@ -630,7 +663,7 @@ final class DataCenterConnection implements SimpleSubscriber
             if (!$message->resetForResend()) {
                 continue;
             }
-            $message->connection = $connection = $this->getConnection();
+            $message->connection = $connection = $this->getConnection(ownSession: self::isSessionOnly($message));
             $this->API->logger("Restoring $message to DC {$this->getLabel()}");
             EventLoop::queue($connection->sendMessage(...), $message);
         }
@@ -658,14 +691,18 @@ final class DataCenterConnection implements SimpleSubscriber
     /**
      * Get a socket (see getConnection()), waiting for the sockets to be created.
      *
-     * @param ?string $affinity Calls with the same affinity (the same peer) are sent through the same session
+     * @param ?string $affinity   Calls with the same affinity (the same peer) are sent through the same session
+     * @param bool    $ownSession Keep on this session rather than routing to a parallel session
      */
-    public function waitGetConnection(?string $affinity = null): Connection
+    public function waitGetConnection(?string $affinity = null, bool $ownSession = false): Connection
     {
-        if (!$this->connections) {
+        if (!$this->connections && !$this->closed) {
             $this->connectionsPromise->await();
         }
-        return $this->getConnection(affinity: $affinity);
+        if ($this->closed) {
+            throw new Exception("The session to DC {$this->getLabel()} was closed");
+        }
+        return $this->getConnection(affinity: $affinity, ownSession: $ownSession);
     }
     /**
      * Get a socket for a file request (a part to download or upload), waiting for one with room for it.
@@ -682,7 +719,7 @@ final class DataCenterConnection implements SimpleSubscriber
         if (!$this->auth->isMedia && !$this->auth->isCdn) {
             $connection = $this->waitGetConnection();
             $connection->fileRequests++;
-            $this->fileRequestsUnsent++;
+            $connection->getShared()->fileRequestsUnsent++;
             return $connection;
         }
         $max = $this->API->getSettings()->getConnection()->getMaxMediaSocketCount();
@@ -827,20 +864,21 @@ final class DataCenterConnection implements SimpleSubscriber
      * session of the affinity if given (so that the calls about a chat are sent in order through one session, as
      * before), or the one with the fewest calls waiting for an answer.
      *
-     * @param integer $id       Connection ID, for manual fetching
-     * @param ?string $affinity Calls with the same affinity (the same peer) are sent through the same session
+     * @param integer $id         Connection ID, for manual fetching
+     * @param ?string $affinity   Calls with the same affinity (the same peer) are sent through the same session
+     * @param bool    $ownSession Keep on this session rather than routing to a parallel session
      */
-    public function getConnection(int $id = -1, ?string $affinity = null): Connection
+    public function getConnection(int $id = -1, ?string $affinity = null, bool $ownSession = false): Connection
     {
         if ($id >= 0) {
             return $this->connections[$id];
         }
         $best = $this->getLeastLoadedConnection();
-        if (!$this->parallelSessions) {
+        if ($ownSession || !$this->parallelSessions) {
             return $best;
         }
         if ($affinity !== null) {
-            $index = crc32($affinity) % (\count($this->parallelSessions) + 1);
+            $index = (crc32($affinity) & 0x7fff_ffff) % (\count($this->parallelSessions) + 1);
             if ($index !== 0 && $this->parallelSessions[$index - 1]->isReady()) {
                 return $this->parallelSessions[$index - 1]->getLeastLoadedConnection();
             }

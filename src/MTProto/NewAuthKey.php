@@ -60,6 +60,8 @@ final class NewAuthKey implements SimpleSubscriber
         Publisher $loginState,
         private readonly ?self $mainKey = null
     ) {
+        $loginStateValue = $loginState->getState();
+        $this->authedDcId = $loginStateValue->state === API::LOGGED_IN ? $loginStateValue->authorizedDc : null;
         $this->connectionState = new Publisher(
             $isCdn
                 ? ConnectionState::UNENCRYPTED

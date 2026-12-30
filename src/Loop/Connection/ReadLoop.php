@@ -97,6 +97,9 @@ final class ReadLoop extends Loop
         if (\is_int($error)) {
             $stream = $this->connection->stream;
             EventLoop::queue(function () use ($error, $stream): void {
+                if ($this->shared->isClosed()) {
+                    return;
+                }
                 if ($error === -404) {
                     if ($this->shared->auth->getTempAuthKey() !== null) {
                         $this->API->logger("WARNING: Resetting auth key in DC {$this->datacenter}...", Logger::WARNING);

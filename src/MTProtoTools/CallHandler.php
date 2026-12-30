@@ -72,14 +72,14 @@ trait CallHandler
      *
      * Best effort: the same peer given in different forms (a username and an ID, say) may use different sessions.
      *
-     * @param array{peer?: mixed, ...} $args
+     * @param array{peer?: mixed, channel?: mixed, ...} $args
      *
      * @psalm-pure
      */
     private static function getSessionAffinity(array $args): ?string
     {
         /** @var int|string|object|array{user_id?: int|string, chat_id?: int|string, channel_id?: int|string, ...}|null */
-        $peer = $args['peer'] ?? null;
+        $peer = $args['peer'] ?? $args['channel'] ?? null;
         if (\is_array($peer)) {
             $peer = $peer['user_id'] ?? $peer['chat_id'] ?? $peer['channel_id'] ?? null;
         }

@@ -64,6 +64,9 @@ trait AuthKeyHandler
         $test = $this->API->settings->getConnection()->getTestMode();
 
         for ($retry_id_total = 1; $retry_id_total <= $this->API->settings->getAuth()->getMaxAuthTries(); $retry_id_total++) {
+            if ($this->shared->isClosed()) {
+                return;
+            }
             try {
                 $this->API->logger('Requesting pq...', Logger::VERBOSE);
                 /**
@@ -411,9 +414,15 @@ trait AuthKeyHandler
                     }
                 }
             } catch (SecurityException|Exception|RPCErrorException $e) {
+                if ($this->shared->isClosed()) {
+                    return;
+                }
                 $this->API->logger("An exception occurred while generating the authorization key in DC {$this->datacenter}: ".$e.' in '.basename($e->getFile(), '.php').' on line '.$e->getLine().'. Retrying...', Logger::WARNING);
                 $this->reconnect();
             } catch (Throwable $e) {
+                if ($this->shared->isClosed()) {
+                    return;
+                }
                 $this->API->logger("An exception occurred while generating the authorization key in DC {$this->datacenter}: ".$e.PHP_EOL.' Retrying (try number '.$retry_id_total.')...', Logger::WARNING);
                 $this->reconnect();
             }
