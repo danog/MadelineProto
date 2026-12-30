@@ -128,6 +128,11 @@ final class DataCenter
             if (\is_string($dc)) {
                 continue;
             }
+            if (!$this->has($dc)) {
+                // Switching to a different initial DC list: the DC isn't in it yet (until help.getConfig runs).
+                $socket->disconnect();
+                continue;
+            }
             $socket->setCtx($this->generateContexts($dc));
             $socket->reconnect();
         }
@@ -233,7 +238,8 @@ final class DataCenter
     {
         $settings = $this->getSettings();
         $ipv6 = $settings->getIpv6() ? 'ipv6' : 'ipv4';
-        $dcInfo = $this->getDcOption($dc_number, $ipv6);
+        $other = $settings->getIpv6() ? 'ipv4' : 'ipv6';
+        $dcInfo = $this->getDcOption($dc_number, $ipv6) ?? $this->getDcOption($dc_number, $other);
         if ($dcInfo === null) {
             throw new AssertionError("No info for DC $dc_number!");
         }
@@ -466,7 +472,8 @@ final class DataCenter
     public function has(int $dc): bool
     {
         $ipv6 = $this->getSettings()->getIpv6() ? 'ipv6' : 'ipv4';
-        return $this->getDcOption($dc, $ipv6) !== null;
+        $other = $this->getSettings()->getIpv6() ? 'ipv4' : 'ipv6';
+        return $this->getDcOption($dc, $ipv6) !== null || $this->getDcOption($dc, $other) !== null;
     }
     /**
      * Prefer media-only endpoints, with regular DC addresses as a fallback.

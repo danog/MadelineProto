@@ -72,8 +72,8 @@ final class DcListSettingsTest extends TestCase
 
         $connection->setDcList([
             'ipv4' => [
-                3 => ['ip_address' => 'teamgram.example', 'port' => 443, 'tcpo_only' => true],
                 -3 => ['ip_address' => '192.0.2.3', 'port' => 443],
+                3 => ['ip_address' => 'teamgram.example', 'port' => 443, 'tcpo_only' => true],
             ],
             'ipv6' => [
                 4 => ['ip_address' => '2001:db8::4', 'port' => 443],
@@ -81,6 +81,7 @@ final class DcListSettingsTest extends TestCase
         ]);
         $this->assertTrue($connection->getDcList()['ipv4'][3]['tcpo_only']);
         $this->assertSame(4, $connection->getDefaultDcId());
+        // Media DC listed first is skipped: the first positive DC ID is returned.
         $this->assertSame(3, $connection->setIpv6(false)->getDefaultDcId());
 
         $connection->setTestDcList(['ipv4' => [10001 => ['ip_address' => '192.0.2.1', 'port' => 443]]]);
@@ -92,6 +93,7 @@ final class DcListSettingsTest extends TestCase
         $dc = ['ip_address' => '192.0.2.1', 'port' => 443];
         yield 'empty' => [false, []];
         yield 'empty lists' => [false, ['ipv4' => [], 'ipv6' => []]];
+        yield 'media only' => [false, ['ipv4' => [-2 => $dc]]];
         yield 'unknown key' => [false, ['ipv5' => [2 => $dc]]];
         yield 'list not an array' => [false, ['ipv4' => 'x']];
         yield 'DC ID 0' => [false, ['ipv4' => [0 => $dc]]];
@@ -189,5 +191,39 @@ final class DcListSettingsTest extends TestCase
         $API->settings->merge(new Connection);
         self::resetDcList($API);
         $this->assertSame((new Connection)->getDcList(), $API->dcList['main']);
+    }
+
+    public function testExistingSessionUpgradingKeepsStoredDcList(): void
+    {
+        // A session saved before initialDcList existed (so initialDcList is null), with a full DC list
+        // from help.getConfig (including DC 4, not in the default initial list).
+        $API = self::bareInstance(new Settings);
+        $fromConfig = ['main' => ['ipv4' => [
+            2 => ['ip_address' => '149.154.167.51', 'port' => 443, 'tcpo_only' => false],
+            4 => ['ip_address' => '149.154.167.91', 'port' => 443, 'tcpo_only' => false],
+        ]]];
+        $API->dcList = $fromConfig;
+        (new ReflectionProperty($API, 'config'))->setValue($API, ['expires' => time() + 3600]);
+        $API->settings->applyChanges();
+
+        // Default settings on wakeup: keep the stored DC list so DC 4 keeps working.
+        self::resetDcList($API);
+        $this->assertSame($fromConfig, $API->dcList);
+        $this->assertGreaterThan(time(), self::config($API)['expires']);
+
+        // Passing a custom DC list afterwards still resets it.
+        $API->settings->merge((new Connection)->setDcList(self::CUSTOM));
+        self::resetDcList($API);
+        $this->assertSame(self::CUSTOM_NORMALIZED, $API->dcList['main']);
+        $this->assertSame(-1, self::config($API)['expires']);
+    }
+
+    public function testSslDomainValidation(): void
+    {
+        $connection = new Connection;
+        $this->assertSame('web.telegram.org', $connection->getSslDomain());
+        $this->assertSame('web.example.com', $connection->setSslDomain('web.example.com')->getSslDomain());
+        $this->expectException(Exception::class);
+        $connection->setSslDomain('');
     }
 }

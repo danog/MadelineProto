@@ -16,6 +16,7 @@
 
 namespace danog\MadelineProto\Settings;
 
+use AssertionError;
 use danog\MadelineProto\Exception;
 use danog\MadelineProto\Magic;
 use danog\MadelineProto\SettingsAbstract;
@@ -299,11 +300,12 @@ final class Connection extends SettingsAbstract
      * Set the domain of the web servers for the https protocol and the TLS websocket transport (web.telegram.org by default): DC N is reached at {subdomain of DC N}.{domain}, see setSslSubdomains().
      *
      * @param string $sslDomain Domain
-     *
-     * @psalm-external-mutation-free
      */
     public function setSslDomain(string $sslDomain): self
     {
+        if ($sslDomain === '' || !filter_var($sslDomain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
+            throw new Exception("Invalid SSL domain: $sslDomain!");
+        }
         $this->sslDomain = $sslDomain;
 
         return $this;
@@ -737,9 +739,14 @@ final class Connection extends SettingsAbstract
     {
         $list = $this->testMode ? $this->testDcList : $this->dcList;
         [$preferred, $other] = $this->ipv6 ? ['ipv6', 'ipv4'] : ['ipv4', 'ipv6'];
-        $dc = array_key_first($list[$preferred] ?: $list[$other]);
-        \assert($dc !== null, 'The lists have at least one DC, see normalizeDcList()');
-        return $dc;
+        foreach ([$list[$preferred], $list[$other]] as $dcs) {
+            foreach ($dcs as $dc => $_) {
+                if ($dc > 0) {
+                    return $dc;
+                }
+            }
+        }
+        throw new AssertionError('The lists have at least one non-media DC, see normalizeDcList()');
     }
 
     /**
@@ -754,6 +761,7 @@ final class Connection extends SettingsAbstract
             throw new Exception("Unknown keys in the $kind: ".implode(', ', $unknown).', only ipv4 and ipv6 are allowed!');
         }
         $result = ['ipv4' => [], 'ipv6' => []];
+        $hasMain = false;
         foreach (['ipv4', 'ipv6'] as $version) {
             $list = $dcList[$version] ?? [];
             if (!\is_array($list)) {
@@ -784,6 +792,9 @@ final class Connection extends SettingsAbstract
                 if (!\is_bool($tcpoOnly)) {
                     throw new Exception("Invalid tcpo_only for DC $id of the $version list of the $kind: expected a boolean!");
                 }
+                if ($id > 0) {
+                    $hasMain = true;
+                }
                 $result[$version][$id] = [
                     'ip_address' => $address,
                     'port' => $port,
@@ -791,8 +802,8 @@ final class Connection extends SettingsAbstract
                 ];
             }
         }
-        if (!$result['ipv4'] && !$result['ipv6']) {
-            throw new Exception("The $kind must contain at least one DC!");
+        if (!$hasMain) {
+            throw new Exception("The $kind must contain at least one non-media DC!");
         }
         return $result;
     }

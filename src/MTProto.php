@@ -766,6 +766,13 @@ final class MTProto implements TLCallback, LoggerGetter, SettingsGetter
     {
         $connection = $this->settings->getConnection();
         $initial = ['test' => $connection->getTestDcList(), 'main' => $connection->getDcList()];
+        if ($this->initialDcList === null && $this->dcList !== []) {
+            // Existing session saved before initialDcList existed: record the current setting without discarding
+            // the full DC list already fetched from help.getConfig (a new setting passed to wakeup() is merged by
+            // updateSettings() afterwards and resets $dcList via initialize()).
+            $this->initialDcList = $initial;
+            return;
+        }
         if ($this->initialDcList === $initial) {
             return;
         }
