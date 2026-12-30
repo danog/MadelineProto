@@ -44,6 +44,7 @@ use danog\MadelineProto\EventHandler\Media\Sticker;
 use danog\MadelineProto\EventHandler\Media\Video;
 use danog\MadelineProto\EventHandler\Media\Voice;
 use danog\MadelineProto\EventHandler\Message;
+use danog\MadelineProto\EventHandler\Message\Entities\MessageEntity;
 use danog\MadelineProto\Exception;
 use danog\MadelineProto\LocalFile;
 use danog\MadelineProto\MTProto;
@@ -1642,8 +1643,8 @@ trait FilesAbstraction
             }
             // Like TDLib, send the plain caption in the media and its entities in the message, with an empty
             // message text: receivers show message and caption joined, so neither may carry markup.
-            /** @var array{message: string, entities?: list<array>, ...<array-key, mixed>} */
-            $parsed = self::parseMode(['message' => $caption, 'parse_mode' => $parseMode]);
+            /** @var array{message: string, entities?: list<MessageEntity|array>, ...<array-key, mixed>} */
+            $parsed = MTProto::parseMode(['message' => $caption, 'parse_mode' => $parseMode]);
             $caption = $parsed['message'];
             $message = [
                 '_' => 'decryptedMessage',
