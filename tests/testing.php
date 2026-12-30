@@ -385,11 +385,12 @@ if (getenv('ACTIONS_FORCE_PREVIOUS') && !getenv('ACTIONS_PHAR')) {
 
 // The files that MadelineProto downloads itself (uploads from a URL) are served from here: a 503 of GitHub failed
 // the CI. Telegram fetches the other URLs (inputMedia*External), which must be public.
+// With their length, like GitHub: a photo can't be uploaded from a stream of unknown length (chunked).
 $server = SocketHttpServer::createForDirectAccess(new NullLogger);
 $server->expose('127.0.0.1:0');
 $server->start(
     new ClosureRequestHandler(static fn (Request $request): Response => is_file($path = __DIR__.'/'.basename($request->getUri()->getPath()))
-        ? new Response(HttpStatus::OK, ['content-type' => 'application/octet-stream'], read($path))
+        ? new Response(HttpStatus::OK, ['content-type' => 'application/octet-stream', 'content-length' => (string) filesize($path)], read($path))
         : new Response(HttpStatus::NOT_FOUND)),
     new DefaultErrorHandler,
 );

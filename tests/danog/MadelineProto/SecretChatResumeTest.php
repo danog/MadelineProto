@@ -88,6 +88,12 @@ final class SecretChatResumeTest extends TestCase
             delay(0.1);
         }
         self::assertTrue(self::$requester->hasSecretChat($id), 'The secret chat was not accepted');
+        // By the peer instance: another client of the peer account (an official app accepts them on its own) would
+        // get the messages instead, and the peer instance deletes the chat.
+        for ($x = 0; $x < 100 && !self::$peer->hasSecretChat($id); $x++) {
+            delay(0.1);
+        }
+        self::assertTrue(self::$peer->hasSecretChat($id), "The secret chat was accepted by another client of the peer account:\n".self::secretChatEvents());
         self::$chat = DialogId::fromSecretChatId($id);
 
         self::$data = random_bytes(3_500_000);
@@ -167,7 +173,24 @@ final class SecretChatResumeTest extends TestCase
                 }
             }
         }
-        self::fail("The secret message was not received: $message");
+        self::fail("The secret message was not received: $message\n".self::secretChatEvents());
+    }
+
+    /**
+     * What happened to the secret chats, in the logs of both accounts: the CI keeps no logs.
+     */
+    private static function secretChatEvents(): string
+    {
+        $events = '';
+        foreach (['requester' => self::$requesterLog, 'peer' => self::$peerLog] as $name => $log) {
+            clearstatcache();
+            $lines = file_exists($log) ? preg_grep(
+                '/Accepting secret chat|accepting secret chat|completed successfully|Deleting secret chat|Discarding|gap detected|Requesting resending|Resending messages|queueing message|dropping repeated|ENCRYPTION_|SecurityException/',
+                file($log, FILE_IGNORE_NEW_LINES) ?: [],
+            ) : [];
+            $events .= "$name:\n".implode("\n", \array_slice($lines ?: [], -30))."\n";
+        }
+        return $events;
     }
 
     /**
