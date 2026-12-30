@@ -199,7 +199,9 @@ final class API extends AbstractAPI
 
         if ($this->connectToMadelineProto($settings)) {
             if (!$settings instanceof SettingsEmpty) {
-                EventLoop::queue($this->updateSettings(...), $settings);
+                // Awaited: queued, its failure (the server stopping, for example by stopIpcServer() right after this)
+                // was an uncaught exception, thrown out of whatever the script awaited next.
+                $this->updateSettings($settings);
             }
             return; // OK
         }
