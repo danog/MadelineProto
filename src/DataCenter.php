@@ -128,6 +128,11 @@ final class DataCenter
             if (\is_string($dc)) {
                 continue;
             }
+            if (!$this->has($dc)) {
+                // Switching to a different initial DC list: the DC isn't in it yet (until help.getConfig runs).
+                $socket->disconnect();
+                continue;
+            }
             $socket->setCtx($this->generateContexts($dc));
             $socket->reconnect();
         }
@@ -233,7 +238,8 @@ final class DataCenter
     {
         $settings = $this->getSettings();
         $ipv6 = $settings->getIpv6() ? 'ipv6' : 'ipv4';
-        $dcInfo = $this->getDcOption($dc_number, $ipv6);
+        $other = $settings->getIpv6() ? 'ipv4' : 'ipv6';
+        $dcInfo = $this->getDcOption($dc_number, $ipv6) ?? $this->getDcOption($dc_number, $other);
         if ($dcInfo === null) {
             throw new AssertionError("No info for DC $dc_number!");
         }
@@ -358,7 +364,7 @@ final class DataCenter
                     if (!isset($dcInfo['ip_address'])) {
                         continue;
                     }
-                    // A dcOption, or one of the defaults of MTProto::$dcList.
+                    // A dcOption, or one of the initial DC list of the settings.
                     $address = $dcInfo['ip_address'];
                     \assert(\is_string($address));
                     if ($ipv6 === 'ipv6') {
@@ -377,7 +383,7 @@ final class DataCenter
                                 $subdomain .= '-1';
                             }
                             $path = $settings->getTestMode() ? 'apiw_test1' : 'apiw1';
-                            $uri = 'tcp://'.$subdomain.'.web.telegram.org:'.$port.'/'.$path;
+                            $uri = 'tcp://'.$subdomain.'.'.$settings->getSslDomain().':'.$port.'/'.$path;
                         } elseif ($stream === HttpStream::class) {
                             $uri = 'tcp://'.$address.':'.$port.'/api';
                         } else {
@@ -403,7 +409,7 @@ final class DataCenter
                                         $subdomain .= '-1';
                                     }
                                     $path = $settings->getTestMode() ? 'apiws_test' : 'apiws';
-                                    $uri = 'tcp://'.$subdomain.'.web.telegram.org:'.$port.'/'.$path;
+                                    $uri = 'tcp://'.$subdomain.'.'.$settings->getSslDomain().':'.$port.'/'.$path;
                                 } else {
                                     $path = $settings->getTestMode() ? 'apiws_test' : 'apiws';
                                     $uri = 'tcp://'.$address.':'.$port.'/'.$path;
@@ -466,7 +472,8 @@ final class DataCenter
     public function has(int $dc): bool
     {
         $ipv6 = $this->getSettings()->getIpv6() ? 'ipv6' : 'ipv4';
-        return $this->getDcOption($dc, $ipv6) !== null;
+        $other = $this->getSettings()->getIpv6() ? 'ipv4' : 'ipv6';
+        return $this->getDcOption($dc, $ipv6) !== null || $this->getDcOption($dc, $other) !== null;
     }
     /**
      * Prefer media-only endpoints, with regular DC addresses as a fallback.
