@@ -19,8 +19,21 @@ interface Fragment
      * @param ?int $floodWaitLimit Can be used to specify a custom flood wait limit: if a FLOOD_WAIT_ rate limiting error is received with a waiting period bigger than this integer, an RPCErrorException will be thrown; otherwise, MadelineProto will simply wait for the specified amount of time. Defaults to the value specified in the settings: https://docs.madelineproto.xyz/PHP/danog/MadelineProto/Settings/RPC.html#setfloodtimeout-int-floodtimeout-self
      * @param ?string $queueId If specified, ensures strict server-side execution order of concurrent calls with the same queue ID.
      * @param ?\Amp\Cancellation $cancellation Cancellation
-     * @return array{_: 'fragment.collectibleInfo', purchase_date: int, currency: string, amount: int, crypto_currency: string, crypto_amount: int, url: string} @see https://docs.madelineproto.xyz/API_docs/types/fragment.CollectibleInfo.html
+     * @return array{_: 'fragment.collectibleInfo', bot_allowed: bool, is_assigned_to_my_wallet: bool, backdrop?: array{_: 'shareThemeBackdropOption', backdrop_id: int, name: string, center_color: int, edge_color: int, pattern_color: int, text_color: int}, assigned_to?: array|int|string, owner_address?: string, purchase_date: int, currency: string, amount: int, crypto_currency: string, crypto_amount: int, url: string, chats: list<array|int|string>, users: list<array|int|string>} @see https://docs.madelineproto.xyz/API_docs/types/fragment.CollectibleInfo.html
      * @psalm-impure
      */
     public function getCollectibleInfo(array $collectible, ?int $floodWaitLimit = null, ?string $queueId = null, ?\Amp\Cancellation $cancellation = null): array;
+
+    /**
+     * 
+     *
+     * @param array|int|string $peer @see https://docs.madelineproto.xyz/API_docs/types/InputPeer.html
+     * @param string $username 
+     * @param ?int $floodWaitLimit Can be used to specify a custom flood wait limit: if a FLOOD_WAIT_ rate limiting error is received with a waiting period bigger than this integer, an RPCErrorException will be thrown; otherwise, MadelineProto will simply wait for the specified amount of time. Defaults to the value specified in the settings: https://docs.madelineproto.xyz/PHP/danog/MadelineProto/Settings/RPC.html#setfloodtimeout-int-floodtimeout-self
+     * @param ?string $queueId If specified, ensures strict server-side execution order of concurrent calls with the same queue ID.
+     * @param ?\Amp\Cancellation $cancellation Cancellation
+     * @return array{_: 'fragment.assignUsernameResultAssigned'}|array{_: 'fragment.assignUsernameResultWallet', nft_address: string, payload: string, amount: int} @see https://docs.madelineproto.xyz/API_docs/types/fragment.AssignUsernameResult.html
+     * @psalm-impure
+     */
+    public function assignUsername(array|int|string|null $peer = null, string|null $username = '', ?int $floodWaitLimit = null, ?string $queueId = null, ?\Amp\Cancellation $cancellation = null): array;
 }

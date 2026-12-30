@@ -135,6 +135,8 @@ abstract class InternalDoc
     public $wallet;
     /** @var \danog\MadelineProto\Namespace\Feed $feed */
     public $feed;
+    /** @var \danog\MadelineProto\Namespace\Agent $agent */
+    public $agent;
 
     /**
      * Create the namespace instances (constructors only: psalm does not count the ??= of
@@ -171,6 +173,7 @@ abstract class InternalDoc
         $this->toncenter = new \danog\MadelineProto\Namespace\AbstractAPI('toncenter');
         $this->wallet = new \danog\MadelineProto\Namespace\AbstractAPI('wallet');
         $this->feed = new \danog\MadelineProto\Namespace\AbstractAPI('feed');
+        $this->agent = new \danog\MadelineProto\Namespace\AbstractAPI('agent');
     }
 
     /**
@@ -235,6 +238,8 @@ abstract class InternalDoc
         $this->wallet->setWrapper($this->wrapper);
         $this->feed ??= new \danog\MadelineProto\Namespace\AbstractAPI('feed');
         $this->feed->setWrapper($this->wrapper);
+        $this->agent ??= new \danog\MadelineProto\Namespace\AbstractAPI('agent');
+        $this->agent->setWrapper($this->wrapper);
     }
     /**
          * Convert MTProto parameters to bot API parameters.

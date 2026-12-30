@@ -1348,15 +1348,32 @@ Some of MadelineProto's core components are also available as separate, standalo
     * <a href="https://docs.madelineproto.xyz/PHP/danog/MadelineProto/API.html#wrapMedia" name="wrapMedia">Wrap a media constructor into an abstract Media object: wrapMedia</a>
     * <a href="https://docs.madelineproto.xyz/PHP/danog/MadelineProto/API.html#wrapUpdate" name="wrapUpdate">Wrap an Update constructor into an abstract Update object: wrapUpdate</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.confirmBotConnection.html" name="account.confirmBotConnection">account.confirmBotConnection</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.confirmSimBind.html" name="account.confirmSimBind">account.confirmSimBind</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.confirmSimBindNative.html" name="account.confirmSimBindNative">account.confirmSimBindNative</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.confirmSimBindOutbound.html" name="account.confirmSimBindOutbound">account.confirmSimBindOutbound</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.deletePasskey.html" name="account.deletePasskey">account.deletePasskey</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.deleteWebBrowserSettingsExceptions.html" name="account.deleteWebBrowserSettingsExceptions">account.deleteWebBrowserSettingsExceptions</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.getPasskeys.html" name="account.getPasskeys">account.getPasskeys</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.getSimBindState.html" name="account.getSimBindState">account.getSimBindState</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.getWebBrowserSettings.html" name="account.getWebBrowserSettings">account.getWebBrowserSettings</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.initPasskeyRegistration.html" name="account.initPasskeyRegistration">account.initPasskeyRegistration</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.registerPasskey.html" name="account.registerPasskey">account.registerPasskey</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.reportSimBindDiagnostics.html" name="account.reportSimBindDiagnostics">account.reportSimBindDiagnostics</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.reportSimState.html" name="account.reportSimState">account.reportSimState</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.reportSimStatus.html" name="account.reportSimStatus">account.reportSimStatus</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.requestSimBind.html" name="account.requestSimBind">account.requestSimBind</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.requestSimBindNative.html" name="account.requestSimBindNative">account.requestSimBindNative</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.requestSimBindOutbound.html" name="account.requestSimBindOutbound">account.requestSimBindOutbound</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.toggleWebBrowserSettingsException.html" name="account.toggleWebBrowserSettingsException">account.toggleWebBrowserSettingsException</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/account.updateWebBrowserSettings.html" name="account.updateWebBrowserSettings">account.updateWebBrowserSettings</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/agent.connect.html" name="agent.connect">agent.connect</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/agent.disconnect.html" name="agent.disconnect">agent.disconnect</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/agent.getModels.html" name="agent.getModels">agent.getModels</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/agent.getProviders.html" name="agent.getProviders">agent.getProviders</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/agent.getSettings.html" name="agent.getSettings">agent.getSettings</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/agent.setActiveProvider.html" name="agent.setActiveProvider">agent.setActiveProvider</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/agent.setEffort.html" name="agent.setEffort">agent.setEffort</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/agent.setModel.html" name="agent.setModel">agent.setModel</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/aicompose.createTone.html" name="aicompose.createTone">aicompose.createTone</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/aicompose.deleteTone.html" name="aicompose.deleteTone">aicompose.deleteTone</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/aicompose.getTone.html" name="aicompose.getTone">aicompose.getTone</a>
@@ -1424,6 +1441,7 @@ Some of MadelineProto's core components are also available as separate, standalo
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/feed.setInterestCategories.html" name="feed.setInterestCategories">feed.setInterestCategories</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/feed.setSelectedTab.html" name="feed.setSelectedTab">feed.setSelectedTab</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/feed.translatePosts.html" name="feed.translatePosts">feed.translatePosts</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/fragment.assignUsername.html" name="fragment.assignUsername">fragment.assignUsername</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/messages.addPollAnswer.html" name="messages.addPollAnswer">messages.addPollAnswer</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/messages.checkUrlAuthMatchCode.html" name="messages.checkUrlAuthMatchCode">messages.checkUrlAuthMatchCode</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/messages.composeMessageWithAI.html" name="messages.composeMessageWithAI">messages.composeMessageWithAI</a>
@@ -1492,6 +1510,7 @@ Some of MadelineProto's core components are also available as separate, standalo
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/payments.getStarGiftAuctionAcquiredGifts.html" name="payments.getStarGiftAuctionAcquiredGifts">payments.getStarGiftAuctionAcquiredGifts</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/payments.getStarGiftAuctionState.html" name="payments.getStarGiftAuctionState">payments.getStarGiftAuctionState</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/payments.getStarGiftUpgradeAttributes.html" name="payments.getStarGiftUpgradeAttributes">payments.getStarGiftUpgradeAttributes</a>
+    * <a href="https://docs.madelineproto.xyz/API_docs/methods/payments.getUnlistedStarGifts.html" name="payments.getUnlistedStarGifts">payments.getUnlistedStarGifts</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/payments.resolveStarGiftOffer.html" name="payments.resolveStarGiftOffer">payments.resolveStarGiftOffer</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/payments.sendStarGiftOffer.html" name="payments.sendStarGiftOffer">payments.sendStarGiftOffer</a>
     * <a href="https://docs.madelineproto.xyz/API_docs/methods/payments.sendStarGiftOnchainOffer.html" name="payments.sendStarGiftOnchainOffer">payments.sendStarGiftOnchainOffer</a>
