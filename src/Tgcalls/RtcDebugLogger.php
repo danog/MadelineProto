@@ -18,11 +18,15 @@ namespace danog\MadelineProto\Tgcalls;
 
 use danog\MadelineProto\Logger;
 use Psr\Log\AbstractLogger;
-use Psr\Log\InvalidArgumentException;
+use Stringable;
+use Throwable;
 
 /**
  * Forwards php-rtc's PSR debug output (DTLS, SRTP, SCTP and RTP routing diagnostics) into a call's
  * log at VERBOSE level, when the `MP_RTC_DEBUG=1` environment variable asks for it.
+ *
+ * The PSR-3 context is kept: php-rtc puts the reason of a failure there (for example the DTLS
+ * handshake's), not in the message.
  *
  * @internal
  */
@@ -34,15 +38,39 @@ final class RtcDebugLogger extends AbstractLogger
 
     /**
      * @param string|\Stringable $message
-     *
-     * @throws InvalidArgumentException If the level is not a string (PSR-3 levels are LogLevel constants)
      */
     #[\Override]
     public function log($level, $message, array $context = []): void
     {
-        if (!\is_string($level)) {
-            throw new InvalidArgumentException('The log level must be a string, got '.get_debug_type($level));
+        $message = (string) $message;
+        $extra = [];
+        foreach ($context as $key => $_) {
+            $placeholder = '{'.$key.'}';
+            $text = self::stringify($context[$key]);
+            if (\is_string($key) && str_contains($message, $placeholder)) {
+                $message = str_replace($placeholder, $text, $message);
+            } else {
+                $extra[] = "$key: $text";
+            }
         }
+        if ($extra !== []) {
+            $message .= ' ('.implode(', ', $extra).')';
+        }
+        $level = \is_string($level) || $level instanceof Stringable ? (string) $level : get_debug_type($level);
         $this->call->log("[rtc $level] $message", Logger::VERBOSE);
+    }
+
+    private static function stringify(mixed $value): string
+    {
+        if ($value instanceof Throwable) {
+            return $value::class.': '.$value->getMessage();
+        }
+        if (\is_string($value) || $value instanceof Stringable) {
+            return (string) $value;
+        }
+        if ($value === null || \is_scalar($value)) {
+            return var_export($value, true);
+        }
+        return json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR) ?: get_debug_type($value);
     }
 }
