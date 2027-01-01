@@ -387,6 +387,76 @@ final class TgcallsSignalingTest extends TestCase
     }
 
     /**
+     * php-rtc numbers the extensions 1 mid, 2 audio level, 3 abs-send-time, 4 transport-cc; tgcalls
+     * has abs-send-time on 2 and transport-cc on 3, and drops a channel that gives one of its IDs
+     * another URI. Ours must use its numbering, the same in every m-line.
+     */
+    public function testExtensionIdsFollowTgcalls(): void
+    {
+        $sdp = "v=0\r\n"
+            ."m=audio 9 UDP/TLS/RTP/SAVPF 96\r\n"
+            ."a=extmap:1 urn:ietf:params:rtp-hdrext:sdes:mid\r\n"
+            ."a=extmap:2 urn:ietf:params:rtp-hdrext:ssrc-audio-level\r\n"
+            ."a=extmap:4 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\n"
+            ."a=mid:111\r\n"
+            ."m=video 9 UDP/TLS/RTP/SAVPF 99\r\n"
+            ."a=extmap:1 urn:ietf:params:rtp-hdrext:sdes:mid\r\n"
+            ."a=extmap:3 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\n"
+            ."a=extmap:4/sendonly http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\n"
+            ."a=extmap:5 urn:example:unknown\r\n"
+            ."a=mid:222\r\n";
+        $out = V2Sdp::withTgcallsExtensionIds($sdp);
+        [$audio, $video] = self::sections($out);
+
+        $this->assertStringContainsString("a=extmap:12 urn:ietf:params:rtp-hdrext:sdes:mid\r\n", $audio);
+        $this->assertStringContainsString("a=extmap:1 urn:ietf:params:rtp-hdrext:ssrc-audio-level\r\n", $audio);
+        $this->assertStringContainsString("a=extmap:3 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\n", $audio);
+        $this->assertStringContainsString("a=extmap:12 urn:ietf:params:rtp-hdrext:sdes:mid\r\n", $video);
+        $this->assertStringContainsString("a=extmap:2 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\n", $video);
+        $this->assertStringContainsString("a=extmap:3/sendonly http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\n", $video);
+        $this->assertStringContainsString("a=extmap:14 urn:example:unknown\r\n", $video);
+        $this->assertStringContainsString("a=mid:222\r\n", $video);
+
+        // The contents we send carry the same numbering.
+        $contents = V2Sdp::contentsFromOffer($out);
+        foreach ($contents as $content) {
+            foreach ($content['rtpExtensions'] as $extension) {
+                if ($extension['uri'] === 'urn:ietf:params:rtp-hdrext:ssrc-audio-level') {
+                    $this->assertSame(1, (int) $extension['id']);
+                }
+            }
+        }
+        $this->assertSame($out, V2Sdp::withTgcallsExtensionIds($out));
+    }
+
+    /**
+     * tgcalls sends actpass but does not negotiate: the caller starts the DTLS handshake as the
+     * client. The peer's offer must say so, or our answer picks active too and both ends send a
+     * ClientHello. Called by the peer, we are the server; calling it, we are the client.
+     */
+    public function testActpassTakesTheRoleOfTheCallsDirection(): void
+    {
+        $offer = V2Sdp::buildRemoteDescription(self::offerWithPeerChannel(), self::PEER_SETUP, [], ['55555' => self::peerVideoContent()], false, 'active');
+        $this->assertStringContainsString('a=setup:active', $offer);
+        $this->assertStringNotContainsString('a=setup:actpass', $offer);
+
+        $answer = [];
+        foreach (V2Sdp::contentsFromOffer(self::OFFER) as $content) {
+            $answer[$content['ssrc']] = $content;
+        }
+        $sdp = V2Sdp::buildRemoteDescription(self::offerWithPeerChannel(), self::PEER_SETUP, $answer, ['55555' => self::peerVideoContent()], true, 'passive');
+        $this->assertStringContainsString('a=setup:passive', $sdp);
+        $this->assertStringNotContainsString('a=setup:actpass', $sdp);
+
+        // A concrete role stated by the peer is kept.
+        $stated = self::PEER_SETUP;
+        $stated['fingerprints'][0]['setup'] = 'passive';
+        $sdp = V2Sdp::buildRemoteDescription(self::offerWithPeerChannel(), $stated, [], ['55555' => self::peerVideoContent()], false, 'active');
+        $this->assertStringContainsString('a=setup:passive', $sdp);
+        $this->assertStringNotContainsString('a=setup:active', $sdp);
+    }
+
+    /**
      * A channel we send that the peer's message does not mention stays ours: the peer's *offer*
      * only lists the peer's channels, and must never switch off what we transmit (nor swap our
      * payload type numbers for the peer's).
