@@ -381,6 +381,7 @@ Some of MadelineProto's core components are also available as separate, standalo
   * [Files](https://docs.madelineproto.xyz/docs/FILES.html)
   * [Secret chats](https://docs.madelineproto.xyz/docs/USING_METHODS.html#secret-chats)
   * [Entities (Markdown & HTML)](https://docs.madelineproto.xyz/docs/USING_METHODS.html#entities)
+  * [Rich messages](https://docs.madelineproto.xyz/docs/USING_METHODS.html#rich-messages)
   * [reply_markup (keyboards & inline keyboards)](https://docs.madelineproto.xyz/docs/USING_METHODS.html#reply_markup)
   * [bot API objects](https://docs.madelineproto.xyz/docs/USING_METHODS.html#bot-api-objects)
   * [No result](https://docs.madelineproto.xyz/docs/USING_METHODS.html#no-result)
