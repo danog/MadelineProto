@@ -1202,6 +1202,17 @@ final class Controller implements VideoCodecObserver, SignalingServiceObserver, 
         }
     }
 
+    /**
+     * The peer's DTLS role, fixed by the call's direction as in InstanceV2Impl: the caller is the
+     * DTLS client. It is the opposite of the one our own InitialSetup states (see sendV2InitialSetup()).
+     *
+     * @return 'active'|'passive'
+     */
+    private function peerDtlsSetup(): string
+    {
+        return $this->outgoing ? 'passive' : 'active';
+    }
+
     /** Send the transport half of InstanceV2Impl signaling exactly once. */
     private function sendV2InitialSetup(): void
     {
@@ -1235,7 +1246,7 @@ final class Controller implements VideoCodecObserver, SignalingServiceObserver, 
     {
         $offer = $this->peerConnection->createOffer();
         return new RTCSessionDescription(
-            V2Sdp::useSsrcAsMid($offer->getSdp(), $this->recvMidsByIndex($offer->getSdp())),
+            V2Sdp::withTgcallsExtensionIds(V2Sdp::useSsrcAsMid($offer->getSdp(), $this->recvMidsByIndex($offer->getSdp()))),
             $offer->getType(),
         );
     }
@@ -1445,7 +1456,7 @@ final class Controller implements VideoCodecObserver, SignalingServiceObserver, 
                 $kind = ($content['type'] ?? null) === 'video' ? 'video' : 'audio';
                 $this->call->log("The peer of {$this->call} accepted our $kind channel $ssrc ($codecs)", Logger::VERBOSE);
             }
-            $sdp = V2Sdp::buildRemoteDescription($offer, $this->peerInitialSetup, $this->answeredContents, $this->recvContentsByMid(), true);
+            $sdp = V2Sdp::buildRemoteDescription($offer, $this->peerInitialSetup, $this->answeredContents, $this->recvContentsByMid(), true, $this->peerDtlsSetup());
             $this->peerConnection->setRemoteDescription(new RTCSessionDescription($sdp, 'answer'));
             $this->pendingV2ExchangeId = null;
             $this->localV2Negotiated = true;
@@ -1506,7 +1517,7 @@ final class Controller implements VideoCodecObserver, SignalingServiceObserver, 
         $contents = $this->filterSupportedPayloadTypes($contents);
         $this->syncPeerChannels($contents);
         $template = $this->localOffer()->getSdp();
-        $sdp = V2Sdp::buildRemoteDescription($template, $this->peerInitialSetup, $this->answeredContents, $this->recvContentsByMid(), false);
+        $sdp = V2Sdp::buildRemoteDescription($template, $this->peerInitialSetup, $this->answeredContents, $this->recvContentsByMid(), false, $this->peerDtlsSetup());
         $this->peerConnection->setRemoteDescription(new RTCSessionDescription($sdp, 'offer'));
         $answer = $this->peerConnection->createAnswer();
         $this->peerConnection->setLocalDescription($answer);

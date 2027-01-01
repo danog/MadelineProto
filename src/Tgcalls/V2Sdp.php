@@ -45,6 +45,57 @@ final class V2Sdp
     private const MID_EXTENSION_URI = 'urn:ietf:params:rtp-hdrext:sdes:mid';
 
     /**
+     * The RTP header extension IDs tgcalls uses, by URI. It gives each URI the same ID in every
+     * channel, and its WebRTC refuses a channel that reuses an ID for another URI on the shared
+     * transport ("RTP extension ID reassignment not supported"): a channel of ours that numbered
+     * them differently from the peer's own (php-rtc puts the audio level on 2, where tgcalls has
+     * abs-send-time) is dropped, so the peer never plays it. The MID, which tgcalls does not
+     * negotiate, gets an ID it does not use.
+     */
+    private const TGCALLS_EXTENSION_IDS = [
+        'urn:ietf:params:rtp-hdrext:ssrc-audio-level' => 1,
+        'http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time' => 2,
+        'http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01' => 3,
+        'urn:ietf:params:rtp-hdrext:sdes:mid' => 12,
+        'urn:3gpp:video-orientation' => 13,
+    ];
+
+    /**
+     * Renumbers the RTP header extensions of our SDP with tgcalls' IDs (see {@see self::TGCALLS_EXTENSION_IDS}),
+     * so that every URI has the same ID in all m-lines, and the same one the peer uses. A URI
+     * tgcalls does not know gets the highest ID that is free in the whole description.
+     */
+    public static function withTgcallsExtensionIds(string $sdp): string
+    {
+        $pattern = '~^a=extmap:(\d+)(/\S+)?\s+(\S+)(.*)$~';
+        $ids = [];
+        $used = array_flip(self::TGCALLS_EXTENSION_IDS);
+        foreach (self::lines($sdp) as $line) {
+            if (preg_match($pattern, $line, $m) && !isset($ids[$m[3]])) {
+                $id = self::TGCALLS_EXTENSION_IDS[$m[3]] ?? null;
+                if ($id === null) {
+                    $id = 14;
+                    while (isset($used[$id]) && $id > 1) {
+                        $id--;
+                    }
+                    $used[$id] = $m[3];
+                }
+                $ids[$m[3]] = $id;
+            }
+        }
+        if ($ids === []) {
+            return $sdp;
+        }
+        $out = [];
+        foreach (self::lines($sdp) as $line) {
+            $out[] = preg_match($pattern, $line, $m)
+                ? 'a=extmap:'.$ids[$m[3]].$m[2].' '.$m[3].$m[4]
+                : $line;
+        }
+        return implode("\r\n", $out)."\r\n";
+    }
+
+    /**
      * Rewrite each media section's `a=mid` to the SSRC it carries, or to an explicitly given value.
      *
      * tgcalls' [InstanceV2Impl](https://github.com/TelegramMessenger/tgcalls) identifies every
@@ -399,13 +450,19 @@ final class V2Sdp
      * @param array<string, array> $recvContents The peer's outgoing channels, keyed by the mid of the
      *                                           receive-only m-line that carries each of them.
      * @param bool                 $answer       Whether the result is an answer to our offer.
+     * @param 'active'|'passive'|null $peerSetup The DTLS role tgcalls gives the peer: it does not
+     *                                           negotiate one, the caller is always the DTLS client
+     *                                           (active) and the callee the server (passive), even
+     *                                           when its `InitialSetup` says actpass. Used whenever
+     *                                           that leaves the choice open.
      */
     public static function buildRemoteDescription(
         string $offer,
         array $initialSetup,
         array $sendContents,
         array $recvContents,
-        bool $answer
+        bool $answer,
+        ?string $peerSetup = null
     ): string {
         $ufrag = (string) ($initialSetup['ufrag'] ?? '');
         $pwd = (string) ($initialSetup['pwd'] ?? '');
@@ -421,6 +478,13 @@ final class V2Sdp
         }
         if ($fingerprints === []) {
             throw new Exception('The peer sent an InitialSetup without a DTLS fingerprint!');
+        }
+        // tgcalls clients (Telegram Desktop and macOS at least) send actpass, yet start the DTLS
+        // handshake as the client when they placed the call: taken literally, our answer would pick
+        // active too, and both ends would send a ClientHello (the peer answers with an "unexpected
+        // message" alert and the call never connects). So actpass means the role of the call's side.
+        if ($setup === 'actpass' && $peerSetup !== null) {
+            $setup = $peerSetup;
         }
         // An answer may never say actpass: pick a concrete role opposite to ours.
         if ($answer && $setup === 'actpass') {
