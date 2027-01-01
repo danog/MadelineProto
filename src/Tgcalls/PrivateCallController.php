@@ -42,6 +42,7 @@ use danog\MadelineProto\RemoteUrl;
 use danog\MadelineProto\RestoresDeclaredProperties;
 use danog\MadelineProto\RPCError\CallAlreadyAcceptedError;
 use danog\MadelineProto\RPCError\CallAlreadyDeclinedError;
+use danog\MadelineProto\RPCErrorException;
 use danog\MadelineProto\SecurityException;
 use danog\MadelineProto\Tools;
 use danog\MadelineProto\VoIP\CallState;
@@ -454,6 +455,11 @@ final class PrivateCallController implements CallControllerInterface
     }
 
     /**
+     * The errors with which Telegram refuses to relay signaling data because the call is over.
+     */
+    private const CALL_GONE_ERRORS = ['CALL_PEER_INVALID', 'CALL_NOT_ACTIVE', 'CALL_ALREADY_DECLINED'];
+
+    /**
      * Deliver an outgoing signaling packet to the other party.
      *
      * @internal
@@ -469,6 +475,16 @@ final class PrivateCallController implements CallControllerInterface
                     'peer' => $this->call,
                     'data' => $data,
                 ]);
+            } catch (RPCErrorException $e) {
+                if (\in_array($e->rpc, self::CALL_GONE_ERRORS, true)) {
+                    // Telegram no longer knows the call (it ended while we were not listening, e.g.
+                    // across a restart that resumed it): nothing will ever reach the peer again, so
+                    // end it locally, like a phoneCallDiscarded, instead of retrying forever.
+                    $this->log("Ending $this: Telegram says it is over ({$e->rpc})", Logger::WARNING);
+                    $this->end();
+                    return;
+                }
+                $this->log("Could not send signaling data for $this: $e", Logger::WARNING);
             } catch (Throwable $e) {
                 $this->log("Could not send signaling data for $this: $e", Logger::WARNING);
             }
