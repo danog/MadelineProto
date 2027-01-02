@@ -125,7 +125,7 @@ trait Files
         if ($media['_'] !== 'messageMediaDocument') {
             return null;
         }
-        if (!isset($media['document'])) {
+        if (!isset($media['document']['attributes'])) {
             return null;
         }
         $has_video = null;
@@ -1304,6 +1304,9 @@ trait Files
                 $messageMedia = ['_' => 'messageMediaPhoto', 'photo' => $messageMedia, 'ttl_seconds' => 0];
                 // no break
             case 'messageMediaPhoto':
+                if (!isset($messageMedia['photo']['sizes'])) {
+                    throw new Exception('The photo has no file: it has expired or is unavailable');
+                }
                 $res['MessageMedia'] = $messageMedia;
                 $messageMedia = $messageMedia['photo'];
                 $size = Tools::maxSize($messageMedia['sizes']);
@@ -1385,6 +1388,9 @@ trait Files
                 $messageMedia = ['_' => 'messageMediaDocument', 'ttl_seconds' => 0, 'document' => $messageMedia];
                 // no break
             case 'messageMediaDocument':
+                if (!isset($messageMedia['document']['attributes'])) {
+                    throw new Exception('The document has no file: it has expired or is unavailable');
+                }
                 $res['MessageMedia'] = $messageMedia;
                 foreach ($messageMedia['document']['attributes'] as $attribute) {
                     switch ($attribute['_']) {

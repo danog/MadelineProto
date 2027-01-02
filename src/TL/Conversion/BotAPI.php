@@ -291,6 +291,10 @@ trait BotAPI
                 $data = ['photo' => $data];
                 // no break
             case 'messageMediaPhoto':
+                // Expired or unavailable, there is no file to convert
+                if (!isset($data['photo']['sizes'])) {
+                    return [];
+                }
                 if (isset($data['caption'])) {
                     $res['caption'] = $data['caption'];
                 }
@@ -307,6 +311,9 @@ trait BotAPI
                 $data = ['document' => $data];
                 // no break
             case 'messageMediaDocument':
+                if (!isset($data['document']['attributes'])) {
+                    return [];
+                }
                 $type_name = 'document';
                 $res = [];
                 if (isset($data['document']['thumbs']) && $data['document']['thumbs'] && \in_array(end($data['document']['thumbs'])['_'], ['photoCachedSize', 'photoSize', 'photoSizeProgressive'], true)) {
